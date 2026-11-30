@@ -9364,7 +9364,7 @@ var init_read = __esm({
     ASK_GRACE_MS = 15e3;
   }
 });
-var ENGINE_VERSION = "1.37.3";
+var ENGINE_VERSION = "1.38.0";
 init_brand();
 init_pdf();
 init_doc();
@@ -9380,6 +9380,13 @@ init_mode();
 init_detect();
 init_profile();
 init_ask();
+init_brand();
+init_fetch();
+init_exec();
+init_walls();
+var OPENCODE_PERMISSIONS = JSON.stringify({
+  permission: { "*": "deny", bash: "deny", edit: "deny", write: "deny", execute: "deny", task: "deny", webfetch: "allow", websearch: "allow" }
+});
 init_exec();
 init_fetch();
 init_markdown2();
