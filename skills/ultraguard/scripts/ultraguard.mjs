@@ -24,23 +24,23 @@ import { existsSync as existsSync2, readFileSync as readFileSync4, writeFileSync
 import { join as join4 } from "path";
 import { mkdirSync, renameSync, unlinkSync, writeFileSync as writeFileSync4 } from "fs";
 import { existsSync as existsSync3, readdirSync as readdirSync3, readFileSync as readFileSync5, statSync } from "fs";
-import { basename } from "path";
-import { createHash, randomBytes } from "crypto";
+import { basename as basename2 } from "path";
+import { createHash as createHash2, randomBytes } from "crypto";
 import { EventEmitter } from "events";
-import { accessSync, constants, statSync as statSync2 } from "fs";
+import { accessSync, constants, statSync as statSync3 } from "fs";
 import { homedir } from "os";
 import { posix, win32 } from "path";
-import { chmodSync as chmodSync2, copyFileSync as copyFileSync2, existsSync as existsSync5, lstatSync as lstatSync2, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync7, realpathSync, rmSync as rmSync4, statSync as statSync3, writeFileSync as writeFileSync5 } from "fs";
+import { chmodSync as chmodSync2, copyFileSync as copyFileSync2, existsSync as existsSync6, lstatSync as lstatSync2, mkdirSync as mkdirSync4, readdirSync as readdirSync6, readFileSync as readFileSync8, realpathSync, rmSync as rmSync4, statSync as statSync4, writeFileSync as writeFileSync5 } from "fs";
 import { homedir as homedir2 } from "os";
-import { basename as basename2, join as join8, resolve as resolve3, sep } from "path";
+import { basename as basename3, join as join9, resolve as resolve4, sep } from "path";
 import { randomUUID as randomUUID2 } from "crypto";
-import { appendFileSync, closeSync, existsSync as existsSync6, linkSync, openSync, readFileSync as readFileSync8, renameSync as renameSync3, rmSync as rmSync5, statSync as statSync4, unlinkSync as unlinkSync2, writeSync } from "fs";
-import { join as join9 } from "path";
+import { appendFileSync, closeSync, existsSync as existsSync7, linkSync, openSync, readFileSync as readFileSync9, renameSync as renameSync3, rmSync as rmSync5, statSync as statSync5, unlinkSync as unlinkSync2, writeSync } from "fs";
+import { join as join10 } from "path";
 import { spawn as nodeSpawn } from "child_process";
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from "fs/promises";
-import { existsSync as existsSync7, statSync as statSync5 } from "fs";
-import { isAbsolute as isAbsolute2, join as join10 } from "path";
-import { join as join11 } from "path";
+import { existsSync as existsSync8, statSync as statSync6 } from "fs";
+import { isAbsolute as isAbsolute2, join as join11 } from "path";
+import { join as join12 } from "path";
 import { createContext, Script } from "vm";
 import { promisify } from "util";
 import { gunzip } from "zlib";
@@ -629,7 +629,7 @@ function cmdLine(bin, args) {
   return [bin, ...args].map((s) => `"${s.replace(/"/g, '""')}"`).join(" ");
 }
 function runWithInput(cmd, args, input, timeoutMs, opts = {}) {
-  return new Promise((resolve9) => {
+  return new Promise((resolve10) => {
     let child;
     try {
       const bin = binaryName(cmd);
@@ -637,7 +637,7 @@ function runWithInput(cmd, args, input, timeoutMs, opts = {}) {
       const common = { stdio: ["pipe", "pipe", "pipe"], ...opts.env ? { env: opts.env } : {} };
       child = viaShell ? spawn2(cmdLine(bin, args), { ...common, shell: true, windowsHide: true }) : spawn2(bin, args, common);
     } catch (e) {
-      resolve9({ ok: false, stdout: "", error: e.message });
+      resolve10({ ok: false, stdout: "", error: e.message });
       return;
     }
     const chunks = [];
@@ -656,7 +656,7 @@ ${stderrTail}` : stderrHead + stderrTail).trim();
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      resolve9(r);
+      resolve10(r);
     };
     const timer = setTimeout(
       () => {
@@ -2186,7 +2186,7 @@ function have(cmd) {
 function shAsync(cmd, args, opts = {}) {
   const timeoutMs = Math.min(opts.timeoutMs ?? defaultTimeoutMs(), MAX_TIMER_MS);
   if (opts.signal?.aborted) return Promise.resolve({ ok: false, status: 130, stdout: "", stderr: "aborted" });
-  return new Promise((resolve9) => {
+  return new Promise((resolve10) => {
     let settled = false;
     let timer;
     let onAbort;
@@ -2195,7 +2195,7 @@ function shAsync(cmd, args, opts = {}) {
       settled = true;
       clearTimeout(timer);
       if (onAbort) opts.signal?.removeEventListener("abort", onAbort);
-      resolve9(r);
+      resolve10(r);
     };
     let child;
     try {
@@ -2532,8 +2532,8 @@ function whisperSegments(json2) {
   }
 }
 function whisperLanguage(tag) {
-  const base2 = tag?.toLowerCase().split(/[-_]/)[0];
-  return base2 && /^[a-z]{2,3}$/.test(base2) ? base2 : void 0;
+  const base3 = tag?.toLowerCase().split(/[-_]/)[0];
+  return base3 && /^[a-z]{2,3}$/.test(base3) ? base3 : void 0;
 }
 async function whisperTranscribe(info, language, run, signal, knownOnly = false) {
   if (whisperBudgetLeft() <= 0) return { declined: "budget" };
@@ -2776,12 +2776,14 @@ function transcriptMarkdown(t) {
   }
   return [...head2, ...body].join("\n").trimEnd() + "\n";
 }
+var STAMP;
 var VIA_LABEL;
 var paragraph;
 var baseLang;
 var init_markdown = __esm({
   "src/video/markdown.ts"() {
     "use strict";
+    STAMP = /^(?:(\d+):)?(\d{1,2}):(\d{2})$/;
     VIA_LABEL = {
       "manual-subs": "manual subtitles",
       "auto-subs": "YouTube auto-captions",
@@ -3076,8 +3078,8 @@ var init_text = __esm({
       z: "z\u017A\u017C\u017E"
     };
     BASE_OF = /* @__PURE__ */ new Map();
-    for (const [base2, cls] of Object.entries(ACCENT_CLASSES)) {
-      for (const ch of cls) BASE_OF.set(ch, base2);
+    for (const [base3, cls] of Object.entries(ACCENT_CLASSES)) {
+      for (const ch of cls) BASE_OF.set(ch, base3);
     }
     NON_ASCII = /[\u0080-\uffff]/;
     MAX_PATTERNS = 24;
@@ -3226,6 +3228,24 @@ var init_frames = __esm({
     fileStamp = (t) => formatStamp(t).replace(/:/g, "-");
   }
 });
+var lastLine;
+var base2;
+var init_local = __esm({
+  "src/video/local.ts"() {
+    "use strict";
+    init_brand();
+    init_no_write();
+    init_frames();
+    init_ladder3();
+    init_markdown();
+    init_run();
+    init_vtt();
+    init_whisper();
+    init_ytdlp();
+    lastLine = (stderr) => stderr.trim().split("\n").pop() ?? "";
+    base2 = (tag) => tag.toLowerCase().split(/[-_]/)[0];
+  }
+});
 var init_pool = __esm({
   "src/pool.ts"() {
     "use strict";
@@ -3260,6 +3280,7 @@ var init_video = __esm({
     init_markdown();
     init_run();
     init_frames();
+    init_local();
     init_list();
   }
 });
@@ -3361,7 +3382,7 @@ function jsonLine(value) {
 }
 function isInvokedDirectly(argv1 = process.argv[1], cli = brand().cli) {
   if (!argv1) return false;
-  return basename(argv1).replace(/\.(mjs|cjs|js)$/, "") === cli;
+  return basename2(argv1).replace(/\.(mjs|cjs|js)$/, "") === cli;
 }
 var EXIT_OK;
 var EXIT_FAILURE;
@@ -3403,7 +3424,7 @@ function unmask(payload, key) {
 }
 async function connectWebSocket(url, opts = {}) {
   const { request } = await import("http");
-  return new Promise((resolve9, reject) => {
+  return new Promise((resolve10, reject) => {
     let u;
     try {
       u = new URL(url);
@@ -3412,7 +3433,7 @@ async function connectWebSocket(url, opts = {}) {
     }
     if (u.protocol !== "ws:") return reject(new Error(`only ws:// URLs are supported, got ${u.protocol}//`));
     const key = randomBytes(16).toString("base64");
-    const expected = createHash("sha1").update(key + GUID).digest("base64");
+    const expected = createHash2("sha1").update(key + GUID).digest("base64");
     let settled = false;
     const settle = (fn) => {
       if (settled) return;
@@ -3438,7 +3459,7 @@ async function connectWebSocket(url, opts = {}) {
         socket.destroy();
         return settle(() => reject(new Error("WebSocket handshake failed: bad Accept")));
       }
-      settle(() => resolve9(new WsClient(socket, opts, head2)));
+      settle(() => resolve10(new WsClient(socket, opts, head2)));
     });
     req.on("response", (res) => {
       res.resume();
@@ -3578,14 +3599,14 @@ var init_ws = __esm({
           this.closing = true;
           this.writeClose(code, reason);
         }
-        await new Promise((resolve9) => {
+        await new Promise((resolve10) => {
           const timer = setTimeout(() => {
             this.socket.destroy();
             this.finish(code, reason);
           }, this.closeTimeoutMs);
           this.once("close", () => {
             clearTimeout(timer);
-            resolve9();
+            resolve10();
           });
         });
       }
@@ -3738,12 +3759,12 @@ ${method}`;
         if (this.isClosed) return Promise.reject(new Error(`CDP connection closed (${method})`));
         const id = ++this.nextId;
         const timeoutMs = opts.timeoutMs ?? DEFAULT_CALL_TIMEOUT_MS;
-        return new Promise((resolve9, reject) => {
+        return new Promise((resolve10, reject) => {
           const timer = setTimeout(() => {
             this.pending.delete(id);
             reject(new Error(`CDP command timed out: ${method} (${timeoutMs} ms)`));
           }, timeoutMs);
-          this.pending.set(id, { method, resolve: resolve9, reject, timer });
+          this.pending.set(id, { method, resolve: resolve10, reject, timer });
           try {
             this.ws.send(JSON.stringify({ id, method, params, sessionId: opts.sessionId }));
           } catch (e) {
@@ -3769,7 +3790,7 @@ ${method}`;
       /** Resolve with the params of the next matching event; reject on timeout or when the socket closes. */
       once(method, opts = {}) {
         const timeoutMs = opts.timeoutMs ?? DEFAULT_CALL_TIMEOUT_MS;
-        return new Promise((resolve9, reject) => {
+        return new Promise((resolve10, reject) => {
           const cleanup = () => {
             clearTimeout(timer);
             this.off(method, handler, opts.sessionId);
@@ -3778,7 +3799,7 @@ ${method}`;
           const handler = (params) => {
             if (opts.predicate && !opts.predicate(params)) return;
             cleanup();
-            resolve9(params);
+            resolve10(params);
           };
           const onClose = () => {
             cleanup();
@@ -4200,7 +4221,7 @@ var init_ask = __esm({
 });
 function isLaunchable(path) {
   try {
-    if (!statSync2(path).isFile()) return false;
+    if (!statSync3(path).isFile()) return false;
     if (process.platform !== "win32") accessSync(path, constants.X_OK);
     return true;
   } catch {
@@ -4347,11 +4368,11 @@ function dialHost(host) {
 }
 async function http(method, port, host, path, timeoutMs = REQUEST_TIMEOUT_MS) {
   const { request } = await import("http");
-  return new Promise((resolve9, reject) => {
+  return new Promise((resolve10, reject) => {
     const req = request({ host: dialHost(host), port, path, method, timeout: timeoutMs }, (res) => {
       const chunks = [];
       res.on("data", (c) => chunks.push(c));
-      res.on("end", () => resolve9({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8") }));
+      res.on("end", () => resolve10({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8") }));
       res.on("error", reject);
     });
     req.on("timeout", () => req.destroy(new Error(`DevTools request ${method} ${path} timed out after ${timeoutMs} ms`)));
@@ -4408,7 +4429,7 @@ var init_discovery = __esm({
   }
 });
 function browserHome() {
-  return env("BROWSER_DIR") ?? brand().browserDir ?? join8(homedir2(), `.${brand().name}`, "browser");
+  return env("BROWSER_DIR") ?? brand().browserDir ?? join9(homedir2(), `.${brand().name}`, "browser");
 }
 function checkName(name) {
   if (!PROFILE_NAME.test(name) || name === "." || name === "..") {
@@ -4417,14 +4438,14 @@ function checkName(name) {
 }
 function profileDir(name = "default") {
   checkName(name);
-  return join8(browserHome(), "profiles", name);
+  return join9(browserHome(), "profiles", name);
 }
 function profileKindFile(name = "default") {
-  return join8(profileDir(name), `.${brand().name}-kind`);
+  return join9(profileDir(name), `.${brand().name}-kind`);
 }
 function readProfileKind(name = "default") {
   try {
-    const kind = readFileSync7(profileKindFile(name), "utf8").trim();
+    const kind = readFileSync8(profileKindFile(name), "utf8").trim();
     return isBrowserKind(kind) ? kind : void 0;
   } catch {
     return void 0;
@@ -4467,18 +4488,18 @@ function checkTargetId(id) {
 }
 function readJson2(path) {
   try {
-    return JSON.parse(readFileSync8(path, "utf8"));
+    return JSON.parse(readFileSync9(path, "utf8"));
   } catch {
     return null;
   }
 }
 function writeJson(dir, name, value) {
   ensurePrivateDir(dir);
-  writeFileAtomic(join9(dir, name), `${JSON.stringify(value)}
+  writeFileAtomic(join10(dir, name), `${JSON.stringify(value)}
 `, FILE_MODE);
 }
 function readSession(o) {
-  const v = readJson2(join9(homeOf(o), "session.json"));
+  const v = readJson2(join10(homeOf(o), "session.json"));
   if (!isObj(v) || v.version !== 1 || typeof v.port !== "number" || typeof v.targetId !== "string") return null;
   return v;
 }
@@ -4488,16 +4509,16 @@ function writeSession(s, o) {
 }
 function clearSession(o) {
   if (isNoWrite()) return;
-  rmSync5(join9(homeOf(o), "session.json"), { force: true });
+  rmSync5(join10(homeOf(o), "session.json"), { force: true });
 }
 function clearRefs(targetId, o) {
   const id = targetId === void 0 ? void 0 : checkTargetId(targetId);
   if (isNoWrite()) return;
-  const dir = join9(homeOf(o), "refs");
-  rmSync5(id === void 0 ? dir : join9(dir, `${id}.json`), { recursive: true, force: true });
+  const dir = join10(homeOf(o), "refs");
+  rmSync5(id === void 0 ? dir : join10(dir, `${id}.json`), { recursive: true, force: true });
 }
 function clearNetwork(targetId, o) {
-  const path = targetId === void 0 ? join9(homeOf(o), "network") : networkFile(targetId, o);
+  const path = targetId === void 0 ? join10(homeOf(o), "network") : networkFile(targetId, o);
   if (isNoWrite()) return;
   rmSync5(path, { recursive: true, force: true });
 }
@@ -4511,7 +4532,7 @@ function pidAlive(pid) {
 }
 function readOrNull(path) {
   try {
-    return readFileSync8(path, "utf8");
+    return readFileSync9(path, "utf8");
   } catch {
     return null;
   }
@@ -4532,7 +4553,7 @@ function staleReason(path, raw, staleMs, now) {
   }
   if (Number.isNaN(at)) {
     try {
-      at = statSync4(path).mtimeMs;
+      at = statSync5(path).mtimeMs;
     } catch {
       return "gone";
     }
@@ -4562,7 +4583,7 @@ function moveAsideStale(path, judged, token) {
 }
 function holds(path, token) {
   try {
-    const held = JSON.parse(readFileSync8(path, "utf8"));
+    const held = JSON.parse(readFileSync9(path, "utf8"));
     return held.pid === process.pid && held.token === token;
   } catch {
     return false;
@@ -4574,7 +4595,7 @@ async function withBrowserLock(fn, opts = {}) {
   const { now, sleep: sleep2 } = opts.deps ?? realDeps;
   const dir = homeOf(opts);
   ensurePrivateDir(dir);
-  const path = join9(dir, "lock");
+  const path = join10(dir, "lock");
   const token = randomUUID2();
   const stamp2 = () => JSON.stringify({ pid: process.pid, at: now(), token });
   const deadline = now() + waitMs;
@@ -4632,7 +4653,7 @@ var init_state = __esm({
     FILE_MODE = 384;
     homeOf = (o) => o?.home ?? browserHome();
     isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-    networkFile = (targetId, o) => join9(homeOf(o), "network", `${checkTargetId(targetId)}.jsonl`);
+    networkFile = (targetId, o) => join10(homeOf(o), "network", `${checkTargetId(targetId)}.jsonl`);
     realDeps = {
       now: () => Date.now(),
       sleep: (ms) => new Promise((r) => setTimeout(r, ms))
@@ -4676,11 +4697,11 @@ function extensionDirs(raw) {
     if (!isAbsolute2(dir)) throw new UsageError(`${name} takes absolute paths, not ${JSON.stringify(dir)}`);
     let isDir = false;
     try {
-      isDir = statSync5(dir).isDirectory();
+      isDir = statSync6(dir).isDirectory();
     } catch {
     }
     if (!isDir) throw new UsageError(`${name}: no such directory: ${dir}`);
-    if (!existsSync7(join10(dir, "manifest.json"))) {
+    if (!existsSync8(join11(dir, "manifest.json"))) {
       throw new UsageError(`${name}: ${dir} has no manifest.json \u2014 name the unpacked extension's own folder, the one that holds manifest.json`);
     }
     return dir;
@@ -4757,9 +4778,9 @@ async function launch(deps, binary, profile, headless, kind, quiet) {
   const bin = found.path;
   const dir = profileDir(profile);
   ensurePrivateDir(browserHome());
-  ensurePrivateDir(join11(browserHome(), "profiles"));
+  ensurePrivateDir(join12(browserHome(), "profiles"));
   ensurePrivateDir(dir);
-  const portFile = join11(dir, "DevToolsActivePort");
+  const portFile = join12(dir, "DevToolsActivePort");
   const running = await readActivePort(deps, portFile);
   if (running && await isSameBrowser(deps, running.port, "127.0.0.1", running.path)) {
     return { host: "127.0.0.1", port: running.port, launchedByUs: true, profile, headless };
@@ -5286,14 +5307,14 @@ var init_session = __esm({
           },
           /** Whether such an event has come, whatever was waited for. */
           saw: (match) => seen.some(match),
-          until: (match, timeoutMs, what, cancelledWhat) => new Promise((resolve9, reject) => {
+          until: (match, timeoutMs, what, cancelledWhat) => new Promise((resolve10, reject) => {
             const timer = setTimeout(() => {
               wake = void 0;
               reject(new NavigationTimeoutError(`${what} within ${timeoutMs} ms`));
             }, timeoutMs);
             wake = () => {
               const hit3 = seen.find(match);
-              if (hit3) resolve9(hit3);
+              if (hit3) resolve10(hit3);
               else if (cancelled) reject(new Error(`${cancelledWhat} was cancelled: the page asked to confirm leaving it (beforeunload), and that was declined`));
               else if (closed) reject(new Error("the browser connection closed while waiting for the page to load"));
               else return;
@@ -6269,7 +6290,7 @@ var init_tables = __esm({
     };
   }
 });
-function markdownAgainst(html, base2, fullPage) {
+function markdownAgainst(html, base3, fullPage) {
   const src = withoutNul(html);
   const hidden = fullPage ? HIDDEN_ELEMENTS : [...HIDDEN_ELEMENTS, ...CHROME_ELEMENTS];
   let s = dropElements(src, hidden, RAW_TEXT_ELEMENTS);
@@ -6378,7 +6399,7 @@ function markdownAgainst(html, base2, fullPage) {
         w.hardBreak();
         continue;
       case "img":
-        w.image(htmlAttributes(t), base2);
+        w.image(htmlAttributes(t), base3);
         continue;
     }
     const kind = INLINE_KIND[name];
@@ -6391,7 +6412,7 @@ function markdownAgainst(html, base2, fullPage) {
       if (kind === "a") {
         w.close("a");
         const href = htmlAttributes(t).get("href");
-        w.open("a", linkTarget(href, base2), href?.trimStart().startsWith("#"));
+        w.open("a", linkTarget(href, base3), href?.trimStart().startsWith("#"));
       } else w.open(kind);
       continue;
     }
@@ -6459,14 +6480,14 @@ function longestRun(s, ch) {
   }
   return best;
 }
-function linkTarget(raw, base2) {
+function linkTarget(raw, base3) {
   const href = raw === void 0 ? "" : afterControls(decodeEntities(raw).replace(/[\t\n\r]/g, "")).trim();
   if (!href || UNFOLLOWABLE.test(href)) return void 0;
   try {
-    const url = new URL(href, base2);
+    const url = new URL(href, base3);
     return UNFOLLOWABLE.test(url.protocol) ? void 0 : url.href;
   } catch {
-    return base2 === void 0 ? href : void 0;
+    return base3 === void 0 ? href : void 0;
   }
 }
 function afterControls(s) {
@@ -6489,8 +6510,8 @@ function documentBaseUrl(html, pageUrl) {
     const href = htmlAttributes(m[0]).get("href");
     if (href === void 0) continue;
     try {
-      const base2 = new URL(decodeEntities(href).trim(), pageUrl);
-      return base2.protocol === "data:" || base2.protocol === "javascript:" ? pageUrl : base2.href;
+      const base3 = new URL(decodeEntities(href).trim(), pageUrl);
+      return base3.protocol === "data:" || base3.protocol === "javascript:" ? pageUrl : base3.href;
     } catch {
       return pageUrl;
     }
@@ -6605,9 +6626,9 @@ var init_markdown2 = __esm({
         if (i < 0) return;
         while (this.frames.length > i) this.wrap(this.frames.pop());
       }
-      image(attrs, base2) {
+      image(attrs, base3) {
         const candidates2 = [attrs.get("src"), attrs.get("data-src"), attrs.get("data-original"), attrs.get("srcset")?.trim().split(/\s+/)[0]];
-        const src = candidates2.map((c) => linkTarget(c, base2)).find((u) => u !== void 0);
+        const src = candidates2.map((c) => linkTarget(c, base3)).find((u) => u !== void 0);
         const pixel = ["width", "height"].some((d) => /^[01]$/.test(attrs.get(d)?.trim() ?? ""));
         if (!src || pixel || this.inCode()) {
           this.space();
@@ -6980,19 +7001,19 @@ function authHeaders() {
   const key = env("FIRECRAWL_KEY");
   return key ? { authorization: `Bearer ${key}` } : void 0;
 }
-function markFirecrawlDown(base2) {
-  for (const explicit of [true, false]) probeCache.markDown(`${base2}|${explicit}`);
+function markFirecrawlDown(base3) {
+  for (const explicit of [true, false]) probeCache.markDown(`${base3}|${explicit}`);
 }
 function looksLikeFirecrawl(contentType, body) {
   if (/firecrawl/i.test(body.slice(0, 4096))) return true;
   return !/^\s*text\/html/i.test(contentType ?? "");
 }
-function probeFirecrawl(base2, explicit = false) {
-  return probeCache.get(`${base2}|${explicit}`, async () => {
+function probeFirecrawl(base3, explicit = false) {
+  return probeCache.get(`${base3}|${explicit}`, async () => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS2);
     try {
-      const res = await fetch(`${base2}/`, { signal: ctrl.signal });
+      const res = await fetch(`${base3}/`, { signal: ctrl.signal });
       const body = await readCappedBytes(res, PROBE_BODY_BYTES).then(
         (b) => b.toString("utf8"),
         () => ""
@@ -7005,16 +7026,16 @@ function probeFirecrawl(base2, explicit = false) {
     }
   });
 }
-function apiPrefix(base2) {
-  return prefixCache.get(base2) ?? "/v2";
+function apiPrefix(base3) {
+  return prefixCache.get(base3) ?? "/v2";
 }
-async function postJson(base2, path, body, opts) {
+async function postJson(base3, path, body, opts) {
   const req = { timeoutMs: opts.timeoutMs, retries: opts.retries, headers: authHeaders() };
-  const prefix = apiPrefix(base2);
-  const first = await httpJson("POST", `${base2}${prefix}${path}`, body(prefix), req);
+  const prefix = apiPrefix(base3);
+  const first = await httpJson("POST", `${base3}${prefix}${path}`, body(prefix), req);
   if (first.status !== 404 || prefix !== "/v2") return first;
-  prefixCache.set(base2, "/v1");
-  return httpJson("POST", `${base2}/v1${path}`, body("/v1"), req);
+  prefixCache.set(base3, "/v1");
+  return httpJson("POST", `${base3}/v1${path}`, body("/v1"), req);
 }
 function serverReason(data) {
   const raw = typeof data === "string" ? data : typeof data?.error === "string" ? data.error : "";
@@ -7062,13 +7083,13 @@ function mapSearchResponse(json2) {
   return out2;
 }
 async function scrapeViaFirecrawl(url, opts = {}) {
-  const base2 = firecrawlBase(opts);
-  if (!base2) return {};
-  if (!await probeFirecrawl(base2, firecrawlIsExplicit(opts))) {
-    return firecrawlIsExplicit(opts) ? { why: `Firecrawl not reachable at ${base2} \u2014 used the built-in extractor.` } : {};
+  const base3 = firecrawlBase(opts);
+  if (!base3) return {};
+  if (!await probeFirecrawl(base3, firecrawlIsExplicit(opts))) {
+    return firecrawlIsExplicit(opts) ? { why: `Firecrawl not reachable at ${base3} \u2014 used the built-in extractor.` } : {};
   }
   const r = await postJson(
-    base2,
+    base3,
     "/scrape",
     () => ({
       url,
@@ -7084,7 +7105,7 @@ async function scrapeViaFirecrawl(url, opts = {}) {
     { timeoutMs: SCRAPE_TIMEOUT_MS, retries: 0 }
   );
   if (!r.ok) {
-    if (!r.status) markFirecrawlDown(base2);
+    if (!r.status) markFirecrawlDown(base3);
     const why = r.status ? `status ${r.status}` : r.error ?? "no response";
     return { why: `Firecrawl could not scrape ${url} (${why}) \u2014 fell back to the built-in extractor.` };
   }
@@ -7093,10 +7114,10 @@ async function scrapeViaFirecrawl(url, opts = {}) {
   return { data };
 }
 async function searchViaFirecrawl(query, limit, opts = {}) {
-  const base2 = firecrawlBase(opts);
-  if (!base2) return { why: `Firecrawl disabled (--firecrawl off / ${envName("FIRECRAWL")}=off). Skipping.` };
-  if (!await probeFirecrawl(base2, firecrawlIsExplicit(opts))) {
-    return { why: `Firecrawl not reachable at ${base2} (bring it up with \`${brand().cli} firecrawl up\`). Skipping.`, status: 0 };
+  const base3 = firecrawlBase(opts);
+  if (!base3) return { why: `Firecrawl disabled (--firecrawl off / ${envName("FIRECRAWL")}=off). Skipping.` };
+  if (!await probeFirecrawl(base3, firecrawlIsExplicit(opts))) {
+    return { why: `Firecrawl not reachable at ${base3} (bring it up with \`${brand().cli} firecrawl up\`). Skipping.`, status: 0 };
   }
   const n = Number.isFinite(limit) ? Math.min(100, Math.max(1, Math.trunc(limit))) : 10;
   const locale = {};
@@ -7107,7 +7128,7 @@ async function searchViaFirecrawl(query, limit, opts = {}) {
   }
   const timeoutMs = Math.max(1, Math.round(Math.min(SEARCH_TIMEOUT_MS, opts.budgetMs ?? SEARCH_TIMEOUT_MS)));
   const r = await postJson(
-    base2,
+    base3,
     "/search",
     // `sources` is v2's; v1's strict schema rejects any key it does not know.
     // `timeout` tells Firecrawl to stop just before we do: its own default is
@@ -7125,17 +7146,17 @@ async function searchViaFirecrawl(query, limit, opts = {}) {
   );
   if (!r.ok) {
     const budgetRanOut = r.timedOut === true && timeoutMs < SEARCH_TIMEOUT_MS;
-    if (!r.status && !budgetRanOut) markFirecrawlDown(base2);
+    if (!r.status && !budgetRanOut) markFirecrawlDown(base3);
     const reason = serverReason(r.data);
     const why = r.status === 429 || r.status === 503 ? `rate-limited (HTTP ${r.status})` : !r.status ? `unreachable (${r.error ?? "no response"})` : (
       // It answered: a 4xx is this request refused (a bad field, a key a
       // Cloud base wants), which "unreachable" misreported as an outage.
       `${r.status < 500 ? "rejected the request" : "failed"} (HTTP ${r.status}${reason ? `: ${reason}` : ""})`
     );
-    return { why: `Firecrawl search ${why} at ${base2}.`, status: r.status };
+    return { why: `Firecrawl search ${why} at ${base3}.`, status: r.status };
   }
   if (r.data?.success === false) {
-    return { why: `Firecrawl search failed at ${base2}${serverReason(r.data) ? `: ${serverReason(r.data)}` : ""}.`, status: r.status };
+    return { why: `Firecrawl search failed at ${base3}${serverReason(r.data) ? `: ${serverReason(r.data)}` : ""}.`, status: r.status };
   }
   return { hits: mapSearchResponse(r.data) };
 }
@@ -7290,12 +7311,12 @@ function sleep(ms, signal) {
   return signal ? sleepUnlessAborted(ms, signal) : new Promise((r) => setTimeout(r, ms));
 }
 function sleepUnlessAborted(ms, signal) {
-  return new Promise((resolve9) => {
-    if (signal?.aborted) return resolve9();
+  return new Promise((resolve10) => {
+    if (signal?.aborted) return resolve10();
     const done = () => {
       clearTimeout(t);
       signal?.removeEventListener("abort", done);
-      resolve9();
+      resolve10();
     };
     const t = setTimeout(done, ms);
     signal?.addEventListener("abort", done, { once: true });
@@ -7690,10 +7711,10 @@ ${slot}
 function pageTitleIn(clean3) {
   return firstElementText(clean3, "title") ?? metaContent(clean3, ["og:title", "twitter:title"]) ?? firstElementText(clean3, "h1");
 }
-function absoluteCanonical(href, base2) {
+function absoluteCanonical(href, base3) {
   if (!href) return void 0;
   try {
-    const u = new URL(href, base2);
+    const u = new URL(href, base3);
     return u.protocol === "http:" || u.protocol === "https:" ? u.href : void 0;
   } catch {
     return void 0;
@@ -7940,9 +7961,9 @@ async function readWithoutBrowser(url, opts, wantsPdf, wantsDoc, seen) {
     }
     firecrawlNote = fc.data ? `Firecrawl got HTTP ${fc.data.statusCode} for ${url} \u2014 fell back to the built-in extractor.` : fc.why;
   }
-  const base2 = wantsPdf ? PDF_FETCH_OPTS : wantsDoc ? DOC_FETCH_OPTS : { accept: "text/html,text/plain,*/*", acceptLanguage: opts.acceptLanguage };
+  const base3 = wantsPdf ? PDF_FETCH_OPTS : wantsDoc ? DOC_FETCH_OPTS : { accept: "text/html,text/plain,*/*", acceptLanguage: opts.acceptLanguage };
   const fetchOpts = {
-    ...base2,
+    ...base3,
     maxDocumentBytes: PDF_FETCH_OPTS.maxBytes,
     headers: opts.headers,
     authorizeUrl: opts.authorizeUrl,
@@ -9068,7 +9089,7 @@ function pump() {
 async function acquire(limit, signal, cancelled) {
   if (queue.length === 0 && active < limit) active++;
   else {
-    await new Promise((resolve9, reject) => {
+    await new Promise((resolve10, reject) => {
       const onAbort = () => {
         queue.splice(queue.indexOf(waiter), 1);
         reject(cancelled());
@@ -9077,7 +9098,7 @@ async function acquire(limit, signal, cancelled) {
         limit,
         go: () => {
           signal?.removeEventListener("abort", onAbort);
-          resolve9();
+          resolve10();
         }
       };
       signal?.addEventListener("abort", onAbort, { once: true });
@@ -9364,7 +9385,7 @@ var init_read = __esm({
     ASK_GRACE_MS = 15e3;
   }
 });
-var ENGINE_VERSION = "1.38.0";
+var ENGINE_VERSION = "1.39.0";
 init_brand();
 init_pdf();
 init_doc();
@@ -9693,12 +9714,12 @@ function searxngIsExplicit(opts = {}) {
   return !!(opts.searxng ?? env("SEARXNG"));
 }
 var probeCache2 = new ProbeMemo();
-function probeSearxng(base2, explicit = false) {
-  return probeCache2.get(`${base2}|${explicit}`, async () => {
+function probeSearxng(base3, explicit = false) {
+  return probeCache2.get(`${base3}|${explicit}`, async () => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS4);
     try {
-      const res = await fetch(`${base2}/healthz`, { signal: ctrl.signal });
+      const res = await fetch(`${base3}/healthz`, { signal: ctrl.signal });
       const body = await readCappedBytes(res, PROBE_BODY_BYTES2).then(
         (b) => b.toString("utf8"),
         () => ""
@@ -9712,16 +9733,16 @@ function probeSearxng(base2, explicit = false) {
   });
 }
 async function searchViaSearxng(query, opts = {}) {
-  const base2 = searxngBase(opts);
-  if (!base2) return rungResult("searxng", "disabled", [], [`SearXNG disabled (--searxng off / ${envName("SEARXNG")}=off).`]);
+  const base3 = searxngBase(opts);
+  if (!base3) return rungResult("searxng", "disabled", [], [`SearXNG disabled (--searxng off / ${envName("SEARXNG")}=off).`]);
   const deadline = budgetDeadline(opts);
-  if (!await probeSearxng(base2, searxngIsExplicit(opts))) {
+  if (!await probeSearxng(base3, searxngIsExplicit(opts))) {
     return rungResult(
       "searxng",
       "unreachable",
       [],
       [
-        searxngIsExplicit(opts) ? `SearXNG not reachable at ${base2}.` : `SearXNG not running at ${base2} \u2014 start it with \`${brand().cli} searxng up\` for local, keyless discovery.`
+        searxngIsExplicit(opts) ? `SearXNG not reachable at ${base3}.` : `SearXNG not running at ${base3} \u2014 start it with \`${brand().cli} searxng up\` for local, keyless discovery.`
       ]
     );
   }
@@ -9729,7 +9750,7 @@ async function searchViaSearxng(query, opts = {}) {
   const limit = countOption(opts.limit, 10);
   const acceptLanguage = acceptLanguageHeader(opts.lang, opts.region);
   const language = searxngLanguage(opts.lang, opts.region);
-  const root = `${base2}/search?q=${encodeURIComponent(query)}&format=json&safesearch=1` + (language ? `&language=${encodeURIComponent(language)}` : "");
+  const root = `${base3}/search?q=${encodeURIComponent(query)}&format=json&safesearch=1` + (language ? `&language=${encodeURIComponent(language)}` : "");
   const notes = [];
   const seen = /* @__PURE__ */ new Set();
   const hits = [];
@@ -10327,19 +10348,19 @@ function claimBlocks(lines) {
     if (bullet.test(l)) {
       const own = [l.replace(bullet, "")];
       const all = [...own];
-      const base2 = indent(l);
+      const base3 = indent(l);
       let j2 = i + 1;
       for (; j2 < lines.length; j2++) {
         const n = lines[j2];
         if (!n.trim()) break;
-        if (indent(n) <= base2 && (bullet.test(n) || /^#/.test(n))) break;
+        if (indent(n) <= base3 && (bullet.test(n) || /^#/.test(n))) break;
         all.push(n.trim());
         if (!bullet.test(n)) own.push(n.trim());
         else break;
       }
       for (let k = j2; k < lines.length; k++) {
         const n = lines[k];
-        if (!n.trim() || indent(n) <= base2) break;
+        if (!n.trim() || indent(n) <= base3) break;
         all.push(n.trim());
       }
       out2.push({ line: i + 1, own: own.join(" "), text: all.join(" ") });
@@ -10360,7 +10381,7 @@ import { homedir as homedir3 } from "os";
 import { join as join17 } from "path";
 
 // src/feeds.ts
-import { existsSync as existsSync4, mkdirSync as mkdirSync2, readFileSync as readFileSync6, statSync as statSync6 } from "fs";
+import { existsSync as existsSync4, mkdirSync as mkdirSync2, readFileSync as readFileSync6, statSync as statSync2 } from "fs";
 import { join } from "path";
 
 // src/pool.ts
@@ -10485,7 +10506,7 @@ function feedCache(state, now = /* @__PURE__ */ new Date()) {
   if (epss) {
     let mtime = now.toISOString();
     try {
-      mtime = statSync6(epssPath).mtime.toISOString();
+      mtime = statSync2(epssPath).mtime.toISOString();
     } catch {
     }
     out2.epss = { ageHours: hours(mtime), entries: Object.keys(epss.entries ?? {}).length };
@@ -10503,8 +10524,8 @@ async function nodeReleases(get) {
 }
 
 // src/rules.ts
-import { createHash as createHash2 } from "crypto";
-import { existsSync as existsSync8, mkdirSync as mkdirSync3, readdirSync as readdirSync4, readFileSync as readFileSync9, renameSync as renameSync2, rmSync as rmSync3, statSync as statSync7 } from "fs";
+import { createHash } from "crypto";
+import { existsSync as existsSync5, mkdirSync as mkdirSync3, readdirSync as readdirSync4, readFileSync as readFileSync7, renameSync as renameSync2, rmSync as rmSync3, statSync as statSync7 } from "fs";
 import { join as join5 } from "path";
 var RULE_SETS = ["core", "extended", "full"];
 var RELEASES = "https://api.github.com/repos/YARAHQ/yara-forge/releases/latest";
@@ -10530,10 +10551,10 @@ function rulesDir(state) {
 }
 function installedRules(state) {
   const p = join5(rulesDir(state), "yara-forge.json");
-  if (!existsSync8(p)) return void 0;
+  if (!existsSync5(p)) return void 0;
   try {
-    const meta = JSON.parse(readFileSync9(p, "utf8"));
-    return existsSync8(meta.source) ? meta : void 0;
+    const meta = JSON.parse(readFileSync7(p, "utf8"));
+    return existsSync5(meta.source) ? meta : void 0;
   } catch {
     return void 0;
   }
@@ -10565,7 +10586,7 @@ async function updateRules(state, set, runner2, deps = defaultRulesDeps, now = /
     if (!unzip.ok) throw new Error(unzip.missing ? "unzip is not installed" : `unzip failed: ${unzip.stderr.trim().split("\n")[0]}`);
     const yar = findYar(work);
     if (!yar) throw new Error("the archive holds no .yar file");
-    const text = readFileSync9(yar, "utf8");
+    const text = readFileSync7(yar, "utf8");
     const rules = (text.match(/^\s*(private\s+|global\s+)*rule\s+\w+/gm) ?? []).length;
     if (rules === 0) throw new Error("the rule file holds no rule");
     const source2 = join5(dir, `yara-forge-${set}.yar`);
@@ -10573,7 +10594,7 @@ async function updateRules(state, set, runner2, deps = defaultRulesDeps, now = /
     let compiled;
     const target = join5(dir, `yara-forge-${set}.yarc`);
     const yc = await runner2("yarac", ["--no-warnings", source2, target], { timeoutMs: 3e5 });
-    if (yc.ok && existsSync8(target)) compiled = target;
+    if (yc.ok && existsSync5(target)) compiled = target;
     else rmSync3(target, { force: true });
     const meta = {
       name: "yara-forge",
@@ -10581,7 +10602,7 @@ async function updateRules(state, set, runner2, deps = defaultRulesDeps, now = /
       tag: rel.tag,
       published: rel.published,
       url: `https://github.com/YARAHQ/yara-forge/releases/tag/${rel.tag}`,
-      sha256: createHash2("sha256").update(bytes).digest("hex"),
+      sha256: createHash("sha256").update(bytes).digest("hex"),
       rules,
       source: source2,
       compiled,
@@ -10602,11 +10623,11 @@ function rulesAgeDays(meta, now = /* @__PURE__ */ new Date()) {
 // src/scan/antivirus.ts
 import { accessSync as accessSync2, closeSync as closeSync4, constants as constants2, openSync as openSync4, readdirSync as readdirSync8, readSync as readSync3, realpathSync as realpathSync2, statSync as statSync9 } from "fs";
 import { tmpdir } from "os";
-import { basename as basename4, join as join12 } from "path";
+import { basename as basename4, join as join8 } from "path";
 
 // src/scan/avcache.ts
 import { createHash as createHash3 } from "crypto";
-import { closeSync as closeSync2, existsSync as existsSync9, lstatSync, mkdirSync as mkdirSync5, openSync as openSync2, readdirSync as readdirSync6, readFileSync as readFileSync10, readSync } from "fs";
+import { closeSync as closeSync2, existsSync as existsSync9, lstatSync, mkdirSync as mkdirSync5, openSync as openSync2, readdirSync as readdirSync5, readFileSync as readFileSync10, readSync } from "fs";
 import { join as join6 } from "path";
 var DEFAULT_RESCAN_DAYS = 7;
 var MAX_FULL_FILES = 5e6;
@@ -10640,7 +10661,7 @@ function fullFiles(roots, exclude = [], max = MAX_FULL_FILES) {
     }
     if (!st.isDirectory()) continue;
     try {
-      for (const n of readdirSync6(p).reverse()) stack.push(join6(p, n));
+      for (const n of readdirSync5(p).reverse()) stack.push(join6(p, n));
     } catch {
       unreadable++;
     }
@@ -10726,7 +10747,7 @@ function batches(items, size = BATCH) {
 // src/scan/hostintel.ts
 import { createHash as createHash4 } from "crypto";
 import { closeSync as closeSync3, existsSync as existsSync10, openSync as openSync3, readdirSync as readdirSync7, readFileSync as readFileSync11, readSync as readSync2, statSync as statSync8 } from "fs";
-import { basename as basename3, join as join7 } from "path";
+import { basename, join as join7 } from "path";
 var hit = (rule, s) => typeof rule === "function" ? rule(s) : rule.test(s);
 var from = (s, re) => {
   const i = s.search(re);
@@ -11058,7 +11079,7 @@ function shellStartupFindings(home) {
           surface: "host",
           severity: "suspicious",
           subject: p,
-          title: `${basename3(p)} line ${n} ${signal}`,
+          title: `${basename(p)} line ${n} ${signal}`,
           evidence: { kind: "file", ref: `${p}:${n}`, excerpt: line.trim().slice(0, 200) },
           key: `host|${p}|${n}|${signal}`
         });
@@ -11239,7 +11260,7 @@ function extensionDirs2(home) {
   }
   return out2;
 }
-var editorOf = (dir) => basename3(join7(dir, "..")).replace(/^\./, "");
+var editorOf = (dir) => basename(join7(dir, "..")).replace(/^\./, "");
 var SELECTOR_RUN = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]{32,}/u;
 function extensionEntryFile(extDir) {
   let pkg;
@@ -11350,7 +11371,7 @@ async function processFindings(runner2, home, os = process.platform) {
     if (!exe.startsWith("/") && /^\.{0,2}\//.test(exe) && lookups++ < 50) exe = await lsofPath(runner2, pid, "txt") ?? exe;
     let subject = exe;
     let signals = exe.startsWith("/") ? riskSignals("", exe, home, { tmpdir: false }) : [];
-    if (!signals.length && INTERPRETERS.test(basename3(exe))) {
+    if (!signals.length && INTERPRETERS.test(basename(exe))) {
       const script = cmdline.split(/\s+/).slice(1).find((t) => t && !t.startsWith("-"));
       if (script && /\//.test(script)) {
         let path = script;
@@ -11364,7 +11385,7 @@ async function processFindings(runner2, home, os = process.platform) {
         }
       }
     }
-    if (/^(xmrig|xmr-stak)/i.test(basename3(exe)) || /^(xmrig|xmr-stak)/i.test(basename3(cmdline.split(/\s+/)[0] ?? "")) || /\bstratum\+(tcp|ssl|tls):\/\//i.test(cmdline))
+    if (/^(xmrig|xmr-stak)/i.test(basename(exe)) || /^(xmrig|xmr-stak)/i.test(basename(cmdline.split(/\s+/)[0] ?? "")) || /\bstratum\+(tcp|ssl|tls):\/\//i.test(cmdline))
       signals = ["looks like a cryptocurrency miner (xmrig, or a stratum mining pool on its command line)", ...signals];
     if (!signals.length || seen.has(subject)) continue;
     seen.add(subject);
@@ -11372,7 +11393,7 @@ async function processFindings(runner2, home, os = process.platform) {
       surface: "host",
       severity: "suspicious",
       subject,
-      title: `Running process ${basename3(exe)} (pid ${pid}) ${signals[0]}`,
+      title: `Running process ${basename(exe)} (pid ${pid}) ${signals[0]}`,
       evidence: {
         kind: "command",
         ref: os === "darwin" ? "ps -axo pid=,comm=" : "ps -eo pid=,args=",
@@ -11687,7 +11708,7 @@ function interpretedScript(command2, executable, home, args) {
   const parts = args?.length ? args : command2.split(/\s+/).filter(Boolean);
   const exePath = pathToken(executable ?? parts[0] ?? "", home);
   let script;
-  if (INTERPRETERS.test(basename3(exePath))) {
+  if (INTERPRETERS.test(basename(exePath))) {
     const cands = parts.slice(1).flatMap((a) => [a, ...a.split(/\s+/)]);
     script = cands.map((t) => pathToken(t, home)).find((t) => t.startsWith("/") && isFile(t));
   } else if (exePath.startsWith("/") && isFile(exePath) && isShebang(exePath)) script = exePath;
@@ -11699,7 +11720,7 @@ function interpretedScript(command2, executable, home, args) {
   }
   const signals = new Set(script === exePath ? [] : riskSignals("", script, home).map((s) => `its script ${s}`));
   for (const l of text.split("\n").slice(0, 5e3))
-    if (l.trim() && !/^\s*#/.test(l)) for (const s of riskSignals(l, void 0, home)) signals.add(`its script ${basename3(script)} ${s}`);
+    if (l.trim() && !/^\s*#/.test(l)) for (const s of riskSignals(l, void 0, home)) signals.add(`its script ${basename(script)} ${s}`);
   return { script, text, signals: [...signals] };
 }
 var GIT_HOOKS = /* @__PURE__ */ new Set([
@@ -11853,7 +11874,7 @@ function recentFiles(dir, sinceMs, cap, depth = 3, nowMs = Date.now()) {
         stopped = true;
         return;
       }
-      const p = join12(d, n);
+      const p = join8(d, n);
       try {
         const st = statSync9(p);
         if (st.isDirectory()) {
@@ -11905,7 +11926,7 @@ function signatureFilesGap(paths, label) {
   };
 }
 function dropFolders(home) {
-  return [join12(home, "Downloads"), tmpdir(), "/tmp", "/var/tmp", "/Users/Shared", "/dev/shm"];
+  return [join8(home, "Downloads"), tmpdir(), "/tmp", "/var/tmp", "/Users/Shared", "/dev/shm"];
 }
 function avTargetList(home, inventory, flagged2, sinceMs, opts = {}) {
   const out2 = [];
@@ -12017,7 +12038,7 @@ async function antivirusPass(runner2, opts) {
   let unfinished;
   for (const group of byPath ? batches(targets) : [targets]) {
     const { listed: listed2, odd } = splitTargets(group);
-    const list = join12(opts.listDir, "av-targets.txt");
+    const list = join8(opts.listDir, "av-targets.txt");
     writeFileAtomic(list, `${listed2.join("\n")}
 `);
     const args = ["--infected", "--no-summary", `--file-list=${list}`];
@@ -12131,7 +12152,7 @@ function yaraRuleFiles(path) {
   try {
     const st = statSync9(path);
     if (st.isFile()) return [path];
-    return readdirSync8(path).filter((f) => /\.(yar|yara)$/i.test(f)).sort().slice(0, 500).map((f) => join12(path, f));
+    return readdirSync8(path).filter((f) => /\.(yar|yara)$/i.test(f)).sort().slice(0, 500).map((f) => join8(path, f));
   } catch {
     return [];
   }
@@ -12176,8 +12197,8 @@ async function yaraPass(runner2, opts) {
   const targets = todo ? todo.todo.map((f) => f.path) : opts.targets;
   if (todo) Object.assign(stats, { [`${key}Scanned`]: 0, [`${key}Skipped`]: todo.skipped });
   const byPath = todo ? new Map(todo.todo.map((f) => [f.path, f])) : void 0;
-  const list = join12(opts.listDir, key === "yara" ? "yara-targets.txt" : `yara-${key}-targets.txt`);
-  const base2 = ["--no-warnings", "--print-meta", "--recursive", ...opts.compiled ? ["-C"] : []];
+  const list = join8(opts.listDir, key === "yara" ? "yara-targets.txt" : `yara-${key}-targets.txt`);
+  const base3 = ["--no-warnings", "--print-meta", "--recursive", ...opts.compiled ? ["-C"] : []];
   const timeoutMs = inc ? 60 * 6e4 : opts.recursive ? 3 * 60 * 6e4 : 30 * 6e4;
   let stdout = "";
   let unreadable = 0;
@@ -12187,7 +12208,7 @@ async function yaraPass(runner2, opts) {
     const { listed: listed2, odd } = splitTargets(group);
     writeFileAtomic(list, `${listed2.join("\n")}
 `);
-    const res = await runner2("yara", [...base2, "--scan-list", ...files, list], { timeoutMs });
+    const res = await runner2("yara", [...base3, "--scan-list", ...files, list], { timeoutMs });
     if (res.missing) {
       gaps.push({ surface: "host", what: `the ${label} pass`, why: "yara is not installed", fix: "brew install yara (or apt install yara)" });
       return { findings, gaps, stats: {} };
@@ -12195,7 +12216,7 @@ async function yaraPass(runner2, opts) {
     let out2 = res.stdout;
     let err = res.stderr;
     for (const t of odd.slice(0, 50)) {
-      const one = await runner2("yara", [...base2, ...files, t], { timeoutMs: 6e4 });
+      const one = await runner2("yara", [...base3, ...files, t], { timeoutMs: 6e4 });
       out2 += `
 ${one.stdout}`;
       err += `
@@ -12721,8 +12742,8 @@ function globalInstallDirs(home, system = ["/opt/homebrew/lib/node_modules", "/u
   const nvm = join13(home, ".nvm/versions/node");
   const node = [...system, ...ls(nvm).map((v) => join13(nvm, v, "lib/node_modules")), join13(home, ".bun/install/global/node_modules")];
   const python = [];
-  for (const base2 of [join13(home, ".local/share/uv/tools"), join13(home, ".local/pipx/venvs")])
-    for (const tool of ls(base2)) python.push(...sitePackages2(join13(base2, tool)));
+  for (const base3 of [join13(home, ".local/share/uv/tools"), join13(home, ".local/pipx/venvs")])
+    for (const tool of ls(base3)) python.push(...sitePackages2(join13(base3, tool)));
   return { node: node.filter((d) => existsSync11(d)), python };
 }
 function installedPackages(projects, globals = { node: [], python: [] }) {
@@ -13999,15 +14020,15 @@ function gitRoot(dir, stop) {
   }
   return void 0;
 }
-var inside = (dir, base2) => dir === base2 || dir.startsWith(base2.endsWith(sep3) ? base2 : base2 + sep3);
+var inside = (dir, base3) => dir === base3 || dir.startsWith(base3.endsWith(sep3) ? base3 : base3 + sep3);
 function classify(dir, home, roots) {
   const parts = dir.split(sep3).filter(Boolean);
   const vi = parts.findIndex((p) => VENDORED_SEGMENTS.has(p));
   if (vi >= 0) return { root: dir, kind: "vendored" };
-  const base2 = gitRoot(dir, home) ?? roots.map((r) => resolve2(r)).filter((r) => inside(dir, r)).sort((a, b) => b.length - a.length)[0] ?? (home && inside(dir, home) ? home : dir);
-  const below = relative2(base2, dir).split(sep3).filter(Boolean);
+  const base3 = gitRoot(dir, home) ?? roots.map((r) => resolve2(r)).filter((r) => inside(dir, r)).sort((a, b) => b.length - a.length)[0] ?? (home && inside(dir, home) ? home : dir);
+  const below = relative2(base3, dir).split(sep3).filter(Boolean);
   const fi = below.findIndex((p) => FIXTURE_SEGMENTS.has(p));
-  if (fi >= 0) return { root: join18(base2, ...below.slice(0, fi + 1)), kind: "fixture" };
+  if (fi >= 0) return { root: join18(base3, ...below.slice(0, fi + 1)), kind: "fixture" };
   const inHome = home && inside(dir, home);
   const rel = inHome && home ? relative2(home, dir).split(sep3).filter(Boolean) : parts;
   if (inHome && (rel[0]?.startsWith(".") || rel[0] === "Library") || rel.some((p) => TOOL_SEGMENTS.has(p))) return { root: dir, kind: "tool" };
@@ -14202,7 +14223,7 @@ function rankVulnerabilities(vulns, input = {}) {
     const severity = (v.severity || advisories.map((a) => a.severity ?? "").sort((a, b) => (SEVERITY_RANK[b] ?? 0) - (SEVERITY_RANK[a] ?? 0))[0] || "unknown").toLowerCase();
     const info = projectOf(v.file, input.home, cache, input.roots);
     if (!declared.has(v.file)) declared.set(v.file, info.kind === "own" || info.kind === "worktree" ? declaredDeps(v.file) : /* @__PURE__ */ new Map());
-    const base2 = {
+    const base3 = {
       name: v.name,
       version: v.version,
       ecosystem: v.ecosystem,
@@ -14217,7 +14238,7 @@ function rankVulnerabilities(vulns, input = {}) {
       kev,
       epss
     };
-    const item = { tier: tierOf(base2), ...base2 };
+    const item = { tier: tierOf(base3), ...base3 };
     let p = projects.get(info.root);
     if (!p) {
       p = { root: info.root, name: basename8(info.root), kind: info.kind, mainRepo: info.mainRepo, lockfiles: [], counts: zero(), items: [] };
@@ -14439,11 +14460,11 @@ function planFixes(r, opts = {}) {
         const from2 = [...new Set(list.map((i) => i.version))].sort(compareVersions);
         const head2 = list[0];
         const majorBump = from2.some((v) => isBreaking(v, to));
-        const base2 = { name: head2.name, ecosystem: head2.ecosystem, from: from2, to, relation, majorBump };
-        const c = commandFor(manager, base2, file);
+        const base3 = { name: head2.name, ecosystem: head2.ecosystem, from: from2, to, relation, majorBump };
+        const c = commandFor(manager, base3, file);
         if (c.finally) fin.add(c.finally);
         return {
-          ...base2,
+          ...base3,
           tier: list.map((i) => i.tier).sort((a, b) => TIERS.indexOf(a) - TIERS.indexOf(b))[0],
           closes: [...new Set(list.flatMap((i) => i.cves.length ? i.cves : i.ghsas))],
           command: c.command,
@@ -15507,11 +15528,11 @@ async function searchNews(run, opts = {}) {
 
 // src/run.ts
 import { existsSync as existsSync17, mkdirSync as mkdirSync9, readFileSync as readFileSync19 } from "fs";
-import { join as join21, resolve as resolve4 } from "path";
+import { join as join21, resolve as resolve3 } from "path";
 var Run = class {
   dir;
   constructor(dir) {
-    this.dir = resolve4(dir);
+    this.dir = resolve3(dir);
     mkdirSync9(this.dir, { recursive: true });
   }
   path(name) {
@@ -15875,14 +15896,14 @@ var elapsed = (a, b) => {
 };
 var laterOf = (a, b) => a && b ? a > b ? a : b : a ?? b ?? void 0;
 var DOCS_ONLY = /\.(md|mdx|rst|adoc)$|(^|\/)(README|CHANGELOG|LICENSE|NOTICE|AUTHORS)(\.(md|txt|rst))?$/i;
-function hit2(m, base2) {
+function hit2(m, base3) {
   return {
     severity: m.indicator.weak ? "suspicious" : "compromised",
-    ...base2,
+    ...base3,
     campaign: m.campaign.id,
     source: m.indicator.source,
     indicator: { type: m.indicator.type, value: m.indicator.value },
-    key: `${base2.surface}|${base2.subject}|${m.indicator.type}:${m.indicator.value}|${base2.evidence.ref}`
+    key: `${base3.surface}|${base3.subject}|${m.indicator.type}:${m.indicator.value}|${base3.evidence.ref}`
   };
 }
 var COST_ACTIVE = 16;
@@ -15933,8 +15954,8 @@ async function scanGithub(iocs, runner2, opts = {}) {
   }
   const login = me.data.login;
   const reported = /* @__PURE__ */ new Set(["user", "rate_limit"]);
-  const listGap = (gaps, surface, what, res, base2, fix) => {
-    reported.add(base2);
+  const listGap = (gaps, surface, what, res, base3, fix) => {
+    reported.add(base3);
     if (!res.ok) gaps.push({ surface, what, why: res.error ?? `HTTP ${res.status}`, ...fix ? { fix } : {} });
     else if (res.partial)
       gaps.push({
@@ -17137,8 +17158,8 @@ function hookScript(command2, home, project, pluginRoot) {
   for (const raw of expanded.split(/\s+/)) {
     if (!raw || raw.includes("\0")) continue;
     const t = pathToken(raw, home);
-    const base2 = pluginRoot ?? project;
-    const p = t.startsWith("/") ? t : base2 && t.includes("/") && !t.startsWith("-") && !/^\w+:\/\//.test(t) ? resolve5(base2, t) : void 0;
+    const base3 = pluginRoot ?? project;
+    const p = t.startsWith("/") ? t : base3 && t.includes("/") && !t.startsWith("-") && !/^\w+:\/\//.test(t) ? resolve5(base3, t) : void 0;
     if (!p) continue;
     try {
       if (statSync14(p).isFile()) return p;
@@ -17336,8 +17357,8 @@ function scriptSignals(path, home, content = [], depth = 0) {
   if (plain2.split("\n").some((l) => l.length >= 2e4) || BLOB.test(plain2)) out2.add(`its script ${basename11(path)} holds a large encoded blob`);
   if (depth === 0)
     for (const mm of [...text.matchAll(/(?:require\(|import\(|from\s+|import\s+)\s*["'](\.{1,2}\/[^"']+)["']/g)].slice(0, 20)) {
-      const base2 = resolve5(dirname5(path), mm[1]);
-      const target = [base2, `${base2}.js`, `${base2}.mjs`, `${base2}.cjs`, `${base2}.ts`].find((x) => {
+      const base3 = resolve5(dirname5(path), mm[1]);
+      const target = [base3, `${base3}.js`, `${base3}.mjs`, `${base3}.cjs`, `${base3}.ts`].find((x) => {
         try {
           return statSync14(x).isFile();
         } catch {
