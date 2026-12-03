@@ -54,7 +54,7 @@
     "url": "https://github.com/maxgfr/ultraguard"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.4",
+    "@biomejs/biome": "^2.6.9",
     "@maxgfr/webindex": "https://codeload.github.com/maxgfr/webindex/tar.gz/fd9f0c702b36f2a1be1521e020318838ec82934f",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
