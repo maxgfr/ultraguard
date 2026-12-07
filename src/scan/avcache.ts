@@ -134,7 +134,7 @@ export class ScanCache {
 
   save(): void {
     mkdirSync(join(this.file, ".."), { recursive: true });
-    writeFileAtomic(this.file, JSON.stringify(this.data));
+    writeFileAtomic(this.file, JSON.stringify(this.data), 0o600);
   }
 }
 
@@ -151,11 +151,19 @@ export function pathsIn(lines: string[], batch: Set<string>): Set<string> {
   return out;
 }
 
+export interface ScanProgress {
+  stage: string;
+  total?: number;
+  cached?: number;
+  attempted?: number;
+  completed?: number;
+}
 export interface Incremental {
   files: FullFile[];
   cache?: ScanCache;
   nowMs: number;
   maxAgeMs: number;
+  progress?: (progress: Omit<ScanProgress, "stage">) => void;
 }
 
 /** The files a full pass still has to scan, and how many the cache let it skip. */

@@ -5,13 +5,14 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeFileAtomic } from "./engine.js";
 import type { CheckerSource } from "./scan/deps.js";
+import { privateArtifact, privateKey, redact } from "./privacy.js";
 import type { Finding, Gap, IocFile, Source, Surface, SurfaceResult } from "./types.js";
 
 export class Run {
   readonly dir: string;
   constructor(dir: string) {
     this.dir = resolve(dir);
-    mkdirSync(this.dir, { recursive: true });
+    mkdirSync(this.dir, { recursive: true, mode: 0o700 });
   }
 
   path(name: string): string {
@@ -29,11 +30,11 @@ export class Run {
   }
 
   write(name: string, value: unknown): void {
-    writeFileAtomic(this.path(name), `${JSON.stringify(value, null, 2)}\n`);
+    writeFileAtomic(this.path(name), `${JSON.stringify(privateArtifact(name, value), null, 2)}\n`, 0o600);
   }
 
   writeText(name: string, text: string): void {
-    writeFileAtomic(this.path(name), text);
+    writeFileAtomic(this.path(name), redact(text), 0o600);
   }
 
   sources(): Source[] {
@@ -88,6 +89,7 @@ export class Run {
 
   /** Replace everything one surface reported: a re-scan supersedes the last one. */
   recordSurface(result: SurfaceResult, found: Omit<Finding, "id">[], gaps: Gap[]): Finding[] {
+    found = found.map((f) => ({ ...f, key: privateKey(f.key) }));
     const previous = this.findings();
     const kept = previous.filter((f) => f.surface !== result.surface && !found.some((n) => n.key === f.key));
     // Ids only grow: a re-scan never hands an old [F#] to a different finding, so an answer

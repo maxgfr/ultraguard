@@ -34,7 +34,7 @@ proves that the verdict cites only real findings and hides none.
   compromised, exposed or hit cites the `[F#]` that shows it. Never paste a
   secret value into the answer: name the secret, not its content.
 - **I3 Gaps are not absence.** A surface that was not scanned is UNKNOWN, not
-  clean. Say what was not checked (the Coverage section) every time.
+  clean. CLEAN with partial coverage only means no matching indicator in the checked scope, not that the surface is safe. Say what was not checked (the Coverage section) every time.
 - **I4 Your account vs. your repositories.** `github:account` asks whether the
   user's own login did what the attacker does. `github:repos` asks whether
   anyone did it in a repository they can push to. A collaborator's stolen
@@ -62,6 +62,8 @@ ultraguard doctor --probe                    # what this machine lets ultraguard
 
 `gh` must be logged in (`gh auth status`). Cloud checks run only for the CLIs
 (`aws`, `gcloud`, `az`) already logged in.
+
+**Scope and privacy.** For a personal account audit, pass `scan github --account-only`; do not enumerate repositories without authorization. Use a private run directory: new directories are created with mode 700 and report files with mode 600. Raw shell commands, arguments, and host evidence excerpts are omitted from the report; use their local evidence references for judgment. Never share raw logs or credential-bearing files.
 
 **GitHub API budget.** A sweep costs up to about 16 REST calls per repository
 pushed to since the campaign started, 1 or 2 per other repository and 3 more
@@ -158,7 +160,7 @@ they are). When a source publishes YARA rules, save them
 under `<run>/yara/` and pass `--yara <run>/yara --yara-source S#`: they run
 over the same targets, and their matches cite that source.
 
-Scan flags: `--repos owner/a,owner/b` and `--max-repos <n>` narrow GitHub;
+Scan flags: `--account-only` limits GitHub to the authenticated account; `--repos owner/a,owner/b` and `--max-repos <n>` narrow the repository scan;
 `--concurrency <n>` sets parallel repositories; `--roots <dir,dir>` (existing
 folders that hold your code) and `--depth <n>` bound the walk of the disk; `--skip-live` skips crontab, sockets
 and processes; `--no-osv` skips the OSV malicious-package feed (offline).
@@ -174,7 +176,7 @@ was set.
 The verdicts are computed: COMPROMISED (an IOC matched), EXPOSED (in the blast
 radius: a clone of a hit repo, a C2 address in shell history), REVIEW (changed
 during the campaign window, no IOC: you judge it), CLEAN, UNKNOWN (not
-scanned). `check` refuses an answer that calls a non-CLEAN surface clean.
+scanned). The coverage column separately distinguishes complete, partial and unscanned. `check` refuses an answer that calls a non-CLEAN surface clean.
 
 Your job is what the engine cannot do:
 

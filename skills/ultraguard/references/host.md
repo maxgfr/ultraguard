@@ -42,13 +42,13 @@ entries. What it skipped is a coverage gap.
 | `~/.gitconfig`, `~/.config/git/config` and their includes | global hooks (`core.hooksPath`), a custom `sshCommand`, `core.fsmonitor` running a program, a `credential.helper` command other than the forges' own, a risky `pager`/`editor`/`diff.external`/alias, an `insteadOf` sending github.com, gitlab.com or bitbucket.org elsewhere, `http.sslVerify = false`, `http.proxy` |
 | `~/.ssh/authorized_keys` | changed in the last 30 days (lists who can log in) |
 | Editor extensions (VS Code and every fork found in `~/.<editor>/extensions`) | first installed in the last 30 days (updates are ignored), with the publisher; flagged harder when sideloaded from a `.vsix`. Any date: a run of invisible variation selectors in the entry file (GlassWorm) |
-| Browser extensions | versions installed or updated in the last 30 days go to the inventory (one info line) |
+| Browser extensions | versions installed or updated in the last 30 days go to the inventory. Chromium manifests are also read for declared broad site access and sensitive permission categories (not active grants); no browser sessions, cookies or histories are read. |
 | crontab | a line fetches and runs code or opens a socket |
 | Running processes | the executable (resolved through lsof when started by a relative path), or the script an interpreter runs, lives in a temporary folder or an unknown hidden folder of your home; a cryptocurrency miner (`xmrig`, `xmr-stak`, a `stratum+tcp://` pool on the command line: Phexia installs XMRig) |
 | Shell history (zsh, bash, fish), at any date | a pasted ClickFix chain, what 2026 macOS stealers make the user run: a download piped into `osascript`; `curl` piped through `base64 -d` and `gunzip` into a shell (any order); `osascript` with `display dialog` and `hidden answer` (a fake password prompt); `dscl . -authonly` (checking the phished password); `xattr -c` or `xattr -d com.apple.quarantine` on an `.app`; `echo ... \| sudo -S`; `spctl` turning Gatekeeper off. Ordinary `curl ... \| bash` installers are not flagged here |
 | Hidden programs in the home root | a dotfile directly in `~` that is a Mach-O or ELF program, or that a startup item runs (AMOS's `~/.agent` loop and `~/.mainhelper` backdoor). A `sha256` or string IOC on it makes it compromised |
 | `.com.apple.*` folders in Application Support (macOS) | a hidden folder named like Apple's in `~/Library/Application Support` or `/Library/Application Support` (AMOS stages in `.com.apple.accountsd`, `.com.apple.metadata.mds`): Apple does not hide its own there |
-| Archives in `/tmp`, macOS's per-user temp folder and `/Users/Shared` (two levels), changed in the last 30 days | a `.zip`, `.tar.gz` or `.tgz` holding browser or keychain stores (`Login Data`, `Cookies`, `Local State`, `logins.json`, `key4.db`, `*.keychain-db`, `Safe Storage`): **compromised**, a stealer packed them for upload. Named like stealer loot (`osalogging.zip`, `out.zip`): suspicious. Zips are listed from their central directory, tarballs with `tar`; one that cannot be listed is a gap |
+| Archives in `/tmp`, macOS's per-user temp folder and `/Users/Shared` (two levels), changed in the last 30 days | a `.zip`, `.tar.gz` or `.tgz` holding browser or keychain stores (`Login Data`, `Cookies`, `Local State`, `logins.json`, `key4.db`, `*.keychain-db`, `Safe Storage`): **suspicious**: filenames alone cannot prove that data was collected or exfiltrated; verify provenance and contents locally without copying secrets. Named like stealer loot (`osalogging.zip`, `out.zip`): suspicious. Zips are listed from their central directory, tarballs with `tar`; one that cannot be listed is a gap |
 | Apps in `/Applications` and `~/Applications` (macOS) | added or changed in the last 30 days and unsigned or ad-hoc signed; or, at any date, named like an Apple app (CrashReporter, Finder, System Settings, Software Update...) or carrying a `com.apple.*` bundle ID without Apple's signature (CrashStealer poses as CrashReporter). Apps symlinked from `/System` (Safari) are not apps installed there |
 | Startup items run by an interpreter (`/bin/bash script.sh`, a path with spaces included) or a `#!` script run directly | the script itself fetches and runs code, opens a socket, or lives in a temp folder |
 | AI coding agents: `~/.claude/settings.json`, `~/.claude.json`, `.mcp.json`, Cursor, Codex, Gemini, Windsurf, Claude Desktop, VS Code `mcp.json` (home and every clone), Claude Code plugins (`~/.claude/plugins/cache/*/*/*/{hooks/hooks.json,.mcp.json}`) | a hook, status line or API key helper (or the script it runs, found through `$CLAUDE_PROJECT_DIR`, `${CLAUDE_PLUGIN_ROOT}`, `$HOME`, quotes or a repo-relative path, with one level of local imports) fetches and runs code or holds a large encoded blob; an MCP server runs a campaign package (through `sh -c`, `env`, `npm exec`, `bun x`, `pnpx` too: compromised) or a risky command; a base URL (settings `env`, an MCP server's `env`, Codex `base_url`) sends prompts to a host other than the vendors' API hosts (`api.anthropic.com`, `api.openai.com`, Bedrock, Azure OpenAI, Vertex/Gemini); a project config sets `bypassPermissions` or `enableAllProjectMcpServers`. Unpinned `npx -y` MCP packages are listed as info |
@@ -97,7 +97,7 @@ were scanned clean less than `--av-rescan-days` days ago (default 7) by the
 same engine (the same ClamAV version; for YARA, the same rule set, by
 sha256), and scans the rest. Past that age every file is scanned again, so
 new signatures reach old files. A file with a detection, or that the scanner
-could not read, is never cached. The cache is saved after every batch, so an
+could not read, is never cached. The private scan-progress.json records scanning stage, attempted and completed file counts and unchanged files skipped; it does not represent a verdict until the run finishes. The cache is saved after every batch, so an
 interrupted run keeps what it finished. The cost: the first full run of a
 large home takes hours, the next ones minutes. The scan line says how many
 files it scanned and how many it skipped.
@@ -142,14 +142,11 @@ files), recorded by path and kind, never by value. It is what a stealer here
 would take, and REMEDIATION.md lists exactly these when the host is
 compromised.
 
-Not read: login items registered through System Settings (the background
-task database needs `sfltool dumpbtm` as an admin), Safari extensions, kernel
-and system extensions. They are a coverage gap.
+Login items and background registrations are inventoried with `sfltool dumpbtm` (record identifiers, signing teams and disposition only). System extensions are counted with `systemextensionsctl list`. A denied command or unparseable record is a coverage gap. These inventories alone do not prove legitimacy. The macOS posture audit also records the application firewall and stealth mode, TCP listening services (binding scope only, no addresses), MDM enrollment status and loaded kernel extensions. A disabled firewall is REVIEW, not evidence of malware. Safari extensions remain a gap.
 
 ## Judging a suspicious item
 
-Start from `host-inventory.json`: each startup item carries its command, its
-executable, whether that exists, its signer and team ID, and its signals.
+Start from `host-inventory.json`: each startup item carries its executable, whether that exists, its signer and team ID, and its signals. Raw commands and arguments are omitted from artifacts; consult the original file locally when needed.
 Then, read-only:
 
 - macOS: `plutil -p <plist>` (what runs, when), `codesign -dv --verbose=2

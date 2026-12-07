@@ -156,7 +156,7 @@ describe("startup items (machine-2, 3, 9, 10, 12, 23)", () => {
 });
 
 describe("VS Code folder-open tasks (machine-21)", () => {
-  it("quotes the task that runs on open, with its signals", async () => {
+  it("identifies the task that runs on open without quoting its command", async () => {
     const home = tmp("ug-vs-");
     put(
       home,
@@ -169,7 +169,7 @@ describe("VS Code folder-open tasks (machine-21)", () => {
       }),
     );
     const r = await scanHost(AIKIDO_IOCS, walk([join(home, "code")]), none, { home, startupDirs: [], dropDirs: [], skipLive: true, now: NOW });
-    expect(titles(r)).toContain("suspicious: VS Code task runs automatically when the folder opens: init: node .vscode/setup.mjs");
+    expect(titles(r)).toContain("suspicious: VS Code task runs automatically when the folder opens");
   });
 });
 

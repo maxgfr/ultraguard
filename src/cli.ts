@@ -108,6 +108,7 @@ FIX (one own project, on request)
   advisories remain, 2 refused.
 
 SCAN FLAGS
+  --account-only       github: review the authenticated account without scanning repositories
   --repos <a/b,c/d>     github: only these repositories
   --max-repos <n>       github: stop after n repositories
   --concurrency <n>     github: parallel repositories (default 8)
@@ -183,13 +184,28 @@ export const VALUE_FLAGS = [
   "project",
   "tiers",
 ];
-export const BOOL_FLAGS = ["json", "news", "probe", "skip-live", "no-osv", "no-av", "av-full", "no-rules", "no-update", "no-registry", "apply", "no-test"];
+export const BOOL_FLAGS = [
+  "json",
+  "news",
+  "probe",
+  "skip-live",
+  "no-osv",
+  "no-av",
+  "av-full",
+  "no-rules",
+  "no-update",
+  "no-registry",
+  "account-only",
+  "apply",
+  "no-test",
+];
 
 const SCAN = [
   "out",
   "repos",
   "max-repos",
   "concurrency",
+  "account-only",
   "roots",
   "depth",
   "skip-live",
@@ -344,7 +360,10 @@ let githubBlind = false;
 
 async function runScan(surface: "github" | "host" | "deps" | "cloud", a: CommandArgs, run: Run, iocs: IocFile, tree?: () => WalkResult): Promise<string> {
   if (surface === "github") {
+    if (argBool(a, "account-only") && (argList(a, "repos").length || argValue(a, "max-repos")))
+      throw new UsageError("--account-only cannot be combined with repository selection");
     const r = await scanGithub(iocs, runner, {
+      accountOnly: argBool(a, "account-only"),
       repos: argList(a, "repos"),
       maxRepos: argInt(a, "max-repos", { min: 1 }),
       concurrency: argInt(a, "concurrency", { min: 1, max: 32 }),
@@ -362,7 +381,7 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
     const repF = run.recordSurface(r.repos.result, r.repos.findings, r.repos.gaps);
     run.setMeta({ login: r.login, hitRepos: r.hitRepos });
     // Zero findings from a scan that read nothing must not read as clean.
-    const blind = [r.account, r.repos].filter((x) => !x.result.scanned);
+    const blind = [r.account, r.repos].filter((x) => !x.result.scanned && !x.result.notApplicable);
     if (blind.length) githubBlind = true;
     if (blind.length === 2) {
       const g = r.account.gaps[r.account.gaps.length - 1] ?? r.repos.gaps[0];
@@ -395,6 +414,7 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
         });
     }
     const roots = rootsOf(a);
+    if (argBool(a, "av-full")) run.write("scan-progress.json", { stage: "starting", updatedAt: new Date().toISOString() });
     const r = await scanHost(iocs, (tree ?? (() => walkFor(a)))(), runner, {
       hitRepos: run.meta().hitRepos,
       skipLive: argBool(a, "skip-live"),
@@ -405,11 +425,19 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
       listDir: run.dir,
       stateDir: stateDir(argValue(a, "state")),
       avRescanDays: argInt(a, "av-rescan-days", { min: 0, max: 365 }),
+      progress: argBool(a, "av-full") ? (progress) => run.write("scan-progress.json", { ...progress, updatedAt: new Date().toISOString() }) : undefined,
       ...communityRules(a, run),
       xprotect: process.platform === "darwin" && !argBool(a, "skip-live") ? await xprotectRules(run) : undefined,
     });
     const f = run.recordSurface(r.result, r.findings, [...refreshGaps, ...r.gaps]);
     run.write("host-inventory.json", r.inventory);
+    if (argBool(a, "av-full"))
+      run.write("scan-progress.json", {
+        stage: "finished",
+        updatedAt: new Date().toISOString(),
+        stats: r.result.stats,
+        coverageGaps: r.gaps.length + refreshGaps.length,
+      });
     const st = r.result.stats;
     // --av-full is incremental: say how much of the disk this run read and how much the cache let it skip.
     const full =
@@ -643,7 +671,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
       const ORDER = ["github", "host", "deps", "cloud"] as const;
       const list = ORDER.filter((s) => !wanted.length || wanted.includes(s));
       // The routine tells "left out on purpose" from "could not scan" with this.
-      run.setMeta({ requested: list.flatMap((s) => SURFACE_OF[s] ?? []) });
+      run.setMeta({ requested: list.flatMap((s) => (s === "github" && argBool(a, "account-only") ? ["github:account" as const] : (SURFACE_OF[s] ?? []))) });
       // A mistyped root fails now, before the GitHub stage spends its API budget.
       if (list.includes("host") || list.includes("deps")) rootsOf(a);
       let tree: WalkResult | undefined;

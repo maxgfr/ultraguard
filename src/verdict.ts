@@ -8,6 +8,7 @@ export interface SurfaceVerdict {
   verdict: Verdict;
   findings: string[];
   gaps: number;
+  coverage: "complete" | "partial" | "unscanned";
   why: string;
 }
 
@@ -25,14 +26,23 @@ export function verdicts(findings: Finding[], gaps: Gap[], results: SurfaceResul
     );
     const ids = (sev: Finding["severity"]) => mine.filter((f) => f.severity === sev).map((f) => f.id);
     const g = gaps.filter((x) => x.surface === surface).length;
+    const coverage = blind(surface, results) ? "unscanned" : g ? "partial" : "complete";
     const compromised = ids("compromised");
     const exposed = ids("exposed");
     const suspicious = ids("suspicious");
-    if (compromised.length) return { surface, verdict: "COMPROMISED", findings: compromised, gaps: g, why: `${compromised.length} IOC match(es)` };
-    if (exposed.length) return { surface, verdict: "EXPOSED", findings: exposed, gaps: g, why: `${exposed.length} exposure(s)` };
-    if (blind(surface, results)) return { surface, verdict: "UNKNOWN", findings: [], gaps: g, why: "not scanned" };
-    if (suspicious.length) return { surface, verdict: "REVIEW", findings: suspicious, gaps: g, why: `${suspicious.length} change(s) in the window to judge` };
-    return { surface, verdict: "CLEAN", findings: [], gaps: g, why: g ? `no IOC matched; ${g} coverage gap(s)` : "no IOC matched" };
+    if (compromised.length) return { surface, verdict: "COMPROMISED", findings: compromised, gaps: g, coverage, why: `${compromised.length} IOC match(es)` };
+    if (exposed.length) return { surface, verdict: "EXPOSED", findings: exposed, gaps: g, coverage, why: `${exposed.length} exposure(s)` };
+    if (blind(surface, results)) return { surface, verdict: "UNKNOWN", findings: [], gaps: g, coverage, why: "not scanned" };
+    if (suspicious.length)
+      return { surface, verdict: "REVIEW", findings: suspicious, gaps: g, coverage, why: `${suspicious.length} change(s) in the window to judge` };
+    return {
+      surface,
+      verdict: "CLEAN",
+      findings: [],
+      gaps: g,
+      coverage,
+      why: g ? `no IOC matched in the checked scope only; incomplete coverage (${g} gap(s)), not a guarantee of safety` : "no IOC matched in the checked scope",
+    };
   });
 }
 

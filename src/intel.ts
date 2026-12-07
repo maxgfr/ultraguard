@@ -94,7 +94,7 @@ export function readWebResultsFile(path: string, warn: (s: string) => void = (s)
 }
 
 export async function intel(run: Run, hits: WebHit[], fetcher: Fetcher = defaultFetcher, now = new Date()): Promise<Source[]> {
-  mkdirSync(run.path("sources"), { recursive: true });
+  mkdirSync(run.path("sources"), { recursive: true, mode: 0o700 });
   const out: Source[] = [];
   for (const hit of hits) {
     let res: Awaited<ReturnType<Fetcher>> | undefined;
@@ -114,7 +114,7 @@ export async function intel(run: Run, hits: WebHit[], fetcher: Fetcher = default
     });
     if (!error && res) {
       const file = `sources/${src.id}.md`;
-      writeFileAtomic(run.path(file), `# ${src.title ?? src.url}\n\n<${res.finalUrl || src.url}>\n\n${res.text}\n`);
+      writeFileAtomic(run.path(file), `# ${src.title ?? src.url}\n\n<${res.finalUrl || src.url}>\n\n${res.text}\n`, 0o600);
       run.addSource({ ...src, file });
       src.file = file;
     }

@@ -42,8 +42,12 @@ export interface HostInventory {
   macos?: {
     xprotect?: { version?: string; installed?: string; ageDays?: number };
     hardening?: import("./xprotect.js").Hardening;
+    loginItems?: import("./macos-login.js").LoginItem[];
+    systemExtensions?: number;
+    posture?: import("./macos-posture.js").MacPosture;
   };
   /** Browser extensions installed in the review window. */
+  browserPermissions?: import("./browser-posture.js").BrowserPermission[];
   recentBrowserExtensions?: { browser: string; profile: string; id: string; version: string; installed: string }[];
 }
 

@@ -307,6 +307,9 @@ export async function antivirusPass(
   const skip = excludedBy(opts.exclude ?? []);
   stats.avTargets = targets.length;
   if (inc) stats.avScanned = 0;
+  let attempted = 0;
+  const avProgress = () => inc?.progress?.({ total: inc.files.length, cached: todo?.skipped ?? 0, attempted, completed: stats.avScanned ?? 0 });
+  avProgress();
   if (unreadable.length)
     gaps.push({
       surface: "host",
@@ -327,7 +330,7 @@ export async function antivirusPass(
     // A list file is one path per line: a name with a line break (a hiding trick) goes as an argument instead.
     const { listed, odd } = splitTargets(group);
     const list = join(opts.listDir, "av-targets.txt");
-    writeFileAtomic(list, `${listed.join("\n")}\n`);
+    writeFileAtomic(list, `${listed.join("\n")}\n`, 0o600);
     const args = ["--infected", "--no-summary", `--file-list=${list}`];
     // The targeted list is short: raise the size limits there. --alert-exceeds-max names what is still too big instead of skipping it silently.
     if (engine.name === "clamscan")
@@ -342,6 +345,8 @@ export async function antivirusPass(
     args.push(...odd);
     const res = await runner(engine.name, args, { timeoutMs: inc ? 60 * 60_000 : opts.full ? 3 * 60 * 60_000 : 20 * 60_000 });
     // Exit 0: clean. 1: something found. 2: errors (unreadable files), possibly with findings.
+    attempted += group.length;
+    avProgress();
     const out = `${res.stdout}\n${res.stderr}`;
     // The engine itself did not start (no database, no clamd): nothing was scanned, whatever the list says.
     const engineDown = /cli_loaddbdir|No supported database files|Could not connect to clamd|^ERROR: Can't open file or directory\s*$/im.exec(out);
@@ -378,6 +383,7 @@ export async function antivirusPass(
       continue;
     }
     if (inc) stats.avScanned = (stats.avScanned ?? 0) + group.length;
+    avProgress();
     // Clean files go to the cache, saved after every batch. Not a file with a detection or an error, nor a batch that failed without naming its files.
     if (byPath && inc?.cache && !(res.status === 2 && !errs.length)) {
       const set = new Set(group);
@@ -550,6 +556,9 @@ export async function yaraPass(
   const todo = inc ? pending(inc) : undefined;
   const targets = todo ? todo.todo.map((f) => f.path) : opts.targets;
   if (todo) Object.assign(stats, { [`${key}Scanned`]: 0, [`${key}Skipped`]: todo.skipped });
+  let attempted = 0;
+  const yrProgress = () => inc?.progress?.({ total: inc.files.length, cached: todo?.skipped ?? 0, attempted, completed: stats[`${key}Scanned`] ?? 0 });
+  yrProgress();
   const byPath = todo ? new Map(todo.todo.map((f) => [f.path, f])) : undefined;
   const list = join(opts.listDir, key === "yara" ? "yara-targets.txt" : `yara-${key}-targets.txt`);
   // Always recursive: a new extension is a folder, and its code is in out/ or dist/. A file target is unaffected.
@@ -561,8 +570,10 @@ export async function yaraPass(
   for (const group of byPath ? batches(targets) : [targets]) {
     if (byPath && !group.length) break;
     const { listed, odd } = splitTargets(group);
-    writeFileAtomic(list, `${listed.join("\n")}\n`);
+    writeFileAtomic(list, `${listed.join("\n")}\n`, 0o600);
     const res = await runner("yara", [...base, "--scan-list", ...files, list], { timeoutMs });
+    attempted += group.length;
+    yrProgress();
     if (res.missing) {
       gaps.push({ surface: "host", what: `the ${label} pass`, why: "yara is not installed", fix: "brew install yara (or apt install yara)" });
       return { findings, gaps, stats: {} };
@@ -589,6 +600,7 @@ export async function yaraPass(
       continue;
     }
     if (todo) stats[`${key}Scanned`] = (stats[`${key}Scanned`] ?? 0) + group.length;
+    yrProgress();
     // A finished batch: its files without a match or an error are remembered as clean.
     if (byPath && inc?.cache) {
       const set = new Set(group);
@@ -621,7 +633,7 @@ export async function yaraPass(
     const weak = opts.community && (h.score ?? 0) < COMMUNITY_SCORE;
     findings.push({
       surface: "host",
-      severity: weak ? "suspicious" : "compromised",
+      severity: /^EICAR$/i.test(h.rule) && label.startsWith("Apple XProtect") ? "info" : weak ? "suspicious" : "compromised",
       subject: h.path,
       title: `${label} rule ${h.rule} matches ${h.path}${h.score !== undefined ? ` (score ${h.score})` : ""}${h.description ? `: ${h.description.slice(0, 140)}` : ""}`,
       ...(opts.source ? { source: opts.source } : {}),

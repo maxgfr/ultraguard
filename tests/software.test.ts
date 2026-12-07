@@ -139,9 +139,11 @@ describe("machine software", () => {
     expect(t).toContain(
       "suspicious: 2 software update(s) pending on this Mac: macOS 27.2.1 (recommended, restart); Safari: install them (System Settings > General > Software Update)",
     );
-    expect(t).toContain("info: Google Chrome 157.0.8103.79 is behind the current stable 157.0.8103.92: relaunch it to update (chrome://settings/help)");
     expect(t).toContain(
-      "info: CVE-2026-125350 (Google Chromium: Chromium V8 Type Confusion) is in CISA KEV since 2026-11-10, exploited in the wild; installed here: Google Chrome 157.0.8103.79, Brave Browser 1.2.3; Google Chrome: Chrome is behind the current stable 157.0.8103.92: update it; Brave Browser: update the app (check its About window)",
+      "info: Google Chrome 157.0.8103.79 has a newer stable-listed version 157.0.8103.92: check update availability (chrome://settings/help; rollout may be gradual)",
+    );
+    expect(t).toContain(
+      "info: CVE-2026-125350 (Google Chromium: Chromium V8 Type Confusion) is in CISA KEV since 2026-11-10, exploited in the wild; installed here: Google Chrome 157.0.8103.79, Brave Browser 1.2.3; Google Chrome: Chrome has a newer stable-listed version 157.0.8103.92: check update availability; Brave Browser: update the app (check its About window)",
     );
     expect(t).toContain(
       // An old CVE KEV adds late, on a much newer macOS: most likely fixed already, never "exploited here".
@@ -154,7 +156,7 @@ describe("machine software", () => {
       "info: CVE-2026-123158 (OpenBSD OpenSSH) is in CISA KEV since 2026-11-09, exploited in the wild; installed here: OpenSSH 10.5p1; update pending (macOS 27.2.1): install it",
     );
     expect(r.machine.filter((m) => m.tier === "P0").map((m) => `${m.software} ${m.cve} ${m.status}`)).toEqual([
-      "Google Chrome CVE-2026-125350 Chrome is behind the current stable 157.0.8103.92: update it",
+      "Google Chrome CVE-2026-125350 Chrome has a newer stable-listed version 157.0.8103.92: check update availability",
       "Brave Browser CVE-2026-125350 update the app (check its About window)",
       "OpenSSH CVE-2026-123158 update pending (macOS 27.2.1): install it",
     ]);

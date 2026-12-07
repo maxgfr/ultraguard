@@ -12,12 +12,15 @@ import { basename, dirname, join } from "node:path";
 import { globRegex, type Matcher, matchers, normEco, reviewStart } from "../ioc.js";
 import { mapPool } from "../pool.js";
 import type { Runner } from "../runner.js";
+import { macosLoginInventory } from "./macos-login.js";
+import { macosPosture } from "./macos-posture.js";
+import { browserPermissions } from "./browser-posture.js";
 import type { Finding, Gap, IocFile, SurfaceResult } from "../types.js";
 import { readJson, scanAgents } from "./agents.js";
 import { appFindings } from "./macos.js";
 import { appleLookalikeFolders, hiddenHomePrograms, stagingArchives } from "./stealer.js";
 import { antivirusPass, avTargetList, dropFolders, excludedBy, yaraPass, yaraRuleFiles } from "./antivirus.js";
-import { DEFAULT_RESCAN_DAYS, fullFiles, type Incremental, ruleSetKey, ScanCache } from "./avcache.js";
+import { DEFAULT_RESCAN_DAYS, fullFiles, type Incremental, type ScanProgress, ruleSetKey, ScanCache } from "./avcache.js";
 import {
   appBundleOf,
   backdated,
@@ -84,6 +87,7 @@ export interface HostScanOptions {
   communityMissing?: boolean;
   /** --av-full: days before a file scanned clean is scanned again even if unchanged (default 7). */
   avRescanDays?: number;
+  progress?: (progress: ScanProgress) => void;
   /** macOS: XProtect's version and rule files (detectXProtect), with the run's [S#] for them. Without it, no XProtect YARA pass. */
   xprotect?: XProtectInfo;
   /** Where stealers stage their loot archives (default /tmp, $TMPDIR, /Users/Shared; the drop folders when those are given). */
@@ -432,7 +436,7 @@ export async function scanHost(
         surface: "host",
         severity: "suspicious",
         subject: p,
-        title: `VS Code task runs automatically when the folder opens: ${cmd.slice(0, 200)}${signals.length ? `; ${signals.join("; ")}` : ""}`,
+        title: `VS Code task runs automatically when the folder opens${signals.length ? `; ${signals.join("; ")}` : ""}`,
         evidence: { kind: "file", ref: `${p}:${line}`, excerpt: cmd.slice(0, 300) },
         key: `host|${p}|folderOpen`,
       });
@@ -549,14 +553,17 @@ export async function scanHost(
     // A third-party folder item named like Apple's own: Apple's live in /System. Who signed an interpreter says nothing about the script it runs.
     const label = /<key>Label<\/key>\s*<string>([^<]+)<\/string>/.exec(text)?.[1] ?? name.replace(/\.plist$/, "");
     const appleProgram = /^\/(System|usr\/libexec|usr\/sbin|Library\/Apple)\//.test(executable ?? "") && !INTERPRETERS.test(basename(executable ?? ""));
-    if (/^com\.apple\./i.test(label) && !appleProgram) item.signals.unshift(`is named like an Apple service (${label}) but is not Apple's`);
+    if (/^com\.apple\./i.test(label) && !appleProgram) {
+      if (item.exists === false) item.signals.unshift(`is named like an Apple service (${label}) but its program is missing (possibly a stale installation)`);
+      else if (item.exists) item.signals.unshift(`is named like an Apple service (${label}) outside the system directories; verify its signature`);
+    }
     // A program inside an app bundle: the bundle's identifier, for bundle_id IOCs.
     const bundle = item.exists ? appBundleOf(executable) : undefined;
     const bundleId = bundle && M.bundle.length ? await bundleIdOf(bundle, opts.skipLive ? undefined : runner) : undefined;
     inventory.startupItems.push(item);
     const recent = changed >= sinceMs;
     const facts = [
-      command ? `runs ${command.slice(0, 160)}` : sc.unparsed ? undefined : "no program found",
+      executable ? `runs ${executable}${item.script ? ` (script: ${item.script})` : ""}` : sc.unparsed ? undefined : "no program found",
       item.signer ? `signed by ${item.signer}${item.team ? ` (team ${item.team})` : ""}` : undefined,
       ...item.signals,
     ].filter(Boolean);
@@ -789,6 +796,25 @@ export async function scanHost(
   const browserPkgs = matchers(iocs, "package").filter((x) => ["chrome", "firefox"].includes(normEco(x.indicator.ecosystem ?? "")));
   const browsers = browserExtensions(home, os);
   result.stats.browserExtensions = browsers.length;
+  const browserPosture = browserPermissions(browsers);
+  inventory.browserPermissions = browserPosture.permissions;
+  result.stats.browserPermissions = browserPosture.permissions.length;
+  const broad = browserPosture.permissions.filter((x) => x.broadSiteAccess);
+  if (broad.length)
+    findings.push({
+      surface: "host",
+      severity: "info",
+      subject: "browser extension permissions",
+      title: `${broad.length} extension version record(s) declare broad site access. Review the installed extensions and their declared permissions; these are not necessarily active grants.`,
+      evidence: { kind: "file", ref: "host-inventory.json" },
+      key: "host|browser-ext-permissions",
+    });
+  if (browserPosture.unreadable)
+    gaps.push({
+      surface: "host",
+      what: `permissions of ${browserPosture.unreadable} browser extension version record(s)`,
+      why: "manifest unavailable or browser format not supported",
+    });
   for (const b of browsers) {
     const eco = b.browser === "Firefox" ? "firefox" : "chrome";
     const m = browserPkgs.find(
@@ -1004,7 +1030,9 @@ export async function scanHost(
   let fullList: ReturnType<typeof fullFiles> | undefined;
   const everyFile = () => {
     if (!fullList) {
+      opts.progress?.({ stage: "enumerating" });
       fullList = fullFiles(opts.roots ?? [home], exclude);
+      opts.progress?.({ stage: "enumerated", total: fullList.files.length });
       result.stats.fullFiles = fullList.files.length;
       if (fullList.unreadable)
         gaps.push({
@@ -1030,6 +1058,7 @@ export async function scanHost(
           cache: opts.stateDir ? ScanCache.open(opts.stateDir, name, ruleSetKey(ruleFiles)) : undefined,
           nowMs,
           maxAgeMs: rescanMs,
+          progress: (progress) => opts.progress?.({ stage: name, ...progress }),
         }
       : undefined;
   let targetList: ReturnType<typeof avTargetList> | undefined;
@@ -1093,7 +1122,9 @@ export async function scanHost(
       now: opts.now,
       exclude,
       targets: full ? undefined : targets(),
-      incremental: full ? { files: everyFile(), nowMs, maxAgeMs: rescanMs, stateDir: opts.stateDir } : undefined,
+      incremental: full
+        ? { files: everyFile(), nowMs, maxAgeMs: rescanMs, stateDir: opts.stateDir, progress: (progress) => opts.progress?.({ stage: "clamav", ...progress }) }
+        : undefined,
     });
     findings.push(...av.findings);
     gaps.push(...av.gaps);
@@ -1164,14 +1195,24 @@ export async function scanHost(
     findings.push(...hard.findings);
     gaps.push(...hard.gaps);
     mac.hardening = hard.hardening;
+    const login = await macosLoginInventory(runner);
+    mac.loginItems = login.items;
+    mac.systemExtensions = login.systemExtensions;
+    gaps.push(...login.gaps);
+    Object.assign(result.stats, login.stats);
+    const posture = await macosPosture(runner);
+    mac.posture = posture.posture;
+    findings.push(...posture.findings);
+    gaps.push(...posture.gaps);
     inventory.macos = mac;
   }
-  gaps.push({
-    surface: "host",
-    what: "login items registered in System Settings, Safari extensions, kernel and system extensions",
-    why: "not read: the background task database needs an admin (sfltool dumpbtm), and Safari keeps its extensions inside app bundles",
-    fix: "System Settings > General > Login Items; Safari > Settings > Extensions",
-  });
+  if (os === "darwin")
+    gaps.push({
+      surface: "host",
+      what: "Safari extensions",
+      why: "not inventoried by this scan",
+      fix: "Safari > Settings > Extensions; System Information > Extensions",
+    });
 
   // The folders over the entry limit have a gap of their own, with their paths.
   const pruned = Object.entries(tree.pruned ?? {})

@@ -187,7 +187,7 @@ export async function scanSoftware(opts: SoftwareOpts): Promise<SoftwareResult> 
         surface: "deps",
         severity: "info",
         subject: chrome.path,
-        title: `Google Chrome ${chrome.version} is behind the current stable ${stable}: relaunch it to update (chrome://settings/help)`,
+        title: `Google Chrome ${chrome.version} has a newer stable-listed version ${stable}: check update availability (chrome://settings/help; rollout may be gradual)`,
         evidence: { kind: "url", ref: "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions", excerpt: stable },
         key: `deps|chrome-stable|${chrome.version}|${stable}`,
       });
@@ -195,8 +195,8 @@ export async function scanSoftware(opts: SoftwareOpts): Promise<SoftwareResult> 
         tier: "P1",
         software: "Google Chrome",
         installed: chrome.version,
-        title: `Google Chrome is behind the current stable ${stable}`,
-        status: "update pending",
+        title: `Google Chrome has a newer stable-listed version ${stable}`,
+        status: "check update availability",
       });
     }
   }
@@ -330,7 +330,7 @@ function statusOf(carrier: string, s: { osUpdate?: PendingUpdate; pendingKnown: 
   }
   if (carrier === "Google Chrome" && s.chrome && s.stable)
     return compareDependencyVersions(s.chrome, s.stable) < 0
-      ? `Chrome is behind the current stable ${s.stable}: update it`
-      : "Chrome is the current stable: patched if Google has shipped the fix";
+      ? `Chrome has a newer stable-listed version ${s.stable}: check update availability`
+      : "Chrome matches the stable-listed version; confirm the fix in vendor release notes";
   return "update the app (check its About window)";
 }

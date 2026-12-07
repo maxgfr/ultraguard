@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
 // src/cli.ts
-import { existsSync as existsSync22, readFileSync as readFileSync23, realpathSync as realpathSync8, statSync as statSync17 } from "fs";
+import { existsSync as existsSync22, readFileSync as readFileSync24, realpathSync as realpathSync8, statSync as statSync18 } from "fs";
 import { homedir as homedir8 } from "os";
-import { join as join30, resolve as resolve7 } from "path";
+import { join as join31, resolve as resolve7 } from "path";
 import { pathToFileURL } from "url";
 
 // src/vendor/webindex-engine.mjs
@@ -1396,8 +1396,8 @@ function wordText(xml, budget, styles) {
   return joinBlocks(blocks);
 }
 function sharedStrings(xml) {
-  const strings2 = [];
-  if (!xml) return strings2;
+  const strings22 = [];
+  if (!xml) return strings22;
   let current2;
   let inText = 0;
   let phonetic = 0;
@@ -1411,7 +1411,7 @@ function sharedStrings(xml) {
     close(name) {
       const n = local(name);
       if (n === "si" && current2 !== void 0) {
-        strings2.push(current2);
+        strings22.push(current2);
         current2 = void 0;
       } else if (n === "t") inText = Math.max(0, inText - 1);
       else if (n === "rPh") phonetic = Math.max(0, phonetic - 1);
@@ -1420,7 +1420,7 @@ function sharedStrings(xml) {
       if (current2 !== void 0 && inText && !phonetic) current2 += s;
     }
   });
-  return strings2;
+  return strings22;
 }
 function columnOf(ref) {
   const letters = ref && /^[A-Za-z]{1,3}/.exec(ref)?.[0];
@@ -2543,9 +2543,9 @@ function whisperBudgetLeft() {
 function whisperModel() {
   return env("WHISPER_MODEL") ?? DEFAULT_MODEL;
 }
-function whisperSegments(json2) {
+function whisperSegments(json22) {
   try {
-    const parsed = JSON.parse(json2);
+    const parsed = JSON.parse(json22);
     return (parsed.segments ?? []).map((s) => ({
       start: Number(s.start),
       end: Number(s.end),
@@ -7916,15 +7916,15 @@ function markFirecrawlDown(base3) {
   refusedScrapeKeys.delete(base3);
 }
 function engineFromHealth(body) {
-  let json2 = body;
+  let json22 = body;
   if (typeof body === "string") {
     try {
-      json2 = JSON.parse(body);
+      json22 = JSON.parse(body);
     } catch {
       return { kind: "self-hosted" };
     }
   }
-  const o = json2 && typeof json2 === "object" && !Array.isArray(json2) ? json2 : {};
+  const o = json22 && typeof json22 === "object" && !Array.isArray(json22) ? json22 : {};
   if (o.engine !== "firecrawl-local") return { kind: "self-hosted" };
   return { kind: "firecrawl-local", ...typeof o.version === "string" && o.version ? { version: o.version } : {} };
 }
@@ -8035,10 +8035,10 @@ function unrecognizedKeys(data) {
   }
   return out2;
 }
-function mapScrapeResponse(json2) {
-  if (!json2 || typeof json2 !== "object" || Array.isArray(json2)) return null;
-  if (json2.success === false) return null;
-  const data = json2.data;
+function mapScrapeResponse(json22) {
+  if (!json22 || typeof json22 !== "object" || Array.isArray(json22)) return null;
+  if (json22.success === false) return null;
+  const data = json22.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;
   const markdown = typeof data.markdown === "string" ? data.markdown.trim() : "";
   if (!markdown) return null;
@@ -8057,10 +8057,10 @@ function mapScrapeResponse(json2) {
     ...status !== void 0 ? { statusCode: status } : {}
   };
 }
-function mapSearchResponse(json2) {
-  if (!json2 || typeof json2 !== "object") return [];
-  if (json2.success === false) return [];
-  const data = json2.data;
+function mapSearchResponse(json22) {
+  if (!json22 || typeof json22 !== "object") return [];
+  if (json22.success === false) return [];
+  const data = json22.data;
   const web = Array.isArray(data) ? data : Array.isArray(data?.web) ? data.web : Array.isArray(data?.results) ? data.results : [];
   const out2 = [];
   for (const x of web) {
@@ -11510,14 +11510,23 @@ function verdicts(findings, gaps, results) {
     );
     const ids = (sev) => mine.filter((f) => f.severity === sev).map((f) => f.id);
     const g = gaps.filter((x) => x.surface === surface).length;
+    const coverage = blind(surface, results) ? "unscanned" : g ? "partial" : "complete";
     const compromised = ids("compromised");
     const exposed = ids("exposed");
     const suspicious = ids("suspicious");
-    if (compromised.length) return { surface, verdict: "COMPROMISED", findings: compromised, gaps: g, why: `${compromised.length} IOC match(es)` };
-    if (exposed.length) return { surface, verdict: "EXPOSED", findings: exposed, gaps: g, why: `${exposed.length} exposure(s)` };
-    if (blind(surface, results)) return { surface, verdict: "UNKNOWN", findings: [], gaps: g, why: "not scanned" };
-    if (suspicious.length) return { surface, verdict: "REVIEW", findings: suspicious, gaps: g, why: `${suspicious.length} change(s) in the window to judge` };
-    return { surface, verdict: "CLEAN", findings: [], gaps: g, why: g ? `no IOC matched; ${g} coverage gap(s)` : "no IOC matched" };
+    if (compromised.length) return { surface, verdict: "COMPROMISED", findings: compromised, gaps: g, coverage, why: `${compromised.length} IOC match(es)` };
+    if (exposed.length) return { surface, verdict: "EXPOSED", findings: exposed, gaps: g, coverage, why: `${exposed.length} exposure(s)` };
+    if (blind(surface, results)) return { surface, verdict: "UNKNOWN", findings: [], gaps: g, coverage, why: "not scanned" };
+    if (suspicious.length)
+      return { surface, verdict: "REVIEW", findings: suspicious, gaps: g, coverage, why: `${suspicious.length} change(s) in the window to judge` };
+    return {
+      surface,
+      verdict: "CLEAN",
+      findings: [],
+      gaps: g,
+      coverage,
+      why: g ? `no IOC matched in the checked scope only; incomplete coverage (${g} gap(s)), not a guarantee of safety` : "no IOC matched in the checked scope"
+    };
   });
 }
 var RANK = { COMPROMISED: 4, EXPOSED: 3, REVIEW: 2, UNKNOWN: 1, CLEAN: 0 };
@@ -12113,7 +12122,7 @@ var ScanCache = class _ScanCache {
   }
   save() {
     mkdirSync5(join7(this.file, ".."), { recursive: true });
-    writeFileAtomic(this.file, JSON.stringify(this.data));
+    writeFileAtomic(this.file, JSON.stringify(this.data), 384);
   }
 };
 function pathsIn(lines, batch) {
@@ -13417,6 +13426,9 @@ async function antivirusPass(runner2, opts) {
   const skip = excludedBy(opts.exclude ?? []);
   stats.avTargets = targets.length;
   if (inc) stats.avScanned = 0;
+  let attempted = 0;
+  const avProgress = () => inc?.progress?.({ total: inc.files.length, cached: todo?.skipped ?? 0, attempted, completed: stats.avScanned ?? 0 });
+  avProgress();
   if (unreadable.length)
     gaps.push({
       surface: "host",
@@ -13434,7 +13446,7 @@ async function antivirusPass(runner2, opts) {
     const { listed: listed2, odd } = splitTargets(group);
     const list = join13(opts.listDir, "av-targets.txt");
     writeFileAtomic(list, `${listed2.join("\n")}
-`);
+`, 384);
     const args = ["--infected", "--no-summary", `--file-list=${list}`];
     if (engine.name === "clamscan")
       args.push(
@@ -13447,6 +13459,8 @@ async function antivirusPass(runner2, opts) {
     else args.push("--fdpass", "--multiscan");
     args.push(...odd);
     const res = await runner2(engine.name, args, { timeoutMs: inc ? 60 * 6e4 : opts.full ? 3 * 60 * 6e4 : 20 * 6e4 });
+    attempted += group.length;
+    avProgress();
     const out2 = `${res.stdout}
 ${res.stderr}`;
     const engineDown = /cli_loaddbdir|No supported database files|Could not connect to clamd|^ERROR: Can't open file or directory\s*$/im.exec(out2);
@@ -13474,6 +13488,7 @@ ${res.stderr}`;
       continue;
     }
     if (inc) stats.avScanned = (stats.avScanned ?? 0) + group.length;
+    avProgress();
     if (byPath && inc?.cache && !(res.status === 2 && !errs.length)) {
       const set = new Set(group);
       const bad = /* @__PURE__ */ new Set([...found.map((h) => h.path), ...pathsIn(errs, set)]);
@@ -13590,6 +13605,9 @@ async function yaraPass(runner2, opts) {
   const todo = inc ? pending(inc) : void 0;
   const targets = todo ? todo.todo.map((f) => f.path) : opts.targets;
   if (todo) Object.assign(stats, { [`${key}Scanned`]: 0, [`${key}Skipped`]: todo.skipped });
+  let attempted = 0;
+  const yrProgress = () => inc?.progress?.({ total: inc.files.length, cached: todo?.skipped ?? 0, attempted, completed: stats[`${key}Scanned`] ?? 0 });
+  yrProgress();
   const byPath = todo ? new Map(todo.todo.map((f) => [f.path, f])) : void 0;
   const list = join13(opts.listDir, key === "yara" ? "yara-targets.txt" : `yara-${key}-targets.txt`);
   const base3 = ["--no-warnings", "--print-meta", "--recursive", ...opts.compiled ? ["-C"] : []];
@@ -13601,8 +13619,10 @@ async function yaraPass(runner2, opts) {
     if (byPath && !group.length) break;
     const { listed: listed2, odd } = splitTargets(group);
     writeFileAtomic(list, `${listed2.join("\n")}
-`);
+`, 384);
     const res = await runner2("yara", [...base3, "--scan-list", ...files, list], { timeoutMs });
+    attempted += group.length;
+    yrProgress();
     if (res.missing) {
       gaps.push({ surface: "host", what: `the ${label} pass`, why: "yara is not installed", fix: "brew install yara (or apt install yara)" });
       return { findings, gaps, stats: {} };
@@ -13630,6 +13650,7 @@ ${out2}`;
       continue;
     }
     if (todo) stats[`${key}Scanned`] = (stats[`${key}Scanned`] ?? 0) + group.length;
+    yrProgress();
     if (byPath && inc?.cache) {
       const set = new Set(group);
       const bad = /* @__PURE__ */ new Set([...parseYaraOutput(out2).map((h) => h.path), ...pathsIn(errLines, set)]);
@@ -13660,7 +13681,7 @@ ${out2}`;
     const weak = opts.community && (h.score ?? 0) < COMMUNITY_SCORE;
     findings.push({
       surface: "host",
-      severity: weak ? "suspicious" : "compromised",
+      severity: /^EICAR$/i.test(h.rule) && label.startsWith("Apple XProtect") ? "info" : weak ? "suspicious" : "compromised",
       subject: h.path,
       title: `${label} rule ${h.rule} matches ${h.path}${h.score !== void 0 ? ` (score ${h.score})` : ""}${h.description ? `: ${h.description.slice(0, 140)}` : ""}`,
       ...opts.source ? { source: opts.source } : {},
@@ -14389,20 +14410,20 @@ function defaultChecker(runner2, workDir, opts = {}) {
       return { ok: false, vulnerabilities: [], error: checkerError(`${res.stderr}
 ${res.stdout}`) ?? `exit ${res.status}` };
     if (!existsSync13(out2)) return { ok: res.status === 0, vulnerabilities: [], error: res.status === 0 ? void 0 : "no JSON report written" };
-    const json2 = parseJsonOutput({
+    const json3 = parseJsonOutput({
       ok: true,
       status: 0,
       stdout: readFileSync14(out2, "utf8"),
       stderr: ""
     });
-    if (!json2) return { ok: false, vulnerabilities: [], error: "unreadable JSON report" };
-    const warnings = (json2.incomplete_reasons ?? []).map((r) => /\bosv feed\b/i.test(r) ? `${r}: malicious-package (MAL-) advisories were not loaded` : r);
-    if ((res.status === 3 || json2.incomplete) && !warnings.length) warnings.push("the scan was incomplete (exit 3)");
+    if (!json3) return { ok: false, vulnerabilities: [], error: "unreadable JSON report" };
+    const warnings = (json3.incomplete_reasons ?? []).map((r) => /\bosv feed\b/i.test(r) ? `${r}: malicious-package (MAL-) advisories were not loaded` : r);
+    if ((res.status === 3 || json3.incomplete) && !warnings.length) warnings.push("the scan was incomplete (exit 3)");
     return {
       ok: true,
-      vulnerabilities: (json2.vulnerabilities ?? []).map((v) => ({ ...v, file: isAbsolute3(v.file) ? v.file : resolve(workDir, v.file) })),
+      vulnerabilities: (json3.vulnerabilities ?? []).map((v) => ({ ...v, file: isAbsolute3(v.file) ? v.file : resolve(workDir, v.file) })),
       warnings,
-      sources: json2.sources ?? []
+      sources: json3.sources ?? []
     };
   };
 }
@@ -15355,10 +15376,10 @@ var FIXTURE_SEGMENTS = /* @__PURE__ */ new Set(["test-fixtures", "test_fixtures"
 var SEVERITY_RANK = { critical: 4, high: 3, moderate: 2, medium: 2, low: 1 };
 var zero = () => ({ P0: 0, P1: 0, P2: 0, P3: 0 });
 function splitVersion(v) {
-  const clean2 = v.trim().replace(/^v/i, "").replace(/\+.*$/, "");
-  const dash = clean2.indexOf("-");
-  const mainPart2 = dash >= 0 ? clean2.slice(0, dash) : clean2;
-  const prePart = dash >= 0 ? clean2.slice(dash + 1) : "";
+  const clean3 = v.trim().replace(/^v/i, "").replace(/\+.*$/, "");
+  const dash = clean3.indexOf("-");
+  const mainPart2 = dash >= 0 ? clean3.slice(0, dash) : clean3;
+  const prePart = dash >= 0 ? clean3.slice(dash + 1) : "";
   const seg = (s) => s.split(/[.]/).filter(Boolean).map((x) => /^\d+$/.test(x) ? Number(x) : x);
   const m = /^([\d.]+)((?:a|b|rc|alpha|beta|dev|pre)\d*.*)$/i.exec(mainPart2);
   if (m && !prePart) return { main: seg(m[1]), pre: seg(m[2]) };
@@ -15523,7 +15544,7 @@ function declaredDeps(lockfile) {
   const m = /* @__PURE__ */ new Map();
   const dir = dirname2(lockfile);
   const name = basename8(lockfile);
-  const json2 = (p) => {
+  const json3 = (p) => {
     const t = readText(p);
     try {
       return t ? JSON.parse(t) : void 0;
@@ -15532,10 +15553,10 @@ function declaredDeps(lockfile) {
     }
   };
   if (["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"].includes(name)) {
-    fromPackageJson(m, json2(join20(dir, "package.json")));
+    fromPackageJson(m, json3(join20(dir, "package.json")));
     if (name === "pnpm-lock.yaml") pnpmImporters(m, readText(lockfile) ?? "");
     if (name === "package-lock.json" || name === "npm-shrinkwrap.json") {
-      const lock = json2(lockfile);
+      const lock = json3(lockfile);
       for (const [k, v] of Object.entries(lock?.packages ?? {})) if (!k.includes("node_modules")) fromPackageJson(m, v);
     }
   } else if (["uv.lock", "poetry.lock", "pdm.lock"].includes(name)) {
@@ -15556,7 +15577,7 @@ function declaredDeps(lockfile) {
     for (const x of (readText(join20(dir, "go.mod")) ?? "").matchAll(/^\s*(?:require\s+)?([a-z0-9][^\s]*\.[^\s]+)\s+v\S+(\s*\/\/\s*indirect)?/gm))
       if (!x[2]) add2(m, x[1], "direct");
   } else if (name === "composer.lock") {
-    const j = json2(join20(dir, "composer.json"));
+    const j = json3(join20(dir, "composer.json"));
     for (const n of Object.keys(j?.require ?? {})) add2(m, n, "direct");
     for (const n of Object.keys(j?.["require-dev"] ?? {})) add2(m, n, "dev");
   } else if (name === "Gemfile.lock") {
@@ -16501,7 +16522,7 @@ function readWebResultsFile(path, warn = (s) => process.stderr.write(`${s}
   return hits;
 }
 async function intel(run, hits, fetcher = defaultFetcher, now = /* @__PURE__ */ new Date()) {
-  mkdirSync9(run.path("sources"), { recursive: true });
+  mkdirSync9(run.path("sources"), { recursive: true, mode: 448 });
   const out2 = [];
   for (const hit3 of hits) {
     let res;
@@ -16526,7 +16547,7 @@ async function intel(run, hits, fetcher = defaultFetcher, now = /* @__PURE__ */ 
 <${res.finalUrl || src.url}>
 
 ${res.text}
-`);
+`, 384);
       run.addSource({ ...src, file });
       src.file = file;
     }
@@ -16576,8 +16597,8 @@ function renderReport(run, now = /* @__PURE__ */ new Date()) {
   const out2 = [];
   out2.push(`# ultraguard report`, "");
   out2.push(`Generated ${now.toISOString()}${meta.login ? ` for GitHub account \`${meta.login}\`` : ""}. Overall: **${worst(vs)}**.`, "");
-  out2.push("## Verdict", "", "| Surface | Verdict | Evidence | Gaps |", "|---|---|---|---|");
-  for (const v of vs) out2.push(`| ${LABEL[v.surface]} (\`${v.surface}\`) | **${v.verdict}** | ${idList(v.findings)} | ${v.gaps} |`);
+  out2.push("## Verdict", "", "| Surface | Verdict | Evidence | Gaps | Coverage |", "|---|---|---|---|---|");
+  for (const v of vs) out2.push(`| ${LABEL[v.surface]} (\`${v.surface}\`) | **${v.verdict}** | ${idList(v.findings)} | ${v.gaps} | ${v.coverage} |`);
   out2.push("");
   out2.push("## Campaigns checked", "");
   for (const c of iocs?.campaigns ?? []) {
@@ -16923,11 +16944,53 @@ async function searchNews(run, opts = {}) {
 // src/run.ts
 import { existsSync as existsSync18, mkdirSync as mkdirSync10, readFileSync as readFileSync20 } from "fs";
 import { join as join23, resolve as resolve3 } from "path";
+
+// src/privacy.ts
+import { createHash as createHash6 } from "crypto";
+function redact(text) {
+  return text.replace(/-----BEGIN [^-\n]*PRIVATE KEY-----[\s\S]*?-----END [^-\n]*PRIVATE KEY-----/g, "[private key omitted]").replace(/\b(?:gh[pousr]_|github_pat_|sk-ant-|sk-proj-|npm_)[A-Za-z0-9._-]+/g, "[credential omitted]").replace(/\bAKIA[A-Z0-9]{16}\b/g, "[credential omitted]").replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[credential omitted]").replace(/\bBearer\s+[^\s"']+/gi, "Bearer [credential omitted]").replace(/(https?:\/\/|[a-z]+sql:\/\/)[^\s/@]+:[^\s/@]+@/gi, "$1[credentials omitted]@").replace(
+    /((?:[\w.-]*(?:password|passwd|secret|token|api[_-]?key|authorization)[\w.-]*)\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,
+    "$1[credential omitted]"
+  );
+}
+function privateKey(key) {
+  return redact(key) === key ? key : `redacted|${createHash6("sha256").update(key).digest("hex")}`;
+}
+function clean2(value) {
+  if (typeof value === "string") return redact(value);
+  if (Array.isArray(value)) return value.map(clean2);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clean2(v)]));
+  return value;
+}
+function omitRaw(value) {
+  if (Array.isArray(value)) return value.map(omitRaw);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, child]) => [
+      key,
+      key === "command" || key === "text" ? "[see local source]" : key === "args" || key === "crontab" ? Array.isArray(child) ? child.map(() => "[see local source]") : void 0 : key === "env" ? void 0 : omitRaw(child)
+    ])
+  );
+}
+function privateArtifact(name, value) {
+  if (name === "host-inventory.json") return clean2(omitRaw(value));
+  if (name === "findings.json" && Array.isArray(value)) {
+    return clean2(
+      value.map(
+        (finding) => finding?.surface === "host" && finding.evidence?.excerpt && !/^host\|(?:av|yara)\|/.test(finding.key) ? { ...finding, evidence: { ...finding.evidence, excerpt: "[see local evidence source]" } } : finding
+      )
+    );
+  }
+  if (name === "gaps.json" || name === "verdicts.json") return clean2(value);
+  return value;
+}
+
+// src/run.ts
 var Run = class {
   dir;
   constructor(dir) {
     this.dir = resolve3(dir);
-    mkdirSync10(this.dir, { recursive: true });
+    mkdirSync10(this.dir, { recursive: true, mode: 448 });
   }
   path(name) {
     return join23(this.dir, name);
@@ -16942,11 +17005,11 @@ var Run = class {
     }
   }
   write(name, value) {
-    writeFileAtomic(this.path(name), `${JSON.stringify(value, null, 2)}
-`);
+    writeFileAtomic(this.path(name), `${JSON.stringify(privateArtifact(name, value), null, 2)}
+`, 384);
   }
   writeText(name, text) {
-    writeFileAtomic(this.path(name), text);
+    writeFileAtomic(this.path(name), redact(text), 384);
   }
   sources() {
     return this.read("sources.json", []);
@@ -16991,6 +17054,7 @@ var Run = class {
   }
   /** Replace everything one surface reported: a re-scan supersedes the last one. */
   recordSurface(result, found, gaps) {
+    found = found.map((f) => ({ ...f, key: privateKey(f.key) }));
     const previous = this.findings();
     const kept = previous.filter((f) => f.surface !== result.surface && !found.some((n2) => n2.key === f.key));
     let n = previous.reduce((max, f) => Math.max(max, Number(f.id.slice(1)) || 0), this.meta().lastFindingId ?? 0);
@@ -17564,6 +17628,15 @@ async function scanGithub(iocs, runner2, opts = {}) {
       fix: "check gh auth status and gh api rate_limit, then re-run scan github"
     });
   accountRes.finishedAt = (/* @__PURE__ */ new Date()).toISOString();
+  if (opts.accountOnly) {
+    reposRes.notApplicable = "repository scan intentionally omitted";
+    return {
+      login,
+      account: { result: accountRes, findings: accF, gaps: accG },
+      repos: { result: reposRes, findings: [], gaps: [{ surface: "github:repos", what: "repository contents and settings", why: "account-only scan" }] },
+      hitRepos: []
+    };
+  }
   let repos;
   let allListed;
   let listed2 = true;
@@ -18291,19 +18364,203 @@ async function scanGithub(iocs, runner2, opts = {}) {
 }
 
 // src/scan/host.ts
-import { createHash as createHash6 } from "crypto";
-import { closeSync as closeSync9, existsSync as existsSync20, lstatSync as lstatSync7, openSync as openSync9, readdirSync as readdirSync15, readFileSync as readFileSync22, readSync as readSync7, realpathSync as realpathSync7, statSync as statSync16 } from "fs";
+import { createHash as createHash7 } from "crypto";
+import { closeSync as closeSync9, existsSync as existsSync20, lstatSync as lstatSync7, openSync as openSync9, readdirSync as readdirSync15, readFileSync as readFileSync23, readSync as readSync7, realpathSync as realpathSync7, statSync as statSync17 } from "fs";
 import { homedir as homedir6, platform, tmpdir as tmpdir6 } from "os";
-import { basename as basename14, dirname as dirname7, join as join27 } from "path";
+import { basename as basename14, dirname as dirname7, join as join28 } from "path";
+
+// src/scan/macos-login.ts
+function parseLoginItems(text) {
+  const items = [];
+  for (const block of text.split(/^\s*UUID:/m).slice(1)) {
+    const id = /^\s*Identifier:\s*([A-Za-z0-9._-]+)\s*$/m.exec(block)?.[1];
+    if (!id) continue;
+    const team = /^\s*Team Identifier:\s*([A-Z0-9]+)\s*$/m.exec(block)?.[1];
+    const disposition = /^\s*Disposition:\s*([^\r\n]+)$/m.exec(block)?.[1]?.match(/\[[A-Za-z ,]+\]/)?.[0];
+    items.push({ identifier: id, team, disposition });
+  }
+  return items;
+}
+async function macosLoginInventory(runner2) {
+  const gaps = [];
+  const stats = {};
+  const login = await runner2("sfltool", ["dumpbtm"], { timeoutMs: 2e4 });
+  const items = login.ok ? parseLoginItems(login.stdout) : void 0;
+  if (items?.length) {
+    stats.backgroundItems = items.length;
+    const records = [...login.stdout.matchAll(/^\s*UUID:/gm)].length;
+    if (records > items.length)
+      gaps.push({
+        surface: "host",
+        what: `${records - items.length} background or login item records`,
+        why: "their identifiers could not be parsed; review in System Settings"
+      });
+  } else
+    gaps.push({
+      surface: "host",
+      what: "registered background and login items",
+      why: "sfltool dumpbtm unavailable or returned no parseable records",
+      fix: "System Settings > General > Login Items & Extensions"
+    });
+  const sys = await runner2("systemextensionsctl", ["list"], { timeoutMs: 2e4 });
+  const count = sys.ok ? /^(\d+) extension\(s\)/m.exec(sys.stdout)?.[1] : void 0;
+  const systemExtensions = count === void 0 ? void 0 : Number(count);
+  if (systemExtensions !== void 0) stats.systemExtensions = systemExtensions;
+  else gaps.push({ surface: "host", what: "system extensions", why: "systemextensionsctl list unavailable or returned no parseable count" });
+  return { items, systemExtensions, stats, gaps };
+}
+
+// src/scan/macos-posture.ts
+function parseListeners(text) {
+  let process2 = "";
+  const listeners = /* @__PURE__ */ new Map();
+  for (const line of text.split("\n")) {
+    if (line.startsWith("p")) process2 = "";
+    if (line.startsWith("c")) process2 = line.slice(1).trim().slice(0, 120);
+    if (!line.startsWith("n") || !process2) continue;
+    const match = /^(.*):(\d+)$/.exec(line.slice(1));
+    if (!match) continue;
+    const address = match[1] ?? "";
+    const port = Number(match[2]);
+    if (port < 1 || port > 65535) continue;
+    const binding = /^(?:127\.\d+\.\d+\.\d+|\[?::1\]?|localhost)$/.test(address) ? "loopback" : /^(?:\*|0\.0\.0\.0|\[?::\]?)$/.test(address) ? "all interfaces" : "other local interface";
+    const item = { process: process2, port, binding };
+    listeners.set(`${process2}|${port}|${binding}`, item);
+  }
+  return [...listeners.values()];
+}
+function parseKernelExtensions(text) {
+  const ids = new Set([...text.matchAll(/^\s*\d+\s+\d+\s+\S+\s+\S+\s+\S+\s+([\w.-]+)\s+\(/gm)].map((m) => m[1]).filter((x) => !!x));
+  if (!ids.size) return void 0;
+  return { total: ids.size, nonApple: [...ids].filter((id) => !id.startsWith("com.apple.")).sort() };
+}
+async function macosPosture(runner2) {
+  const posture = {};
+  const findings = [];
+  const gaps = [];
+  const gap = (what, why) => gaps.push({ surface: "host", what, why });
+  const inspect = async (command2, args) => runner2(command2, args, { timeoutMs: 2e4 });
+  const firewall = "/usr/libexec/ApplicationFirewall/socketfilterfw";
+  const f = await inspect(firewall, ["--getglobalstate"]);
+  const state = /Firewall is (enabled|disabled)\b/i.exec(f.stdout)?.[1]?.toLowerCase();
+  if (f.ok && (state === "enabled" || state === "disabled")) {
+    posture.firewall = state;
+    if (state === "disabled")
+      findings.push({
+        surface: "host",
+        severity: "suspicious",
+        subject: "macOS firewall",
+        title: "macOS application firewall is disabled: review incoming access, especially on untrusted networks",
+        key: "host|posture|firewall",
+        evidence: { kind: "command", ref: `${firewall} --getglobalstate` }
+      });
+  } else gap("macOS firewall status", "socketfilterfw did not return a recognized state");
+  const s = await inspect(firewall, ["--getstealthmode"]);
+  const stealth = /stealth mode is (on|off)\b/i.exec(s.stdout)?.[1]?.toLowerCase();
+  if (s.ok && stealth) posture.stealth = stealth === "on";
+  else gap("firewall stealth mode", "socketfilterfw did not return a recognized state");
+  const l = await inspect("lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-F", "pcn"]);
+  if (l.ok || l.status === 1 && !l.stdout.trim() && !l.stderr.trim()) {
+    posture.listeners = parseListeners(l.stdout);
+    if (l.stdout.trim() && !posture.listeners.length) gap("TCP listeners", "lsof output had no parseable TCP listener");
+    const exposed = posture.listeners.filter((x) => x.binding !== "loopback");
+    if (exposed.length)
+      findings.push({
+        surface: "host",
+        severity: "info",
+        subject: "local network listeners",
+        title: `${exposed.length} distinct TCP listener(s) bind beyond loopback; review their intended network access in host-inventory.json (not proof of public reachability)`,
+        evidence: { kind: "command", ref: "lsof -nP -iTCP -sTCP:LISTEN -F pcn" },
+        key: "host|posture|listeners"
+      });
+    gap("listeners owned by other users or hidden by OS permissions", "lsof ran without elevated privileges");
+  } else gap("TCP listeners", "lsof failed or was unavailable");
+  const k = await inspect("/usr/bin/kmutil", ["showloaded", "--list-only"]);
+  posture.kernelExtensions = k.ok ? parseKernelExtensions(k.stdout) : void 0;
+  if (!posture.kernelExtensions) gap("loaded kernel extensions", "kmutil failed or returned an unrecognized list");
+  else if (posture.kernelExtensions.nonApple.length)
+    findings.push({
+      surface: "host",
+      severity: "info",
+      subject: "kernel extensions",
+      title: `${posture.kernelExtensions.nonApple.length} non-Apple loaded kernel extension(s): review in host-inventory.json`,
+      evidence: { kind: "command", ref: "kmutil showloaded --list-only" },
+      key: "host|posture|kexts"
+    });
+  const m = await inspect("/usr/bin/profiles", ["status", "-type", "enrollment"]);
+  const enrolled = /^MDM enrollment:\s*(Yes|No)\b/im.exec(m.stdout)?.[1]?.toLowerCase();
+  if (m.ok && enrolled) posture.mdmEnrolled = enrolled === "yes";
+  else gap("MDM enrollment status", "profiles did not return a recognized enrollment status");
+  return { posture, findings, gaps };
+}
+
+// src/scan/browser-posture.ts
+import { readFileSync as readFileSync21, statSync as statSync15 } from "fs";
+import { join as join24 } from "path";
+var sensitive = /* @__PURE__ */ new Set([
+  "cookies",
+  "debugger",
+  "nativeMessaging",
+  "proxy",
+  "management",
+  "tabs",
+  "history",
+  "scripting",
+  "clipboardRead",
+  "webRequest",
+  "webRequestBlocking"
+]);
+var strings2 = (value) => Array.isArray(value) ? value.filter((x) => typeof x === "string") : [];
+function json2(path) {
+  try {
+    if (statSync15(path).size > 2 * 1024 * 1024) return void 0;
+    const value = JSON.parse(readFileSync21(path, "utf8"));
+    return value && typeof value === "object" && !Array.isArray(value) ? value : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function browserPermissions(extensions) {
+  const permissions = [];
+  let unreadable = 0;
+  for (const ext of extensions) {
+    const manifest = json2(join24(ext.path, "manifest.json"));
+    if (!manifest) {
+      unreadable++;
+      continue;
+    }
+    const declared = strings2(manifest.permissions);
+    const scripts = Array.isArray(manifest.content_scripts) ? manifest.content_scripts : [];
+    const matches = [...declared, ...strings2(manifest.host_permissions), ...scripts.flatMap((s) => s && typeof s === "object" ? strings2(s.matches) : [])];
+    let name = typeof manifest.name === "string" ? manifest.name : void 0;
+    const key = name?.match(/^__MSG_([^_].*?)__$/i)?.[1]?.toLowerCase();
+    const locale = typeof manifest.default_locale === "string" && /^[A-Za-z0-9_-]+$/.test(manifest.default_locale) ? manifest.default_locale : "en";
+    if (key) {
+      const messages = json2(join24(ext.path, "_locales", locale, "messages.json"));
+      const entry = Object.entries(messages ?? {}).find(([k]) => k.toLowerCase() === key)?.[1];
+      if (entry && typeof entry === "object" && "message" in entry && typeof entry.message === "string") name = entry.message;
+    }
+    permissions.push({
+      browser: ext.browser,
+      profile: ext.profile,
+      id: ext.id,
+      version: ext.version,
+      name: name ? [...name].map((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? " " : c).join("").slice(0, 100) : void 0,
+      broadSiteAccess: matches.some((x) => /^(?:<all_urls>|\*:\/\/\*\/\*|https?:\/\/\*\/\*)$/.test(x)),
+      sensitivePermissions: declared.filter((x) => sensitive.has(x)).sort()
+    });
+  }
+  return { permissions, unreadable };
+}
 
 // src/scan/agents.ts
-import { closeSync as closeSync7, existsSync as existsSync19, openSync as openSync7, readdirSync as readdirSync12, readFileSync as readFileSync21, readSync as readSync5, statSync as statSync15 } from "fs";
-import { basename as basename11, dirname as dirname6, join as join24, resolve as resolve6 } from "path";
+import { closeSync as closeSync7, existsSync as existsSync19, openSync as openSync7, readdirSync as readdirSync12, readFileSync as readFileSync22, readSync as readSync5, statSync as statSync16 } from "fs";
+import { basename as basename11, dirname as dirname6, join as join25, resolve as resolve6 } from "path";
 var MAX = 2 * 1024 * 1024;
 function readJson4(p) {
   try {
-    if (statSync15(p).size > MAX) return void 0;
-    const text = readFileSync21(p, "utf8");
+    if (statSync16(p).size > MAX) return void 0;
+    const text = readFileSync22(p, "utf8");
     try {
       return JSON.parse(text);
     } catch {
@@ -18334,8 +18591,8 @@ function readHead(p, bytes, encoding = "utf8") {
 }
 function readText2(p) {
   try {
-    if (statSync15(p).size > MAX) return void 0;
-    return readFileSync21(p, "utf8");
+    if (statSync16(p).size > MAX) return void 0;
+    return readFileSync22(p, "utf8");
   } catch {
     return void 0;
   }
@@ -18348,6 +18605,8 @@ function agentConfigPaths(home) {
     ".cursor/mcp.json",
     ".cursor/hooks.json",
     ".codex/config.toml",
+    ".config/opencode/opencode.json",
+    ".config/opencode/opencode.jsonc",
     ".gemini/settings.json",
     ".codeium/windsurf/mcp_config.json",
     "Library/Application Support/Claude/claude_desktop_config.json",
@@ -18356,16 +18615,16 @@ function agentConfigPaths(home) {
     "Library/Application Support/Code/User/settings.json",
     ".config/Code/User/mcp.json",
     ".config/Code/User/settings.json"
-  ].map((r) => join24(home, r)).filter((p) => existsSync19(p));
+  ].map((r) => join25(home, r)).filter((p) => existsSync19(p));
 }
 function pluginConfigPaths(home) {
   const out2 = [];
-  const cache = join24(home, ".claude/plugins/cache");
+  const cache = join25(home, ".claude/plugins/cache");
   for (const market of listDir(cache))
-    for (const plugin of listDir(join24(cache, market)))
-      for (const version of listDir(join24(cache, market, plugin)).slice(0, 20)) {
-        const root = join24(cache, market, plugin, version);
-        for (const rel of ["hooks/hooks.json", ".mcp.json"]) if (existsSync19(join24(root, rel))) out2.push({ path: join24(root, rel), root });
+    for (const plugin of listDir(join25(cache, market)))
+      for (const version of listDir(join25(cache, market, plugin)).slice(0, 20)) {
+        const root = join25(cache, market, plugin, version);
+        for (const rel of ["hooks/hooks.json", ".mcp.json"]) if (existsSync19(join25(root, rel))) out2.push({ path: join25(root, rel), root });
       }
   return out2.slice(0, 500);
 }
@@ -18384,8 +18643,10 @@ function projectConfigPaths(repo) {
     ".cursor/mcp.json",
     ".cursor/hooks.json",
     ".vscode/mcp.json",
+    "opencode.json",
+    "opencode.jsonc",
     ".gemini/settings.json"
-  ].map((r) => join24(repo, r)).filter((p) => existsSync19(p));
+  ].map((r) => join25(repo, r)).filter((p) => existsSync19(p));
 }
 var FLAG_WITH_VALUE = /* @__PURE__ */ new Set([
   "--registry",
@@ -18480,11 +18741,13 @@ function mcpFrom(j, config) {
         args = [...s.command.slice(1).map(String), ...args];
       }
       const url = typeof s.url === "string" ? s.url : typeof s.serverUrl === "string" ? s.serverUrl : void 0;
-      const env2 = s.env && typeof s.env === "object" && !Array.isArray(s.env) ? s.env : void 0;
+      const rawEnv = s.env ?? s.environment;
+      const env2 = rawEnv && typeof rawEnv === "object" && !Array.isArray(rawEnv) ? rawEnv : void 0;
       out2.push({ config, name, command: command2, args, url, env: env2, package: launcherPackage(command2, args) });
     }
   };
   add3(j?.mcpServers);
+  add3(j?.mcp);
   add3(j?.servers);
   add3(j?.mcp?.servers);
   for (const p of Object.values(j?.projects ?? {})) add3(p?.mcpServers);
@@ -18535,13 +18798,13 @@ var INSTRUCTION_FILES = [
 ];
 var NESTED_INSTRUCTIONS = /* @__PURE__ */ new Set(["CLAUDE.md", "AGENTS.md", "GEMINI.md", "CLAUDE.local.md"]);
 function steeringFiles(dir) {
-  return [...ruleFiles(join24(dir, ".cursor/rules")), ...ruleFiles(join24(dir, ".claude/rules")), ...ruleFiles(join24(dir, ".github/instructions"))];
+  return [...ruleFiles(join25(dir, ".cursor/rules")), ...ruleFiles(join25(dir, ".claude/rules")), ...ruleFiles(join25(dir, ".github/instructions"))];
 }
 function commandingFiles(dir) {
   return [
-    ...ruleFiles(join24(dir, ".claude/commands")),
-    ...ruleFiles(join24(dir, ".claude/agents")),
-    ...listDir(join24(dir, ".claude/skills")).slice(0, 200).map((s) => join24(dir, ".claude/skills", s, "SKILL.md"))
+    ...ruleFiles(join25(dir, ".claude/commands")),
+    ...ruleFiles(join25(dir, ".claude/agents")),
+    ...listDir(join25(dir, ".claude/skills")).slice(0, 200).map((s) => join25(dir, ".claude/skills", s, "SKILL.md"))
   ];
 }
 function projectRoot(config, clones) {
@@ -18556,7 +18819,7 @@ function hookScript(command2, home, project, pluginRoot) {
     const p = t.startsWith("/") ? t : base3 && t.includes("/") && !t.startsWith("-") && !/^\w+:\/\//.test(t) ? resolve6(base3, t) : void 0;
     if (!p) continue;
     try {
-      if (statSync15(p).isFile()) return p;
+      if (statSync16(p).isFile()) return p;
     } catch {
     }
   }
@@ -18611,9 +18874,9 @@ function scanAgents(home, clones, m, opts = {}) {
         add3({
           severity: "suspicious",
           subject: p,
-          title: `AI agent ${c.where} in ${p} ${signals.join("; ")}: ${c.command.slice(0, 160)}`,
+          title: `AI agent ${c.where} in ${p} ${signals.join("; ")}`,
           evidence: { kind: "file", ref: p, excerpt: c.command.slice(0, 300) },
-          key: `host|agent-cmd|${p}|${c.where}|${c.command.slice(0, 80)}`
+          key: `host|agent-cmd|${p}|${c.where}`
         });
     }
     baseUrls(p, j?.env && typeof j.env === "object" ? j.env : {});
@@ -18665,7 +18928,7 @@ function scanAgents(home, clones, m, opts = {}) {
         add3({
           severity: "suspicious",
           subject: p,
-          title: `MCP server "${s.name}" in ${p} ${signals.join("; ")}: ${line.slice(0, 160)}`,
+          title: `MCP server "${s.name}" in ${p} ${signals.join("; ")}`,
           evidence: { kind: "file", ref: p, excerpt: line.slice(0, 300) },
           key: `host|mcp-risk|${p}|${s.name}`
         });
@@ -18683,13 +18946,13 @@ function scanAgents(home, clones, m, opts = {}) {
   let instructionFiles = 0;
   const steering = /* @__PURE__ */ new Set();
   const commanding = /* @__PURE__ */ new Set();
-  for (const d of [join24(home, ".claude"), ...clones]) {
-    for (const f of [...INSTRUCTION_FILES.map((x) => join24(d, x)), ...steeringFiles(d)]) steering.add(f);
+  for (const d of [join25(home, ".claude"), ...clones]) {
+    for (const f of [...INSTRUCTION_FILES.map((x) => join25(d, x)), ...steeringFiles(d)]) steering.add(f);
     for (const f of commandingFiles(d)) commanding.add(f);
   }
-  for (const f of [join24(home, ".codex/AGENTS.md"), join24(home, ".gemini/GEMINI.md")]) steering.add(f);
-  for (const root of [join24(home, ".claude/skills"), join24(home, ".agents/skills")])
-    for (const s of listDir(root).slice(0, 200)) commanding.add(join24(root, s, "SKILL.md"));
+  for (const f of [join25(home, ".codex/AGENTS.md"), join25(home, ".gemini/GEMINI.md")]) steering.add(f);
+  for (const root of [join25(home, ".claude/skills"), join25(home, ".agents/skills")])
+    for (const s of listDir(root).slice(0, 200)) commanding.add(join25(root, s, "SKILL.md"));
   for (const f of (opts.files ?? []).filter((x) => NESTED_INSTRUCTIONS.has(basename11(x))).slice(0, 2e3)) steering.add(f);
   for (const p of [...steering, ...commanding]) {
     const text = existsSync19(p) ? readText2(p) : void 0;
@@ -18734,7 +18997,7 @@ function scriptSignals(path, home, content = [], depth = 0) {
   if (!path) return { signals: [] };
   let size = 0;
   try {
-    size = statSync15(path).size;
+    size = statSync16(path).size;
   } catch {
     return { signals: [] };
   }
@@ -18754,7 +19017,7 @@ function scriptSignals(path, home, content = [], depth = 0) {
       const base3 = resolve6(dirname6(path), mm[1]);
       const target = [base3, `${base3}.js`, `${base3}.mjs`, `${base3}.cjs`, `${base3}.ts`].find((x) => {
         try {
-          return statSync15(x).isFile();
+          return statSync16(x).isFile();
         } catch {
           return false;
         }
@@ -18767,7 +19030,7 @@ function scriptSignals(path, home, content = [], depth = 0) {
 }
 function ruleFiles(dir) {
   try {
-    return readdirSync12(dir).filter((f) => /\.(mdc|md)$/.test(f)).slice(0, 200).map((f) => join24(dir, f));
+    return readdirSync12(dir).filter((f) => /\.(mdc|md)$/.test(f)).slice(0, 200).map((f) => join25(dir, f));
   } catch {
     return [];
   }
@@ -18775,7 +19038,7 @@ function ruleFiles(dir) {
 
 // src/scan/macos.ts
 import { lstatSync as lstatSync5, readdirSync as readdirSync13 } from "fs";
-import { basename as basename12, join as join25 } from "path";
+import { basename as basename12, join as join26 } from "path";
 var MAX_APPS = 2e3;
 function listApps(dirs) {
   const out2 = [];
@@ -18788,7 +19051,7 @@ function listApps(dirs) {
     }
     for (const n of names.sort()) {
       if (out2.length >= MAX_APPS) return;
-      const p = join25(dir, n);
+      const p = join26(dir, n);
       try {
         const st = lstatSync5(p);
         if (st.isSymbolicLink() || !st.isDirectory()) continue;
@@ -18882,7 +19145,7 @@ async function appFindings(runner2, dirs, opts) {
 
 // src/scan/stealer.ts
 import { closeSync as closeSync8, fstatSync, lstatSync as lstatSync6, openSync as openSync8, readdirSync as readdirSync14, readSync as readSync6, realpathSync as realpathSync6 } from "fs";
-import { basename as basename13, join as join26 } from "path";
+import { basename as basename13, join as join27 } from "path";
 var readdirOr2 = (d) => {
   try {
     return readdirSync14(d);
@@ -18922,7 +19185,7 @@ function hiddenHomePrograms(home, items) {
   const out2 = [];
   for (const n of readdirOr2(home)) {
     if (!n.startsWith(".") || n === "." || n === "..") continue;
-    const p = join26(home, n);
+    const p = join27(home, n);
     try {
       if (!lstatSync6(p).isFile()) continue;
     } catch {
@@ -18941,7 +19204,7 @@ function hiddenHomePrograms(home, items) {
 }
 function appleLookalikeFolders(dirs) {
   const out2 = [];
-  for (const d of dirs) for (const n of readdirOr2(d)) if (/^\.com\.apple\./i.test(n)) out2.push(join26(d, n));
+  for (const d of dirs) for (const n of readdirOr2(d)) if (/^\.com\.apple\./i.test(n)) out2.push(join27(d, n));
   return out2;
 }
 function zipEntries(p, max = 2e4) {
@@ -19033,7 +19296,7 @@ async function stagingArchives(runner2, dirs, opts) {
           stopped.add(root);
           break;
         }
-        const p = join26(dir, e.name);
+        const p = join27(dir, e.name);
         if (e.isDirectory()) {
           if (depth < 2 && !opts.skip(p)) next.push({ dir: p, root });
         } else if (e.isFile() && ARCHIVE.test(e.name) && !opts.skip(p))
@@ -19065,9 +19328,9 @@ async function stagingArchives(runner2, dirs, opts) {
     if (stolen.length)
       findings.push({
         surface: "host",
-        severity: "compromised",
+        severity: "suspicious",
         subject: p,
-        title: `Archive ${p} holds browser or keychain stores (${stolen.slice(0, 6).join(", ")}): a stealer packs these before uploading them`,
+        title: `Archive ${p} lists browser or keychain store names (${stolen.slice(0, 6).join(", ")}): verify its contents and provenance locally`,
         evidence: {
           kind: "file",
           ref: p,
@@ -19100,10 +19363,10 @@ var hasControlChar = (s) => [...s].some((c) => c.charCodeAt(0) < 32 || c.charCod
 function sha256File(p, max = Number.POSITIVE_INFINITY) {
   let fd;
   try {
-    const st = statSync16(p);
+    const st = statSync17(p);
     if (!st.isFile() || st.size > max) return void 0;
     fd = openSync9(p, "r");
-    const h = createHash6("sha256");
+    const h = createHash7("sha256");
     const buf = Buffer.alloc(1024 * 1024);
     for (; ; ) {
       const n = readSync7(fd, buf, 0, buf.length, null);
@@ -19121,20 +19384,20 @@ var MAX_TEXT = 2 * 1024 * 1024;
 var MAX_HASHED = 5e3;
 function readText3(p, max = MAX_TEXT) {
   try {
-    if (statSync16(p).size > max) return void 0;
-    return readFileSync22(p, "utf8");
+    if (statSync17(p).size > max) return void 0;
+    return readFileSync23(p, "utf8");
   } catch {
     return void 0;
   }
 }
 var hitOf = iocHit;
 function startupDirs(home, os) {
-  if (os === "darwin") return [join27(home, "Library/LaunchAgents"), "/Library/LaunchAgents", "/Library/LaunchDaemons"];
+  if (os === "darwin") return [join28(home, "Library/LaunchAgents"), "/Library/LaunchAgents", "/Library/LaunchDaemons"];
   return [
-    join27(home, ".config/systemd/user"),
-    join27(home, ".local/share/systemd/user"),
-    join27(home, ".config/autostart"),
-    join27(home, ".config/environment.d"),
+    join28(home, ".config/systemd/user"),
+    join28(home, ".local/share/systemd/user"),
+    join28(home, ".config/autostart"),
+    join28(home, ".config/environment.d"),
     "/etc/systemd/system",
     "/etc/cron.d",
     "/etc/cron.hourly",
@@ -19152,13 +19415,13 @@ function startupDirs(home, os) {
 function defaultDropDirs(home) {
   return [
     ...dropFolders(home),
-    join27(home, "Library/Caches"),
+    join28(home, "Library/Caches"),
     "/Library/Caches",
-    join27(home, "Library/Application Support"),
-    join27(home, ".local/share"),
-    join27(home, ".local/bin"),
-    join27(home, ".config"),
-    join27(home, ".cache")
+    join28(home, "Library/Application Support"),
+    join28(home, ".local/share"),
+    join28(home, ".local/bin"),
+    join28(home, ".config"),
+    join28(home, ".cache")
   ];
 }
 var HOME_ANCHOR = /^(~|\$HOME|\$\{HOME\}|%USERPROFILE%)[/\\]/i;
@@ -19187,7 +19450,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   const inventory = { startupItems: [], credentials: [], recentExtensions: [], shellStartup: [] };
   const dropDirs = opts.dropDirs ?? defaultDropDirs(home);
   const startupFolders = opts.startupDirs ?? startupDirs(home, os);
-  const appDirs = opts.appDirs ?? ["/Applications", join27(home, "Applications")];
+  const appDirs = opts.appDirs ?? ["/Applications", join28(home, "Applications")];
   const M = {
     file: matchers(iocs, "file", "workflow_file"),
     hash: matchers(iocs, "sha256"),
@@ -19241,7 +19504,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   const probe = (p, m) => {
     const name = basename14(p);
     if (/[*?]/.test(dirname7(p))) return;
-    const hits = /[*?]/.test(name) ? readdirOr3(dirname7(p)).filter((n) => globRegex(name).test(n)).slice(0, 50).map((n) => join27(dirname7(p), n)) : [p];
+    const hits = /[*?]/.test(name) ? readdirOr3(dirname7(p)).filter((n) => globRegex(name).test(n)).slice(0, 50).map((n) => join28(dirname7(p), n)) : [p];
     for (const h of hits) {
       try {
         const st = lstatSync7(h);
@@ -19256,17 +19519,17 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     if (m.indicator.regex) continue;
     const raw = m.indicator.value.trim().replace(/[/\\]+$/, "");
     if (!raw) continue;
-    if (HOME_ANCHOR.test(raw)) probe(join27(home, raw.replace(HOME_ANCHOR, "").replace(/\\/g, "/")), m);
+    if (HOME_ANCHOR.test(raw)) probe(join28(home, raw.replace(HOME_ANCHOR, "").replace(/\\/g, "/")), m);
     else if (raw.startsWith("/")) {
       probe(raw, m);
       const other = /^\/(Users|home)\/[^/]+\/(.+)$/.exec(raw);
-      if (other && !raw.startsWith(`${home}/`)) probe(join27(home, other[2]), m);
+      if (other && !raw.startsWith(`${home}/`)) probe(join28(home, other[2]), m);
       if (/^\/(tmp|var)\//.test(raw)) probe(`/private${raw}`, m);
-    } else if (raw.includes("/")) probe(join27(home, raw), m);
+    } else if (raw.includes("/")) probe(join28(home, raw), m);
     else {
       nameDirs ??= [.../* @__PURE__ */ new Set([home, ...dropDirs, ...startupFolders])].flatMap((d) => [
         d,
-        ...readdirOr3(d).slice(0, 2e3).map((n) => join27(d, n)).filter((x) => {
+        ...readdirOr3(d).slice(0, 2e3).map((n) => join28(d, n)).filter((x) => {
           try {
             return lstatSync7(x).isDirectory();
           } catch {
@@ -19274,19 +19537,19 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
           }
         }).slice(0, 500)
       ]);
-      for (const d of nameDirs) probe(join27(d, raw), m);
+      for (const d of nameDirs) probe(join28(d, raw), m);
     }
   }
   if (M.file.length)
     for (const clone of tree.gitDirs) {
-      const nm = join27(clone, "node_modules");
-      const pkgs = readdirOr3(nm).slice(0, 5e3).flatMap((n) => n.startsWith("@") ? readdirOr3(join27(nm, n)).map((x) => join27(nm, n, x)) : [join27(nm, n)]);
+      const nm = join28(clone, "node_modules");
+      const pkgs = readdirOr3(nm).slice(0, 5e3).flatMap((n) => n.startsWith("@") ? readdirOr3(join28(nm, n)).map((x) => join28(nm, n, x)) : [join28(nm, n)]);
       const site = [".venv", "venv"].flatMap(
-        (v) => readdirOr3(join27(clone, v, "lib")).filter((x) => x.startsWith("python")).map((x) => join27(clone, v, "lib", x, "site-packages"))
+        (v) => readdirOr3(join28(clone, v, "lib")).filter((x) => x.startsWith("python")).map((x) => join28(clone, v, "lib", x, "site-packages"))
       );
       for (const dir of [...pkgs.slice(0, 5e3), ...site])
         for (const n of readdirOr3(dir).slice(0, 2e3)) {
-          const p = join27(dir, n);
+          const p = join28(dir, n);
           const m = M.file.find((x) => x.test(p));
           if (!m) continue;
           try {
@@ -19300,7 +19563,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   if (M.file.length)
     for (const dir of tree.huge ?? [])
       for (const n of readdirOr3(dir)) {
-        const p = join27(dir, n);
+        const p = join28(dir, n);
         const m = M.file.find((x) => x.test(p));
         if (!m) continue;
         try {
@@ -19344,7 +19607,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     });
   }
   for (const dir of tree.vscodeDirs) {
-    const p = join27(dir, "tasks.json");
+    const p = join28(dir, "tasks.json");
     const text = existsSync20(p) ? readText3(p) : void 0;
     if (!text || !/"runOn"\s*:\s*"folderOpen"/.test(text)) continue;
     const line = text.split("\n").findIndex((l) => /folderOpen/.test(l)) + 1;
@@ -19371,7 +19634,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
         surface: "host",
         severity: "suspicious",
         subject: p,
-        title: `VS Code task runs automatically when the folder opens: ${cmd.slice(0, 200)}${signals.length ? `; ${signals.join("; ")}` : ""}`,
+        title: `VS Code task runs automatically when the folder opens${signals.length ? `; ${signals.join("; ")}` : ""}`,
         evidence: { kind: "file", ref: `${p}:${line}`, excerpt: cmd.slice(0, 300) },
         key: `host|${p}|folderOpen`
       });
@@ -19388,7 +19651,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   for (const dir of startupFolders) {
     let st;
     try {
-      st = statSync16(dir);
+      st = statSync17(dir);
     } catch {
       continue;
     }
@@ -19397,11 +19660,11 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
       continue;
     }
     for (const name of readdirOr3(dir)) {
-      const p = join27(dir, name);
+      const p = join28(dir, name);
       if (/\.(d|wants|requires)$/.test(name)) {
         try {
-          if (statSync16(p).isDirectory()) {
-            for (const n of readdirOr3(p).slice(0, 200)) startupFiles.push(join27(p, n));
+          if (statSync17(p).isDirectory()) {
+            for (const n of readdirOr3(p).slice(0, 200)) startupFiles.push(join28(p, n));
             continue;
           }
         } catch {
@@ -19414,7 +19677,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     const name = basename14(p);
     let st;
     try {
-      st = statSync16(p);
+      st = statSync17(p);
     } catch {
       continue;
     }
@@ -19478,13 +19741,16 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     }
     const label = /<key>Label<\/key>\s*<string>([^<]+)<\/string>/.exec(text)?.[1] ?? name.replace(/\.plist$/, "");
     const appleProgram = /^\/(System|usr\/libexec|usr\/sbin|Library\/Apple)\//.test(executable ?? "") && !INTERPRETERS.test(basename14(executable ?? ""));
-    if (/^com\.apple\./i.test(label) && !appleProgram) item.signals.unshift(`is named like an Apple service (${label}) but is not Apple's`);
+    if (/^com\.apple\./i.test(label) && !appleProgram) {
+      if (item.exists === false) item.signals.unshift(`is named like an Apple service (${label}) but its program is missing (possibly a stale installation)`);
+      else if (item.exists) item.signals.unshift(`is named like an Apple service (${label}) outside the system directories; verify its signature`);
+    }
     const bundle = item.exists ? appBundleOf(executable) : void 0;
     const bundleId = bundle && M.bundle.length ? await bundleIdOf(bundle, opts.skipLive ? void 0 : runner2) : void 0;
     inventory.startupItems.push(item);
     const recent = changed >= sinceMs;
     const facts = [
-      command2 ? `runs ${command2.slice(0, 160)}` : sc.unparsed ? void 0 : "no program found",
+      executable ? `runs ${executable}${item.script ? ` (script: ${item.script})` : ""}` : sc.unparsed ? void 0 : "no program found",
       item.signer ? `signed by ${item.signer}${item.team ? ` (team ${item.team})` : ""}` : void 0,
       ...item.signals
     ].filter(Boolean);
@@ -19531,7 +19797,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
       });
   }
   if (os === "darwin") {
-    const support = opts.supportDirs ?? [join27(home, "Library/Application Support"), ...opts.skipLive ? [] : ["/Library/Application Support"]];
+    const support = opts.supportDirs ?? [join28(home, "Library/Application Support"), ...opts.skipLive ? [] : ["/Library/Application Support"]];
     for (const d of appleLookalikeFolders(support))
       if (!fileSeen.has(d))
         findings.push({
@@ -19572,7 +19838,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   findings.push(...rc.findings);
   inventory.shellStartup = rc.lines;
   findings.push(...configFindings(home, sinceMs, nowMs));
-  const traces = [".zsh_history", ".bash_history", ".local/share/fish/fish_history", ".python_history", ...shellStartupFiles(home)].map((f) => join27(home, f));
+  const traces = [".zsh_history", ".bash_history", ".local/share/fish/fish_history", ".python_history", ...shellStartupFiles(home)].map((f) => join28(home, f));
   traces.push("/etc/hosts");
   for (const p of traces) {
     const text = existsSync20(p) ? readText3(p, 20 * 1024 * 1024) : void 0;
@@ -19641,11 +19907,11 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
       );
       if (m) {
         findings.push(
-          hitOf(m, { subject: join27(dir, name), title: `Editor extension ${id}@${version} is installed`, evidence: { kind: "file", ref: join27(dir, name) } })
+          hitOf(m, { subject: join28(dir, name), title: `Editor extension ${id}@${version} is installed`, evidence: { kind: "file", ref: join28(dir, name) } })
         );
         continue;
       }
-      const entry = extensionEntryFile(join27(dir, name));
+      const entry = extensionEntryFile(join28(dir, name));
       if (!entry) continue;
       const c = M.content.find((x) => x.test(entry.text));
       if (c)
@@ -19674,6 +19940,25 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   const browserPkgs = matchers(iocs, "package").filter((x) => ["chrome", "firefox"].includes(normEco(x.indicator.ecosystem ?? "")));
   const browsers = browserExtensions(home, os);
   result.stats.browserExtensions = browsers.length;
+  const browserPosture = browserPermissions(browsers);
+  inventory.browserPermissions = browserPosture.permissions;
+  result.stats.browserPermissions = browserPosture.permissions.length;
+  const broad = browserPosture.permissions.filter((x) => x.broadSiteAccess);
+  if (broad.length)
+    findings.push({
+      surface: "host",
+      severity: "info",
+      subject: "browser extension permissions",
+      title: `${broad.length} extension version record(s) declare broad site access. Review the installed extensions and their declared permissions; these are not necessarily active grants.`,
+      evidence: { kind: "file", ref: "host-inventory.json" },
+      key: "host|browser-ext-permissions"
+    });
+  if (browserPosture.unreadable)
+    gaps.push({
+      surface: "host",
+      what: `permissions of ${browserPosture.unreadable} browser extension version record(s)`,
+      why: "manifest unavailable or browser format not supported"
+    });
   for (const b of browsers) {
     const eco = b.browser === "Firefox" ? "firefox" : "chrome";
     const m = browserPkgs.find(
@@ -19718,13 +20003,13 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   if (opts.hitRepos?.length) {
     const wanted = new Set(opts.hitRepos.map((r) => r.toLowerCase()));
     for (const dir of tree.gitDirs) {
-      const cfg = readText3(join27(dir, ".git/config")) ?? "";
+      const cfg = readText3(join28(dir, ".git/config")) ?? "";
       const urls = [...cfg.matchAll(/url\s*=\s*(\S+)/g)].map((x) => x[1] ?? "");
       const repo = urls.map((u) => /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(u)?.[1]?.toLowerCase()).find((r) => r && wanted.has(r));
       if (!repo) continue;
       let fetched;
       try {
-        fetched = statSync16(join27(dir, ".git/FETCH_HEAD")).mtime.toISOString();
+        fetched = statSync17(join28(dir, ".git/FETCH_HEAD")).mtime.toISOString();
       } catch {
       }
       findings.push({
@@ -19733,7 +20018,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
         subject: dir,
         title: `Local clone of ${repo}, a repository the GitHub scan found hit${fetched ? ` (last fetch ${fetched})` : ""}`,
         at: fetched,
-        evidence: { kind: "file", ref: join27(dir, ".git/config") },
+        evidence: { kind: "file", ref: join28(dir, ".git/config") },
         key: `host|${dir}|clone|${repo}`
       });
     }
@@ -19866,7 +20151,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   }
   result.stats.credentialFiles = inventory.credentials.length;
   const listDir2 = opts.listDir ?? tmpdir6();
-  const exclude = [opts.listDir, opts.stateDir, opts.yara && existsSync20(opts.yara) && statSync16(opts.yara).isDirectory() ? opts.yara : void 0].filter(
+  const exclude = [opts.listDir, opts.stateDir, opts.yara && existsSync20(opts.yara) && statSync17(opts.yara).isDirectory() ? opts.yara : void 0].filter(
     (x) => !!x
   );
   const flagged2 = findings.map((f) => f.subject).filter((s) => s.startsWith("/"));
@@ -19874,7 +20159,9 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   let fullList;
   const everyFile = () => {
     if (!fullList) {
+      opts.progress?.({ stage: "enumerating" });
       fullList = fullFiles(opts.roots ?? [home], exclude);
+      opts.progress?.({ stage: "enumerated", total: fullList.files.length });
       result.stats.fullFiles = fullList.files.length;
       if (fullList.unreadable)
         gaps.push({
@@ -19897,7 +20184,8 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     files: everyFile(),
     cache: opts.stateDir ? ScanCache.open(opts.stateDir, name, ruleSetKey(ruleFiles2)) : void 0,
     nowMs,
-    maxAgeMs: rescanMs
+    maxAgeMs: rescanMs,
+    progress: (progress) => opts.progress?.({ stage: name, ...progress })
   } : void 0;
   let targetList;
   const targets = () => {
@@ -19911,7 +20199,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     const beyond = Math.max(0, all.length - MAX_HASHED);
     const files = all.slice(0, MAX_HASHED).flatMap((t) => {
       try {
-        return statSync16(t).isDirectory() ? readdirOr3(t).slice(0, 500).map((n) => join27(t, n)) : [t];
+        return statSync17(t).isDirectory() ? readdirOr3(t).slice(0, 500).map((n) => join28(t, n)) : [t];
       } catch {
         return [];
       }
@@ -19921,7 +20209,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
       hashed.add(f);
       let size = 0;
       try {
-        const st = statSync16(f);
+        const st = statSync17(f);
         if (!st.isFile()) continue;
         size = st.size;
       } catch {
@@ -19954,7 +20242,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
       now: opts.now,
       exclude,
       targets: full ? void 0 : targets(),
-      incremental: full ? { files: everyFile(), nowMs, maxAgeMs: rescanMs, stateDir: opts.stateDir } : void 0
+      incremental: full ? { files: everyFile(), nowMs, maxAgeMs: rescanMs, stateDir: opts.stateDir, progress: (progress) => opts.progress?.({ stage: "clamav", ...progress }) } : void 0
     });
     findings.push(...av.findings);
     gaps.push(...av.gaps);
@@ -20023,14 +20311,24 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     findings.push(...hard.findings);
     gaps.push(...hard.gaps);
     mac.hardening = hard.hardening;
+    const login = await macosLoginInventory(runner2);
+    mac.loginItems = login.items;
+    mac.systemExtensions = login.systemExtensions;
+    gaps.push(...login.gaps);
+    Object.assign(result.stats, login.stats);
+    const posture = await macosPosture(runner2);
+    mac.posture = posture.posture;
+    findings.push(...posture.findings);
+    gaps.push(...posture.gaps);
     inventory.macos = mac;
   }
-  gaps.push({
-    surface: "host",
-    what: "login items registered in System Settings, Safari extensions, kernel and system extensions",
-    why: "not read: the background task database needs an admin (sfltool dumpbtm), and Safari keeps its extensions inside app bundles",
-    fix: "System Settings > General > Login Items; Safari > Settings > Extensions"
-  });
+  if (os === "darwin")
+    gaps.push({
+      surface: "host",
+      what: "Safari extensions",
+      why: "not inventoried by this scan",
+      fix: "Safari > Settings > Extensions; System Information > Extensions"
+    });
   const pruned = Object.entries(tree.pruned ?? {}).filter(([n]) => n !== HUGE_DIRS).sort((a, b) => b[1] - a[1]);
   gaps.push({
     surface: "host",
@@ -20044,7 +20342,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
 
 // src/scan/software.ts
 import { existsSync as existsSync21 } from "fs";
-import { join as join28 } from "path";
+import { join as join29 } from "path";
 var KEV_RECENT_DAYS = 30;
 var PRODUCTS = [
   { vendor: /^apple$/i, product: /macos|os x|multiple products|safari|webkit/i, system: "macOS" },
@@ -20093,7 +20391,7 @@ function parseSoftwareUpdate(text) {
   return out2;
 }
 async function appVersion(runner2, app) {
-  const r = await runner2("plutil", ["-extract", "CFBundleShortVersionString", "raw", join28(app, "Contents", "Info.plist")], { timeoutMs: 1e4 });
+  const r = await runner2("plutil", ["-extract", "CFBundleShortVersionString", "raw", join29(app, "Contents", "Info.plist")], { timeoutMs: 1e4 });
   return r.ok ? r.stdout.trim() || void 0 : void 0;
 }
 async function scanSoftware(opts) {
@@ -20150,7 +20448,7 @@ ${su.stderr}`;
   const wantedApps = new Set(PRODUCTS.flatMap((p) => p.apps ?? []));
   for (const name of wantedApps)
     for (const dir of opts.appsDirs) {
-      const path = join28(dir, `${name}.app`);
+      const path = join29(dir, `${name}.app`);
       if (!installed2.has(name) && existsSync21(path)) installed2.set(name, { path, version: await appVersion(runner2, path) });
     }
   res.stats.appsChecked = installed2.size;
@@ -20164,7 +20462,7 @@ ${su.stderr}`;
         surface: "deps",
         severity: "info",
         subject: chrome.path,
-        title: `Google Chrome ${chrome.version} is behind the current stable ${stable}: relaunch it to update (chrome://settings/help)`,
+        title: `Google Chrome ${chrome.version} has a newer stable-listed version ${stable}: check update availability (chrome://settings/help; rollout may be gradual)`,
         evidence: { kind: "url", ref: "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions", excerpt: stable },
         key: `deps|chrome-stable|${chrome.version}|${stable}`
       });
@@ -20172,8 +20470,8 @@ ${su.stderr}`;
         tier: "P1",
         software: "Google Chrome",
         installed: chrome.version,
-        title: `Google Chrome is behind the current stable ${stable}`,
-        status: "update pending"
+        title: `Google Chrome has a newer stable-listed version ${stable}`,
+        status: "check update availability"
       });
     }
   }
@@ -20292,7 +20590,7 @@ function statusOf(carrier, s) {
     return "update macOS if an update is offered";
   }
   if (carrier === "Google Chrome" && s.chrome && s.stable)
-    return compareDependencyVersions(s.chrome, s.stable) < 0 ? `Chrome is behind the current stable ${s.stable}: update it` : "Chrome is the current stable: patched if Google has shipped the fix";
+    return compareDependencyVersions(s.chrome, s.stable) < 0 ? `Chrome has a newer stable-listed version ${s.stable}: check update availability` : "Chrome matches the stable-listed version; confirm the fix in vendor release notes";
   return "update the app (check its About window)";
 }
 
@@ -20468,12 +20766,12 @@ var VERSION = "1.8.6";
 // src/watch.ts
 import { mkdirSync as mkdirSync11 } from "fs";
 import { homedir as homedir7 } from "os";
-import { join as join29 } from "path";
+import { join as join30 } from "path";
 var MAX_ATTEMPTS = 3;
 var EXIT_ALERT = 10;
 var EXIT_INCOMPLETE = 20;
 function stateDir(flag) {
-  return flag ?? env("HOME") ?? join29(homedir7(), ".ultraguard");
+  return flag ?? env("HOME") ?? join30(homedir7(), ".ultraguard");
 }
 function loadState(dir) {
   mkdirSync11(dir, { recursive: true });
@@ -20668,6 +20966,7 @@ FIX (one own project, on request)
   advisories remain, 2 refused.
 
 SCAN FLAGS
+  --account-only       github: review the authenticated account without scanning repositories
   --repos <a/b,c/d>     github: only these repositories
   --max-repos <n>       github: stop after n repositories
   --concurrency <n>     github: parallel repositories (default 8)
@@ -20742,12 +21041,27 @@ var VALUE_FLAGS = [
   "project",
   "tiers"
 ];
-var BOOL_FLAGS = ["json", "news", "probe", "skip-live", "no-osv", "no-av", "av-full", "no-rules", "no-update", "no-registry", "apply", "no-test"];
+var BOOL_FLAGS = [
+  "json",
+  "news",
+  "probe",
+  "skip-live",
+  "no-osv",
+  "no-av",
+  "av-full",
+  "no-rules",
+  "no-update",
+  "no-registry",
+  "account-only",
+  "apply",
+  "no-test"
+];
 var SCAN = [
   "out",
   "repos",
   "max-repos",
   "concurrency",
+  "account-only",
   "roots",
   "depth",
   "skip-live",
@@ -20803,7 +21117,7 @@ var feedGet = defaultFeedGet;
 function setFeedGet(g) {
   feedGet = g;
 }
-var defaultSoftwareScan = (ctx) => scanSoftware({ ...ctx, platform: process.platform, appsDirs: ["/Applications", join30(homedir8(), "Applications")] });
+var defaultSoftwareScan = (ctx) => scanSoftware({ ...ctx, platform: process.platform, appsDirs: ["/Applications", join31(homedir8(), "Applications")] });
 var softwareScan = defaultSoftwareScan;
 function setSoftwareScan(s) {
   softwareScan = s;
@@ -20858,7 +21172,7 @@ function rootsOf(a) {
   for (const r of roots) {
     let dir = false;
     try {
-      dir = statSync17(r).isDirectory();
+      dir = statSync18(r).isDirectory();
     } catch {
       dir = false;
     }
@@ -20873,7 +21187,10 @@ function walkFor(a) {
 var githubBlind = false;
 async function runScan(surface, a, run, iocs, tree) {
   if (surface === "github") {
+    if (argBool(a, "account-only") && (argList(a, "repos").length || argValue(a, "max-repos")))
+      throw new UsageError("--account-only cannot be combined with repository selection");
     const r2 = await scanGithub(iocs, runner, {
+      accountOnly: argBool(a, "account-only"),
       repos: argList(a, "repos"),
       maxRepos: argInt(a, "max-repos", { min: 1 }),
       concurrency: argInt(a, "concurrency", { min: 1, max: 32 })
@@ -20889,7 +21206,7 @@ async function runScan(surface, a, run, iocs, tree) {
     const accF = run.recordSurface(r2.account.result, r2.account.findings, r2.account.gaps);
     const repF = run.recordSurface(r2.repos.result, r2.repos.findings, r2.repos.gaps);
     run.setMeta({ login: r2.login, hitRepos: r2.hitRepos });
-    const blind2 = [r2.account, r2.repos].filter((x) => !x.result.scanned);
+    const blind2 = [r2.account, r2.repos].filter((x) => !x.result.scanned && !x.result.notApplicable);
     if (blind2.length) githubBlind = true;
     if (blind2.length === 2) {
       const g = r2.account.gaps[r2.account.gaps.length - 1] ?? r2.repos.gaps[0];
@@ -20920,6 +21237,7 @@ ${blind2.map((x) => `${x.result.surface} NOT SCANNED: ${x.gaps.find((g) => g.fix
         });
     }
     const roots = rootsOf(a);
+    if (argBool(a, "av-full")) run.write("scan-progress.json", { stage: "starting", updatedAt: (/* @__PURE__ */ new Date()).toISOString() });
     const r2 = await scanHost(iocs, (tree ?? (() => walkFor(a)))(), runner, {
       hitRepos: run.meta().hitRepos,
       skipLive: argBool(a, "skip-live"),
@@ -20930,11 +21248,19 @@ ${blind2.map((x) => `${x.result.surface} NOT SCANNED: ${x.gaps.find((g) => g.fix
       listDir: run.dir,
       stateDir: stateDir(argValue(a, "state")),
       avRescanDays: argInt(a, "av-rescan-days", { min: 0, max: 365 }),
+      progress: argBool(a, "av-full") ? (progress) => run.write("scan-progress.json", { ...progress, updatedAt: (/* @__PURE__ */ new Date()).toISOString() }) : void 0,
       ...communityRules(a, run),
       xprotect: process.platform === "darwin" && !argBool(a, "skip-live") ? await xprotectRules(run) : void 0
     });
     const f2 = run.recordSurface(r2.result, r2.findings, [...refreshGaps, ...r2.gaps]);
     run.write("host-inventory.json", r2.inventory);
+    if (argBool(a, "av-full"))
+      run.write("scan-progress.json", {
+        stage: "finished",
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        stats: r2.result.stats,
+        coverageGaps: r2.gaps.length + refreshGaps.length
+      });
     const st = r2.result.stats;
     const full = st.avScanned !== void 0 ? `
 antivirus (--av-full): ${st.avScanned} file(s) scanned, ${st.avSkipped ?? 0} unchanged and scanned clean in the last ${argInt(a, "av-rescan-days", { min: 0, max: 365 }) ?? DEFAULT_RESCAN_DAYS} days skipped` : "";
@@ -20996,7 +21322,7 @@ async function xprotectRules(run) {
 }
 var SURFACE_OF = { github: ["github:account", "github:repos"], host: ["host"], deps: ["deps"], cloud: ["cloud"] };
 async function dispatch(a) {
-  const json2 = argBool(a, "json");
+  const json3 = argBool(a, "json");
   switch (a.command) {
     case "rules": {
       const sub = a.positional[0];
@@ -21004,7 +21330,7 @@ async function dispatch(a) {
       if (sub === "status") {
         const meta2 = installedRules(dir);
         out(
-          json2 ? jsonLine(meta2 ?? null) : meta2 ? `YARA-Forge ${meta2.set} ${meta2.tag}: ${meta2.rules} rules, ${rulesAgeDays(meta2)} days old, ${meta2.compiled ? "compiled" : "not compiled (install yarac for faster scans)"}
+          json3 ? jsonLine(meta2 ?? null) : meta2 ? `YARA-Forge ${meta2.set} ${meta2.tag}: ${meta2.rules} rules, ${rulesAgeDays(meta2)} days old, ${meta2.compiled ? "compiled" : "not compiled (install yarac for faster scans)"}
 ${meta2.source}` : "no community rules installed: ultraguard rules update"
         );
         return meta2 ? EXIT_OK : EXIT_FAILURE;
@@ -21015,26 +21341,26 @@ ${meta2.source}` : "no community rules installed: ultraguard rules update"
       if (!RULE_SETS.includes(set)) throw new UsageError(`--set takes ${RULE_SETS.join(", ")}, not "${set}"`);
       const ups = await refreshDefenses(dir, runner, { force: true, set, advisoryFeeds: true, deps: rulesDeps });
       const meta = installedRules(dir);
-      out(json2 ? jsonLine({ updates: ups, rules: meta ?? null }) : `${formatDefenses(ups)}${meta ? `
+      out(json3 ? jsonLine({ updates: ups, rules: meta ?? null }) : `${formatDefenses(ups)}${meta ? `
 ${meta.source}` : ""}`);
       return ups.some((u) => u.status === "failed") ? EXIT_FAILURE : EXIT_OK;
     }
     case "doctor": {
       const lines = await doctor(runner, { probe: argBool(a, "probe"), state: stateDir(argValue(a, "state")) });
-      out(json2 ? jsonLine(lines) : formatDoctor(lines));
+      out(json3 ? jsonLine(lines) : formatDoctor(lines));
       return lines.find((l) => l.check === "gh" && !l.ok) ? EXIT_FAILURE : EXIT_OK;
     }
     case "search": {
       const query = a.positional.join(" ").trim();
       if (argBool(a, "news")) {
         if (query) throw new UsageError(`search takes a query or --news, not both: drop "${query}" or --news`);
-        return searchNewsCommand(a, needRun(a), json2);
+        return searchNewsCommand(a, needRun(a), json3);
       }
       const run = needRun(a);
       if (!query)
         throw new UsageError('search needs a query, or --news for the standard set: ultraguard search "malicious npm packages november 2026" --out <run>');
       const r = await searchInto(run, query, { limit: argInt(a, "limit", { min: 1, max: 50 }), searcher: newsDeps.searcher });
-      if (json2) out(jsonLine(r));
+      if (json3) out(jsonLine(r));
       else {
         for (const h of r.added) out(`- ${h.title ?? ""} <${h.url}>${h.snippet ? `
     ${h.snippet}` : ""}`);
@@ -21054,7 +21380,7 @@ ${r.added.length} new hit(s), ${r.total} in ${run.path("search-hits.json")}. Kee
       if (file) hits.push(...readWebResultsFile(file));
       if (!hits.length) throw new UsageError("intel needs at least one <url> or --web-results <file.json>");
       const sources = await intel(run, hits);
-      if (json2) out(jsonLine(sources));
+      if (json3) out(jsonLine(sources));
       else {
         for (const s of sources)
           out(`[${s.id}] ${s.error ? `FAILED (${s.error})` : "ok"}  ${s.title ?? ""} <${s.url}>${s.file ? `
@@ -21074,7 +21400,7 @@ Next: read each source, then write ${run.path("iocs.json")} (start from ${run.pa
       if (sub === "show") {
         const iocs2 = needIocs(run);
         out(
-          json2 ? jsonLine(iocs2) : iocs2.campaigns.map(
+          json3 ? jsonLine(iocs2) : iocs2.campaigns.map(
             (c) => [
               `${c.id}: ${c.title} (since ${c.since}${c.until ? `, until ${c.until}` : ""}, ${c.indicators.length} indicators) ${c.sources.map((s) => `[${s}]`).join("")}`,
               ...c.indicators.map(
@@ -21090,7 +21416,7 @@ Next: read each source, then write ${run.path("iocs.json")} (start from ${run.pa
       let raw;
       if (file)
         try {
-          raw = JSON.parse(readFileSync23(file, "utf8"));
+          raw = JSON.parse(readFileSync24(file, "utf8"));
         } catch (e) {
           throw new UsageError(`${file}: not valid JSON (${e.message})`);
         }
@@ -21099,7 +21425,7 @@ Next: read each source, then write ${run.path("iocs.json")} (start from ${run.pa
       const own = file ? raw?.campaigns : [];
       const { iocs, problems } = Array.isArray(own) ? validateIocs({ campaigns: [...own, ...carried.filter((c) => !own.some((o) => o?.id === c.id))] }, run.sources()) : validateIocs(raw, run.sources());
       if (!iocs) {
-        out(json2 ? jsonLine(problems) : `iocs refused: ${problems.length} problem(s)
+        out(json3 ? jsonLine(problems) : `iocs refused: ${problems.length} problem(s)
 ${problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`);
         return EXIT_FAILURE;
       }
@@ -21107,7 +21433,7 @@ ${problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`);
       const n = iocs.campaigns.reduce((s, c) => s + c.indicators.length, 0);
       const unchecked = uncheckedEcosystems(iocs);
       out(
-        json2 ? jsonLine({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked }) : `iocs set: ${iocs.campaigns.length} campaign(s), ${n} indicator(s)${carried.length ? ` (${carried.length} carried from the watch state)` : ""}${unchecked.length ? `
+        json3 ? jsonLine({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked }) : `iocs set: ${iocs.campaigns.length} campaign(s), ${n} indicator(s)${carried.length ? ` (${carried.length} carried from the watch state)` : ""}${unchecked.length ? `
 note: ultraguard has no reader for ${unchecked.join(", ")}: those package indicators are reported as a deps coverage gap (supported: ${SUPPORTED_ECOSYSTEMS.join(", ")})` : ""}`
       );
       return EXIT_OK;
@@ -21123,7 +21449,7 @@ note: ultraguard has no reader for ${unchecked.join(", ")}: those package indica
       const line = await runScan(surface, a, run, iocs);
       const mine = SURFACE_OF[surface] ?? [];
       out(
-        json2 ? jsonLine({
+        json3 ? jsonLine({
           summary: line,
           surfaces: run.surfaces().filter((x) => mine.includes(x.surface)),
           findings: run.findings().filter((f) => mine.includes(f.surface)).length,
@@ -21139,7 +21465,7 @@ note: ultraguard has no reader for ${unchecked.join(", ")}: those package indica
       for (const w of wanted) if (!SURFACE_OF[w]) throw new UsageError(`--surfaces takes github,host,deps,cloud, not "${w}"`);
       const ORDER2 = ["github", "host", "deps", "cloud"];
       const list = ORDER2.filter((s) => !wanted.length || wanted.includes(s));
-      run.setMeta({ requested: list.flatMap((s) => SURFACE_OF[s] ?? []) });
+      run.setMeta({ requested: list.flatMap((s) => s === "github" && argBool(a, "account-only") ? ["github:account"] : SURFACE_OF[s] ?? []) });
       if (list.includes("host") || list.includes("deps")) rootsOf(a);
       let tree;
       githubBlind = false;
@@ -21164,12 +21490,12 @@ note: ultraguard has no reader for ${unchecked.join(", ")}: those package indica
             );
           line = `${s}: FAILED (${why}), recorded as a gap`;
         }
-        if (json2) lines.push(line);
+        if (json3) lines.push(line);
         else out(line);
       }
       const { verdicts: vs } = writeReport(run);
       out(
-        json2 ? jsonLine({
+        json3 ? jsonLine({
           surfaces: list,
           summary: lines,
           verdicts: vs,
@@ -21187,7 +21513,7 @@ report: ${run.path("REPORT.md")}`
       const run = needRun(a, { mustExist: true });
       const r = writeReport(run);
       out(
-        json2 ? jsonLine(r.verdicts) : `${r.verdicts.map((v) => `${v.surface.padEnd(15)} ${v.verdict}  ${v.why}`).join("\n")}
+        json3 ? jsonLine(r.verdicts) : `${r.verdicts.map((v) => `${v.surface.padEnd(15)} ${v.verdict}  ${v.why}`).join("\n")}
 
 ${run.path("REPORT.md")}
 ${run.path("REMEDIATION.md")}`
@@ -21198,8 +21524,8 @@ ${run.path("REMEDIATION.md")}`
       const file = a.positional[0];
       if (!file) throw new UsageError("check needs the answer file: ultraguard check <answer.md> --out <run>");
       const run = needRun(a, { mustExist: true });
-      const problems = checkAnswer(run, readFileSync23(file, "utf8"));
-      if (json2) out(jsonLine({ ok: problems.length === 0, problems }));
+      const problems = checkAnswer(run, readFileSync24(file, "utf8"));
+      if (json3) out(jsonLine({ ok: problems.length === 0, problems }));
       else
         out(
           problems.length ? `check FAILED: ${problems.length} problem(s)
@@ -21217,7 +21543,7 @@ ${problems.map((p) => `  ${p.line ? `line ${p.line}: ` : ""}[${p.rule}] ${p.mess
         throw new UsageError(`--project: no vulnerable lockfile under ${project} in this run (see ${run.path("vulnerabilities.json")})`);
       const md = renderFixes(plans, ranked);
       run.writeText("FIXES.md", md);
-      out(json2 ? jsonLine({ counts: ranked.counts, plans, file: run.path("FIXES.md") }) : `${md}
+      out(json3 ? jsonLine({ counts: ranked.counts, plans, file: run.path("FIXES.md") }) : `${md}
 ${run.path("FIXES.md")}`);
       return EXIT_OK;
     }
@@ -21240,7 +21566,7 @@ ${run.path("FIXES.md")}`);
         run,
         { runner, state: stateDir(argValue(a, "state")) }
       );
-      out(json2 ? jsonLine(r) : renderFix(r, run));
+      out(json3 ? jsonLine(r) : renderFix(r, run));
       return r.exitCode;
     }
     case "watch": {
@@ -21254,7 +21580,7 @@ ${run.path("FIXES.md")}`);
         const failures = r2.failed.map(
           (f) => `could not fetch ${f.url} (${f.error ?? "?"})${f.givenUp ? `: given up after ${f.attempts} attempts` : `, attempt ${f.attempts}`}`
         );
-        if (json2) out(jsonLine({ ...r2, hits: hits.length }));
+        if (json3) out(jsonLine({ ...r2, hits: hits.length }));
         else if (r2.nothingNew)
           out(
             [
@@ -21275,7 +21601,7 @@ ${run.path("FIXES.md")}`);
       if (sub !== "commit") throw new UsageError("watch takes `plan` or `commit`");
       writeReport(run);
       const r = await watchCommit(dir, run, { notifyIssue: argValue(a, "notify-issue"), runner });
-      out(json2 ? jsonLine({ ...r, newFindings: r.newFindings.map((f) => f.id) }) : `${r.summary}${r.notified ? `
+      out(json3 ? jsonLine({ ...r, newFindings: r.newFindings.map((f) => f.id) }) : `${r.summary}${r.notified ? `
 issue: ${r.notified}` : ""}`);
       return r.exitCode;
     }
@@ -21291,14 +21617,14 @@ async function rankedOf(a, run, save2) {
   return (await assessVulnerabilities(backlog, save2, { get: feedGet, state: stateDir(argValue(a, "state")), runner, home: homedir8() })).ranked;
 }
 var NO_ENGINE = "search could not reach any engine (the keyless engines refused or throttled this address). Retry in a few minutes, use your own web search tool, or point ULTRAGUARD_SEARXNG at a SearXNG instance.";
-async function searchNewsCommand(a, run, json2) {
+async function searchNewsCommand(a, run, json3) {
   const r = await searchNews(run, {
     limit: argInt(a, "limit", { min: 1, max: 50 }),
     searcher: newsDeps.searcher,
     platform: newsDeps.platform,
     now: newsDeps.now?.()
   });
-  if (json2) out(jsonLine(r));
+  if (json3) out(jsonLine(r));
   else {
     for (const q of r.queries) {
       out(`## ${q.query}: ${q.searched ? `${q.added.length} new hit(s)` : "NOT SEARCHED (no engine answered)"}`);

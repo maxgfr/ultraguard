@@ -175,7 +175,7 @@ describe("what 2026 macOS stealers leave on disk", () => {
     expect((await run("linux")).findings.filter((f) => f.key.startsWith("host|apple-lookalike|"))).toEqual([]);
   });
 
-  it("reads loot archives in staging folders: browser or keychain stores are compromised, a loot name is suspicious", async () => {
+  it("reads loot archives in staging folders: store names require review, not a compromise claim", async () => {
     const stage = tmp("ug-stg-");
     put(stage, "osalogging.zip", zip(["Chrome/Default/Login Data", "Chrome/Local State", "keychains/login.keychain-db", "notes.txt"]));
     put(stage, "nested/abc/out.zip", zip(["a.txt"]));
@@ -202,19 +202,19 @@ describe("what 2026 macOS stealers leave on disk", () => {
       .sort();
     expect(staged).toEqual([
       [
-        "compromised",
+        "suspicious",
         "loot.tar.gz",
-        "Archive <s>/loot.tar.gz holds browser or keychain stores (logins.json, key4.db): a stealer packs these before uploading them",
-      ],
-      [
-        "compromised",
-        "osalogging.zip",
-        "Archive <s>/osalogging.zip holds browser or keychain stores (Login Data, Local State, login.keychain-db): a stealer packs these before uploading them",
+        "Archive <s>/loot.tar.gz lists browser or keychain store names (logins.json, key4.db): verify its contents and provenance locally",
       ],
       [
         "suspicious",
         "nested/abc/out.zip",
         "Archive out.zip in <s>/nested/abc is named like a macOS stealer's loot (osalogging.zip, out.zip): 1 file(s) inside",
+      ],
+      [
+        "suspicious",
+        "osalogging.zip",
+        "Archive <s>/osalogging.zip lists browser or keychain store names (Login Data, Local State, login.keychain-db): verify its contents and provenance locally",
       ],
     ]);
     expect(r.gaps.find((g) => g.what.includes("could not") || g.why.includes("could not be listed"))?.what).toContain(join(stage, "broken.zip"));

@@ -1,12 +1,13 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { beforeEach } from "vitest";
+import { afterAll, beforeEach } from "vitest";
 import { setFeedGet, setRegistryGet, setSoftwareScan } from "../src/cli.js";
 
 // The watch state lives in a throwaway directory: a test must never read or
 // overwrite a user's ~/.ultraguard.
 const scratch = mkdtempSync(join(tmpdir(), "ultraguard-tests-"));
+afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 beforeEach(() => {
   process.env.ULTRAGUARD_HOME = join(scratch, "home");
   process.env.ULTRAGUARD_CACHE_DIR = join(scratch, "cache");

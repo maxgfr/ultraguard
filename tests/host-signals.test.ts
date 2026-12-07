@@ -78,9 +78,10 @@ describe("fetch-and-run, reverse shells and encoded payloads (machine-7, cov-8)"
 
   it("stays linear on crafted lines (machine-24)", () => {
     for (const line of ["curl ".repeat(267) + ">".repeat(2665), "curl ".repeat(400) + ">".repeat(2000), "curl>".repeat(800), "nc ".repeat(1300)]) {
-      const t = Date.now();
+      const cpu = process.cpuUsage();
       riskSignals(line, undefined, HOME);
-      expect(Date.now() - t).toBeLessThan(50);
+      const elapsed = process.cpuUsage(cpu);
+      expect(elapsed.user + elapsed.system).toBeLessThan(50_000);
     }
   });
 });

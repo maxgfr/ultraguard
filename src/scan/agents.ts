@@ -90,6 +90,8 @@ export function agentConfigPaths(home: string): string[] {
     ".cursor/mcp.json",
     ".cursor/hooks.json",
     ".codex/config.toml",
+    ".config/opencode/opencode.json",
+    ".config/opencode/opencode.jsonc",
     ".gemini/settings.json",
     ".codeium/windsurf/mcp_config.json",
     "Library/Application Support/Claude/claude_desktop_config.json",
@@ -133,6 +135,8 @@ export function projectConfigPaths(repo: string): string[] {
     ".cursor/mcp.json",
     ".cursor/hooks.json",
     ".vscode/mcp.json",
+    "opencode.json",
+    "opencode.jsonc",
     ".gemini/settings.json",
   ]
     .map((r) => join(repo, r))
@@ -242,11 +246,13 @@ function mcpFrom(j: any, config: string): AgentMcpServer[] {
         args = [...s.command.slice(1).map(String), ...args];
       }
       const url = typeof s.url === "string" ? s.url : typeof s.serverUrl === "string" ? s.serverUrl : undefined;
-      const env = s.env && typeof s.env === "object" && !Array.isArray(s.env) ? (s.env as Record<string, unknown>) : undefined;
+      const rawEnv = s.env ?? s.environment;
+      const env = rawEnv && typeof rawEnv === "object" && !Array.isArray(rawEnv) ? (rawEnv as Record<string, unknown>) : undefined;
       out.push({ config, name, command, args, url, env, package: launcherPackage(command, args) });
     }
   };
   add(j?.mcpServers);
+  add(j?.mcp);
   add(j?.servers); // VS Code mcp.json
   add(j?.mcp?.servers); // VS Code settings.json
   for (const p of Object.values<any>(j?.projects ?? {})) add(p?.mcpServers); // ~/.claude.json, per project
@@ -416,9 +422,9 @@ export function scanAgents(
         add({
           severity: "suspicious",
           subject: p,
-          title: `AI agent ${c.where} in ${p} ${signals.join("; ")}: ${c.command.slice(0, 160)}`,
+          title: `AI agent ${c.where} in ${p} ${signals.join("; ")}`,
           evidence: { kind: "file", ref: p, excerpt: c.command.slice(0, 300) },
-          key: `host|agent-cmd|${p}|${c.where}|${c.command.slice(0, 80)}`,
+          key: `host|agent-cmd|${p}|${c.where}`,
         });
     }
     baseUrls(p, j?.env && typeof j.env === "object" ? (j.env as Record<string, unknown>) : {});
@@ -472,7 +478,7 @@ export function scanAgents(
         add({
           severity: "suspicious",
           subject: p,
-          title: `MCP server "${s.name}" in ${p} ${signals.join("; ")}: ${line.slice(0, 160)}`,
+          title: `MCP server "${s.name}" in ${p} ${signals.join("; ")}`,
           evidence: { kind: "file", ref: p, excerpt: line.slice(0, 300) },
           key: `host|mcp-risk|${p}|${s.name}`,
         });

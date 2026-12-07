@@ -149,8 +149,8 @@ const MAX_ENTRIES = 50_000;
 /**
  * Archives changed in the review window in the staging folders (/tmp,
  * $TMPDIR, /Users/Shared), two levels deep: one holding browser or keychain
- * stores is compromised (a stealer packed them), one named like a stealer's
- * loot is suspicious.
+ * store filenames is suspicious until their contents and provenance are confirmed.
+ * A name alone cannot prove that credentials were collected or uploaded.
  */
 export async function stagingArchives(
   runner: Runner,
@@ -228,9 +228,9 @@ export async function stagingArchives(
     if (stolen.length)
       findings.push({
         surface: "host",
-        severity: "compromised",
+        severity: "suspicious",
         subject: p,
-        title: `Archive ${p} holds browser or keychain stores (${stolen.slice(0, 6).join(", ")}): a stealer packs these before uploading them`,
+        title: `Archive ${p} lists browser or keychain store names (${stolen.slice(0, 6).join(", ")}): verify its contents and provenance locally`,
         evidence: {
           kind: "file",
           ref: p,

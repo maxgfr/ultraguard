@@ -67,8 +67,8 @@ export function renderReport(run: Run, now = new Date()): { report: string; reme
   const out: string[] = [];
   out.push(`# ultraguard report`, "");
   out.push(`Generated ${now.toISOString()}${meta.login ? ` for GitHub account \`${meta.login}\`` : ""}. Overall: **${worst(vs)}**.`, "");
-  out.push("## Verdict", "", "| Surface | Verdict | Evidence | Gaps |", "|---|---|---|---|");
-  for (const v of vs) out.push(`| ${LABEL[v.surface]} (\`${v.surface}\`) | **${v.verdict}** | ${idList(v.findings)} | ${v.gaps} |`);
+  out.push("## Verdict", "", "| Surface | Verdict | Evidence | Gaps | Coverage |", "|---|---|---|---|---|");
+  for (const v of vs) out.push(`| ${LABEL[v.surface]} (\`${v.surface}\`) | **${v.verdict}** | ${idList(v.findings)} | ${v.gaps} | ${v.coverage} |`);
   out.push("");
 
   out.push("## Campaigns checked", "");

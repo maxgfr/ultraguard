@@ -20,6 +20,7 @@ export interface GithubScanOptions {
   /** Only these repositories (owner/name). */
   repos?: string[];
   maxRepos?: number;
+  accountOnly?: boolean;
   now?: Date;
   /** Injected so tests do not wait for the search rate limit to reset. */
   sleep?: (ms: number) => Promise<void>;
@@ -376,6 +377,15 @@ export async function scanGithub(iocs: IocFile, runner: Runner, opts: GithubScan
       fix: "check gh auth status and gh api rate_limit, then re-run scan github",
     });
   accountRes.finishedAt = new Date().toISOString();
+  if (opts.accountOnly) {
+    reposRes.notApplicable = "repository scan intentionally omitted";
+    return {
+      login,
+      account: { result: accountRes, findings: accF, gaps: accG },
+      repos: { result: reposRes, findings: [], gaps: [{ surface: "github:repos", what: "repository contents and settings", why: "account-only scan" }] },
+      hitRepos: [],
+    };
+  }
 
   // ---- Repositories you can push to -------------------------------------------
   let repos: Repo[];

@@ -1,14 +1,23 @@
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { afterAll } from "vitest";
 import { Run } from "../src/run.js";
 import type { Runner } from "../src/runner.js";
 import type { IocFile } from "../src/types.js";
 
 export const AIKIDO_IOCS = JSON.parse(readFileSync(new URL("./fixtures/aikido-iocs.json", import.meta.url), "utf8")) as IocFile;
 
+const temporary = new Set<string>();
+afterAll(() => {
+  for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
+  temporary.clear();
+});
+
 export function tmp(prefix = "ug-"): string {
-  return mkdtempSync(join(tmpdir(), prefix));
+  const path = mkdtempSync(join(tmpdir(), prefix));
+  temporary.add(path);
+  return path;
 }
 
 /** A run with one fetched source S1, ready for the Aikido IOC file. */
