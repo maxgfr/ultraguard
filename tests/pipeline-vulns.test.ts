@@ -192,7 +192,7 @@ describe("scan deps: known CVEs ranked", () => {
       return { ok: false, status: 1, stdout: "", stderr: "", missing: true };
     });
     setFeedGet(feeds);
-    setSoftwareScan((ctx) => scanSoftware({ ...ctx, platform: "darwin", appsDirs: [tmp()] }));
+    setSoftwareScan((ctx) => scanSoftware({ ...ctx, platform: "darwin", appsDirs: [tmp()], now: new Date("2026-11-10T12:00:00Z") }));
     const out = capture();
     expect(await main(["sweep", "--surfaces", "deps", "--out", run.dir, "--roots", root, "--no-osv", "--no-registry", "--state", tmp(), "--json"])).toBe(0);
     expect(JSON.parse(out.join("")).verdicts.find((v: { surface: string }) => v.surface === "deps").verdict).toBe("REVIEW");
