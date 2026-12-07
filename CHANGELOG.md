@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+# [1.9.0](https://github.com/maxgfr/ultraguard/compare/v1.8.6...v1.9.0) (2026-12-07)
+
+
+### Features
+
+* strengthen private host audits and security posture checks ([e6d0955](https://github.com/maxgfr/ultraguard/commit/e6d0955e183f062f60c52faf64807ee628d6562e))
+
 ## [1.8.6](https://github.com/maxgfr/ultraguard/compare/v1.8.5...v1.8.6) (2026-12-07)
 
 
