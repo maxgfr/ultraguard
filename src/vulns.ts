@@ -131,8 +131,11 @@ function compareSeg(a: (number | string)[], b: (number | string)[]): number {
   return 0;
 }
 
-/** Compares two versions, semver-style, tolerant of Python, Go and calendar versions. */
-export function compareVersions(a: string, b: string): number {
+/** Dependency versions, including Python prereleases, Go and calendar versions.
+ * Unlike the engine's Firecrawl version selector, this must order arbitrary
+ * package prerelease segments and versions with missing numeric components.
+ */
+export function compareDependencyVersions(a: string, b: string): number {
   const x = splitVersion(a);
   const y = splitVersion(b);
   const c = compareSeg(x.main, y.main);
@@ -151,8 +154,8 @@ export function isBreaking(from: string, to: string): boolean {
 
 /** The smallest version that closes every advisory that has a fix: the highest per-advisory fix above the current version. */
 export function pickFix(current: string, fixes: string[]): string | undefined {
-  const above = fixes.filter((f) => f && compareVersions(f, current) > 0);
-  return above.sort(compareVersions).pop();
+  const above = fixes.filter((f) => f && compareDependencyVersions(f, current) > 0);
+  return above.sort(compareDependencyVersions).pop();
 }
 
 // ---------------------------------------------------------------------------

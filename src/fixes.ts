@@ -4,7 +4,7 @@
 // (fix.ts) runs them in a new worktree and branch, once the user says so.
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
-import { compareVersions, isBreaking, type ProjectKind, type RankedItem, type RankedVulns, type Relation, type Tier, TIERS } from "./vulns.js";
+import { compareDependencyVersions, isBreaking, type ProjectKind, type RankedItem, type RankedVulns, type Relation, type Tier, TIERS } from "./vulns.js";
 
 export type Manager = "npm" | "pnpm" | "yarn" | "yarn-berry" | "bun" | "uv" | "poetry" | "pipenv" | "pip" | "cargo" | "go" | "composer" | "bundler" | "other";
 
@@ -174,9 +174,9 @@ export function planFixes(r: RankedVulns, opts: { project?: string } = {}): Proj
       const stepOf = (list: RankedItem[], relation: Relation): FixStep => {
         const to = list
           .map((i) => i.fix as string)
-          .sort(compareVersions)
+          .sort(compareDependencyVersions)
           .pop() as string;
-        const from = [...new Set(list.map((i) => i.version))].sort(compareVersions);
+        const from = [...new Set(list.map((i) => i.version))].sort(compareDependencyVersions);
         const head = list[0] as RankedItem;
         const majorBump = from.some((v) => isBreaking(v, to));
         const base = { name: head.name, ecosystem: head.ecosystem, from, to, relation, majorBump };
@@ -193,7 +193,7 @@ export function planFixes(r: RankedVulns, opts: { project?: string } = {}): Proj
       };
       for (const list of groups.values()) {
         // Newest locked version first: a direct dependency is the one the project declares.
-        list.sort((a, b) => compareVersions(b.version, a.version));
+        list.sort((a, b) => compareDependencyVersions(b.version, a.version));
         const relation = list.map((i) => i.relation).reduce(bestRel);
         let rest = list;
         if (isDirect(relation)) {

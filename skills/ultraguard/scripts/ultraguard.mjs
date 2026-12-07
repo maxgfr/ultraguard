@@ -15376,7 +15376,7 @@ function compareSeg(a, b) {
   }
   return 0;
 }
-function compareVersions2(a, b) {
+function compareDependencyVersions(a, b) {
   const x = splitVersion(a);
   const y = splitVersion(b);
   const c = compareSeg(x.main, y.main);
@@ -15391,8 +15391,8 @@ function isBreaking(from2, to) {
   return a[0] === 0 && (a[1] ?? 0) !== (b[1] ?? 0);
 }
 function pickFix(current2, fixes) {
-  const above = fixes.filter((f) => f && compareVersions2(f, current2) > 0);
-  return above.sort(compareVersions2).pop();
+  const above = fixes.filter((f) => f && compareDependencyVersions(f, current2) > 0);
+  return above.sort(compareDependencyVersions).pop();
 }
 var TOOL_SEGMENTS = /* @__PURE__ */ new Set([".tmp", "Caches", ".cache"]);
 var VENDORED_SEGMENTS = /* @__PURE__ */ new Set(["node_modules", "site-packages", "dist-packages", ".venv", "venv", ".tox", ".pnpm-store", "bower_components", "vendor"]);
@@ -15850,8 +15850,8 @@ function planFixes(r, opts = {}) {
       const steps = [];
       const fin = /* @__PURE__ */ new Set();
       const stepOf = (list, relation) => {
-        const to = list.map((i) => i.fix).sort(compareVersions2).pop();
-        const from2 = [...new Set(list.map((i) => i.version))].sort(compareVersions2);
+        const to = list.map((i) => i.fix).sort(compareDependencyVersions).pop();
+        const from2 = [...new Set(list.map((i) => i.version))].sort(compareDependencyVersions);
         const head2 = list[0];
         const majorBump = from2.some((v) => isBreaking(v, to));
         const base3 = { name: head2.name, ecosystem: head2.ecosystem, from: from2, to, relation, majorBump };
@@ -15867,7 +15867,7 @@ function planFixes(r, opts = {}) {
         };
       };
       for (const list of groups.values()) {
-        list.sort((a, b) => compareVersions2(b.version, a.version));
+        list.sort((a, b) => compareDependencyVersions(b.version, a.version));
         const relation = list.map((i) => i.relation).reduce(bestRel);
         let rest = list;
         if (isDirect(relation)) {
@@ -20159,7 +20159,7 @@ ${su.stderr}`;
   if (chrome?.version && opts.get) {
     stable = await chromeStable(opts.get);
     if (!stable) res.gaps.push({ surface: "deps", what: "whether Google Chrome is current", why: "Google's version history API could not be read" });
-    else if (compareVersions2(chrome.version, stable) < 0) {
+    else if (compareDependencyVersions(chrome.version, stable) < 0) {
       res.findings.push({
         surface: "deps",
         severity: "info",
@@ -20251,7 +20251,7 @@ ${su.stderr}`;
       else {
         const major = v.split(".")[0];
         const line = releases.filter((r) => r.version.replace(/^v/, "").split(".")[0] === major);
-        const newer = line.filter((r) => compareVersions2(r.version, v) > 0);
+        const newer = line.filter((r) => compareDependencyVersions(r.version, v) > 0);
         const security = newer.filter((r) => r.security);
         const latest = line[0]?.version.replace(/^v/, "");
         if (security.length && latest) {
@@ -20292,7 +20292,7 @@ function statusOf(carrier, s) {
     return "update macOS if an update is offered";
   }
   if (carrier === "Google Chrome" && s.chrome && s.stable)
-    return compareVersions2(s.chrome, s.stable) < 0 ? `Chrome is behind the current stable ${s.stable}: update it` : "Chrome is the current stable: patched if Google has shipped the fix";
+    return compareDependencyVersions(s.chrome, s.stable) < 0 ? `Chrome is behind the current stable ${s.stable}: update it` : "Chrome is the current stable: patched if Google has shipped the fix";
   return "update the app (check its About window)";
 }
 

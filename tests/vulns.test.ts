@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Epss, KevEntry } from "../src/feeds.js";
 import type { CheckerVuln } from "../src/scan/deps.js";
 import {
-  compareVersions,
+  compareDependencyVersions,
   declaredDeps,
   isBreaking,
   pickFix,
@@ -38,13 +38,13 @@ const kevOf = (...cves: string[]) =>
 
 describe("versions", () => {
   it("compares semver, pre-releases, Python and Go versions", () => {
-    expect(compareVersions("1.2.10", "1.2.9")).toBe(1);
-    expect(compareVersions("v1.2.3", "1.2.3")).toBe(0);
-    expect(compareVersions("5.0.0-beta.30", "5.0.0")).toBe(-1);
-    expect(compareVersions("5.0.0-beta.30", "5.0.0-beta.4")).toBe(1);
-    expect(compareVersions("2026.10.18", "2026.6.17")).toBe(1);
-    expect(compareVersions("2.0.0rc1", "2.0.0")).toBe(-1);
-    expect(compareVersions("1.2", "1.2.0")).toBe(0);
+    expect(compareDependencyVersions("1.2.10", "1.2.9")).toBe(1);
+    expect(compareDependencyVersions("v1.2.3", "1.2.3")).toBe(0);
+    expect(compareDependencyVersions("5.0.0-beta.30", "5.0.0")).toBe(-1);
+    expect(compareDependencyVersions("5.0.0-beta.30", "5.0.0-beta.4")).toBe(1);
+    expect(compareDependencyVersions("2026.10.18", "2026.6.17")).toBe(1);
+    expect(compareDependencyVersions("2.0.0rc1", "2.0.0")).toBe(-1);
+    expect(compareDependencyVersions("1.2", "1.2.0")).toBe(0);
   });
 
   it("picks the smallest version that closes every advisory, and names a major upgrade", () => {

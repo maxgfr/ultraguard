@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { chromeStable, type FeedGet, type KevCatalog, type KevEntry, nodeReleases } from "../feeds.js";
 import type { Runner } from "../runner.js";
 import type { Finding, Gap } from "../types.js";
-import { compareVersions, type MachineItem } from "../vulns.js";
+import { compareDependencyVersions, type MachineItem } from "../vulns.js";
 
 type NewFinding = Omit<Finding, "id">;
 
@@ -182,7 +182,7 @@ export async function scanSoftware(opts: SoftwareOpts): Promise<SoftwareResult> 
   if (chrome?.version && opts.get) {
     stable = await chromeStable(opts.get);
     if (!stable) res.gaps.push({ surface: "deps", what: "whether Google Chrome is current", why: "Google's version history API could not be read" });
-    else if (compareVersions(chrome.version, stable) < 0) {
+    else if (compareDependencyVersions(chrome.version, stable) < 0) {
       res.findings.push({
         surface: "deps",
         severity: "info",
@@ -282,7 +282,7 @@ export async function scanSoftware(opts: SoftwareOpts): Promise<SoftwareResult> 
       else {
         const major = v.split(".")[0];
         const line = releases.filter((r) => r.version.replace(/^v/, "").split(".")[0] === major);
-        const newer = line.filter((r) => compareVersions(r.version, v) > 0);
+        const newer = line.filter((r) => compareDependencyVersions(r.version, v) > 0);
         const security = newer.filter((r) => r.security);
         const latest = line[0]?.version.replace(/^v/, "");
         if (security.length && latest) {
@@ -329,7 +329,7 @@ function statusOf(carrier: string, s: { osUpdate?: PendingUpdate; pendingKnown: 
     return "update macOS if an update is offered";
   }
   if (carrier === "Google Chrome" && s.chrome && s.stable)
-    return compareVersions(s.chrome, s.stable) < 0
+    return compareDependencyVersions(s.chrome, s.stable) < 0
       ? `Chrome is behind the current stable ${s.stable}: update it`
       : "Chrome is the current stable: patched if Google has shipped the fix";
   return "update the app (check its About window)";
