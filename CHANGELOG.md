@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.8.6](https://github.com/maxgfr/ultraguard/compare/v1.8.5...v1.8.6) (2026-12-07)
+
+
+### Bug Fixes
+
+* **engine:** repin shared engine and stabilize dated dependency tests ([c818af0](https://github.com/maxgfr/ultraguard/commit/c818af0d5ebb68db9f41cad43bb471c6916a8d6c))
+* **engine:** update shared engine and align deterministic tests ([ae0e698](https://github.com/maxgfr/ultraguard/commit/ae0e698a2c3c4df01305e479d5b5a3edc7252469))
+
 ## [1.8.5](https://github.com/maxgfr/ultraguard/compare/v1.8.4...v1.8.5) (2026-12-03)
 
 
