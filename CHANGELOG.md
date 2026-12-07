@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.9.1](https://github.com/maxgfr/ultraguard/compare/v1.9.0...v1.9.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **engine:** update shared engines and maintenance tool ([ea52879](https://github.com/maxgfr/ultraguard/commit/ea528794981714fc45e29ea75fe1b0a5a4a04c2d))
+
 # [1.9.0](https://github.com/maxgfr/ultraguard/compare/v1.8.6...v1.9.0) (2026-12-07)
 
 
