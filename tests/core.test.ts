@@ -242,7 +242,7 @@ describe("cloud", () => {
         return json({ AccessKeyMetadata: [{ AccessKeyId: "AKIA1", CreateDate: "2026-11-11T00:00:00Z", Status: "Active" }] });
       return json({});
     };
-    const r = await scanCloud(AIKIDO_IOCS, runner);
+    const r = await scanCloud(AIKIDO_IOCS, runner, { now: new Date("2026-11-20T00:00:00Z") });
     expect(r.findings.map((f) => `${f.severity}: ${f.subject}`)).toEqual(["compromised: aws:123:role/deploy", "suspicious: aws:123:user/ci"]);
   });
 });
