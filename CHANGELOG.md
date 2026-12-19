@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.9.3](https://github.com/maxgfr/ultraguard/compare/v1.9.2...v1.9.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* make the skill description compatible with Codex validation ([6591a32](https://github.com/maxgfr/ultraguard/commit/6591a324cb84ebd037e7be189696f437e2b2196c))
+
 ## [1.9.2](https://github.com/maxgfr/ultraguard/compare/v1.9.1...v1.9.2) (2026-12-15)
 
 

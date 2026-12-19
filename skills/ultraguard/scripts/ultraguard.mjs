@@ -20761,7 +20761,7 @@ async function scanNpmPublishes(iocs, opts) {
 }
 
 // src/version.ts
-var VERSION = "1.9.2";
+var VERSION = "1.9.3";
 
 // src/watch.ts
 import { mkdirSync as mkdirSync11 } from "fs";
