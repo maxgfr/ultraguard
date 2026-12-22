@@ -208,6 +208,11 @@ describe("report: unscanned surfaces", () => {
     const { remediation } = renderReport(run);
     const sentence = remediation.split("\n").find((l) => l.startsWith("An IOC is on this machine")) as string;
     expect(rules(run, `${ALL_LINES({ host: "COMPROMISED" })} [F1]\n\n${sentence}\n\n## Coverage\nnone`)).not.toContain("wrong-clean");
+    // Neither do the steps to take before revoking, which the answer is told to repeat.
+    const steps = remediation.slice(remediation.indexOf("## 1."), remediation.indexOf("## 2.")).replace(/^#.*$/m, "");
+    expect(steps).toContain("Only then revoke");
+    const base = `${ALL_LINES({ host: "COMPROMISED" })} [F1]\n\n## Coverage\nnone`;
+    expect(rules(run, base.replace("## Coverage", `${steps}\n\n## Coverage`))).toEqual(rules(run, base));
   });
 });
 

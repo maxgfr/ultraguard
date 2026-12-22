@@ -19,6 +19,7 @@ Two kinds of tokens, both numbered by the run:
 | `wrong-verdict` | the line for a surface gives another verdict than the computed one |
 | `omitted-subject` | a compromised or exposed repository, file or resource the answer never names (full `owner/name`, or `folder/file` for a path) nor cites |
 | `wrong-clean` | a sentence calls a surface clean (clean, safe, fine, no issues, no sign of compromise, propre, saine, RAS, a check mark...), or "everything is clean" / "you are not affected", when its verdict is not CLEAN |
+| `unknown-indicator` | an IPv4 address, a SHA-256 or a CVE id that is nowhere in the run: a citation proves the finding exists, not that it says what you wrote. For one you read yourself (a CI log, `gh api`), write it with its origin in `<run>/notes.md` |
 | `no-coverage` | the run has coverage gaps and the answer mentions none |
 
 It reads French as well as English. Cite in the same sentence, paragraph or

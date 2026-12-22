@@ -110,7 +110,8 @@ export function renderReport(run: Run, now = new Date()): { report: string; reme
   const timed = findings.filter((f) => f.at && f.severity !== "info").sort((a, b) => String(a.at).localeCompare(String(b.at)));
   if (timed.length) {
     out.push("## Timeline", "");
-    for (const f of timed) out.push(`- ${String(f.at).slice(0, 16).replace("T", " ")}: ${f.subject}: ${f.title} [${f.id}]`);
+    // The subject comes last: "gh-token-monitor.plist: Startup item" reads as a secret and its value to the redaction.
+    for (const f of timed) out.push(`- ${String(f.at).slice(0, 16).replace("T", " ")}: ${f.title} [${f.id}] (${f.subject})`);
     out.push("");
   }
 
@@ -158,8 +159,44 @@ export function renderRemediation(
   let step = 0;
   const h = (t: string) => out.push(`## ${++step}. ${t}`, "");
 
+  // Revoking first is the reflex, and what some worms wait for: they watch the token they stole and wipe the machine when it dies.
+  if (findings.some((f) => f.severity === "compromised")) {
+    h("Before you revoke or rotate anything: disinfect the machines that held the token");
+    out.push(
+      "Some worms watch the GitHub token they stole and delete the home folder when it stops working (`gh-token-monitor`, August and October 2026: <https://isc.sans.edu/diary/33218>, <https://www.stepsecurity.io/blog/tensorlake-npm-compromised-hostage-token-worm>). On every machine that may have run the malware, in this order:",
+      "",
+      "1. Disconnect it from the network and leave it on: offline, such a watcher gets no answer and does nothing, and the theft stops.",
+      "2. Look for a watcher: `ls -la ~/.config/gh-token-monitor ~/.local/bin/gh-token-monitor.sh ~/Library/LaunchAgents ~/.config/systemd/user`. Copy what you find as evidence; do not run it.",
+      "3. Stop it before you delete it: `launchctl bootout gui/$(id -u) <the plist>` on macOS, `systemctl --user disable --now <the unit>` on Linux. Remove the other persistence listed below too.",
+      "4. Only then revoke and rotate, from another machine you trust.",
+      "",
+    );
+  }
+
+  const host = findings.filter((f) => f.surface === "host" && (f.severity === "compromised" || f.severity === "exposed"));
+  if (host.length) {
+    h("This machine");
+    if (host.some((f) => f.severity === "compromised")) {
+      out.push(
+        "An IOC is on this machine. Remove the persistence listed at the end of this section first, and consider a reinstall. Treat every credential it holds as stolen: once that persistence is gone, rotate them from another machine you trust:",
+        "",
+      );
+      const creds = inventory?.credentials ?? [];
+      const envs = creds.filter((c) => c.kind.startsWith(".env"));
+      for (const c of creds.filter((x) => !x.kind.startsWith(".env"))) out.push(`- ${c.kind}: \`${c.path}\``);
+      if (envs.length) out.push(`- ${envs.length} \`.env\` file(s) with project secrets (listed in host-inventory.json)`);
+      if (!creds.length)
+        out.push(
+          "- `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.npmrc`, `~/.pypirc`, `~/.docker/config.json`, `~/.kube`, the gh token, `.env` files",
+        );
+      out.push("- browser sessions and saved passwords, and AI provider keys in your shell profile or apps", "", "To remove from this machine:", "");
+    }
+    for (const f of host) out.push(`- ${f.title} [${f.id}]: \`${f.evidence.ref}\``);
+    out.push("");
+  }
+
   if (v["github:account"] === "COMPROMISED") {
-    h("Your GitHub account acted for the attacker: lock it first");
+    h("Your GitHub account acted for the attacker: lock it");
     out.push(
       "1. Change your password and check 2FA: <https://github.com/settings/security>",
       "2. Revoke every session, token and OAuth grant you do not recognise: <https://github.com/settings/sessions>, <https://github.com/settings/tokens>, <https://github.com/settings/applications>",
@@ -211,30 +248,6 @@ export function renderRemediation(
       );
     }
     out.push("Org-level secrets shared with these repositories count too: `gh secret list --org <org>`.", "");
-  }
-
-  const host = findings.filter((f) => f.surface === "host" && (f.severity === "compromised" || f.severity === "exposed"));
-  if (host.length) {
-    h("This machine");
-    if (host.some((f) => f.severity === "compromised")) {
-      out.push("An IOC is on this machine. Treat every credential it holds as stolen, and rotate them from another machine you trust:", "");
-      const creds = inventory?.credentials ?? [];
-      const envs = creds.filter((c) => c.kind.startsWith(".env"));
-      for (const c of creds.filter((x) => !x.kind.startsWith(".env"))) out.push(`- ${c.kind}: \`${c.path}\``);
-      if (envs.length) out.push(`- ${envs.length} \`.env\` file(s) with project secrets (listed in host-inventory.json)`);
-      if (!creds.length)
-        out.push(
-          "- `~/.ssh`, `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.npmrc`, `~/.pypirc`, `~/.docker/config.json`, `~/.kube`, the gh token, `.env` files",
-        );
-      out.push(
-        "- browser sessions and saved passwords, and AI provider keys in your shell profile or apps",
-        "",
-        "Then remove the persistence below and consider a reinstall.",
-        "",
-      );
-    }
-    for (const f of host) out.push(`- ${f.title} [${f.id}]: \`${f.evidence.ref}\``);
-    out.push("");
   }
 
   const deps = findings.filter((f) => f.surface === "deps" && f.severity === "compromised");

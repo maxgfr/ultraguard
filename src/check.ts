@@ -5,8 +5,13 @@
 //     surface gets one line with its computed verdict.
 //  4. A surface the answer calls clean must have the CLEAN verdict.
 //  5. When the run has coverage gaps, the answer says so.
+//  6. Every IP address, SHA-256 and CVE it states is somewhere in the run: a
+//     citation proves that the finding exists, not that it says what is written.
 //  An answer checked against a run that was never swept is refused outright.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { citationTokensIn, danglingTokens } from "./engine.js";
+import { defang, stripInvisible } from "./ioc.js";
 import type { Run } from "./run.js";
 import { SURFACES, type Surface } from "./types.js";
 import { verdicts } from "./verdict.js";
@@ -96,6 +101,23 @@ const named = (c: string): Surface[] => {
   return n;
 };
 
+/** Tokens that mean one thing only: IPv4 addresses (not a longer version number), SHA-256 hashes, CVE ids. */
+const FACTS = /(?<![\w.-])(?:\d{1,3}\.){3}\d{1,3}(?![\w-]|\.\d)|(?<![0-9a-z])[0-9a-f]{64}(?![0-9a-z])|\bCVE-\d{4}-\d{4,}\b/gi;
+const LOCAL_ADDRESS = /^(?:127\.|0\.0\.0\.0$|255\.255\.255\.255$)/;
+/** What a run knows: its registers, the pages it fetched, and the notes the reader kept of what they opened themselves. */
+const FACT_FILES = /^(?:findings|gaps|iocs|sources|surfaces|vulnerabilities|deps-vulnerabilities|host-inventory|fix-.*)\.json$|^(?:notes|FIXES)\.md$/;
+
+function factsOf(run: Run): string {
+  const pages = run.path("sources");
+  const files = [
+    ...readdirSync(run.dir)
+      .filter((f) => FACT_FILES.test(f))
+      .map((f) => run.path(f)),
+    ...(existsSync(pages) ? readdirSync(pages).map((f) => join(pages, f)) : []),
+  ];
+  return files.map((f) => defang(stripInvisible(readFileSync(f, "utf8")).replace(/\\/g, "")).toLowerCase()).join("\n");
+}
+
 export function checkAnswer(run: Run, text: string): CheckProblem[] {
   const problems: CheckProblem[] = [];
   // Before any rule: an answer checked against an empty run has nothing to contradict, so it would always pass.
@@ -109,13 +131,26 @@ export function checkAnswer(run: Run, text: string): CheckProblem[] {
   for (const t of danglingTokens([...cited], known))
     problems.push({ rule: "dangling", message: `[${t}] is not a source or finding of this run`, line: lineOf(`[${t}]`) });
 
+  const facts = [...new Set(lines.flatMap((l) => defang(l).match(FACTS) ?? []))].filter((t) => !LOCAL_ADDRESS.test(t));
+  if (facts.length) {
+    const seen = factsOf(run);
+    for (const t of facts)
+      if (!seen.includes(t.toLowerCase()))
+        problems.push({
+          rule: "unknown-indicator",
+          message: `${t} is nowhere in this run (findings, sources, gaps): remove it, or, if you read it yourself, write it with where it comes from in ${run.path("notes.md")}`,
+          line: lines.findIndex((l) => defang(l).includes(t)) + 1 || undefined,
+        });
+  }
+
   // A claim is a sentence. Its citation may sit anywhere in the same paragraph,
   // or in the same list item including its nested sub-items. Coverage and
   // Sources sections state what was NOT looked at, so they make no claim.
   const isKnownF = (t: string) => /^F\d+$/.test(t) && known.includes(t);
   for (const b of claimBlocks(lines)) {
     if (citationTokensIn(b.text, isKnownF).length > 0) continue;
-    for (const sentence of b.own.split(/(?<=[.!?])\s+/)) {
+    // A link's address ("…/npm-package-compromised-worm") claims nothing.
+    for (const sentence of b.own.replace(/https?:\/\/[^\s)>]+/g, "").split(/(?<=[.!?])\s+/)) {
       if (!/\b(compromised|exposed|infected|hit by|touché|compromis|exposé)/i.test(sentence)) continue;
       if (/\b(not|no|never|pas|aucun|aucune|ni)\b[^.]{0,40}\b(compromised|exposed|infected|hit|touché|compromis|exposé)/i.test(sentence)) continue;
       problems.push({ rule: "uncited-claim", message: `claims a compromise without citing a finding [F#]: "${sentence.trim().slice(0, 140)}"`, line: b.line });
