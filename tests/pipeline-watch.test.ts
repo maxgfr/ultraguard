@@ -10,7 +10,6 @@ import { EXIT_ALERT, EXIT_INCOMPLETE, watchCommit, watchPlan } from "../src/watc
 import { AIKIDO_IOCS, tmp } from "./helpers.js";
 
 const missing: Runner = async () => ({ ok: false, status: 1, stdout: "", stderr: "", missing: true });
-const json = (v: unknown) => ({ ok: true, status: 0, stdout: JSON.stringify(v), stderr: "" });
 const okFetch = async (url: string) => ({ text: "y".repeat(500), title: "t", status: 200, finalUrl: url });
 const day = (n: number) => new Date(Date.parse("2026-11-12T08:00:00Z") + n * 86_400_000);
 
