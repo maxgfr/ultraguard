@@ -1,20 +1,23 @@
 name: Evals (network)
 
-# Live fetches of real threat-intel write-ups: proof that intel still extracts
-# their IOC sections. Upstream pages change and some refuse datacenter
-# addresses, so this is report-only: weekly and on dispatch, never gating a PR.
+# Live fetches of a real threat-intel write-up and of every feed the skill
+# reads (KEV, EPSS, Chrome, Node.js, npm, YARA-Forge, the advisory feeds): do
+# they still answer in the shape the code parses, and are they still updated?
+# Weekly and on dispatch, never gating a PR. The run is red when one answered
+# with another shape, or stayed silent for several runs in a row
+# (evals/canary.mjs); a one-off outage is named in the summary and stays green.
 on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:
+  actions: read # the previous run's canary-state artifact
   contents: read
 
 jobs:
   network-evals:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -24,11 +27,33 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-      - name: Network evals (report-only)
+      - name: Fetch what the previous run left
+        # How many runs in a row each source has been silent. Best effort: with none, the count starts again.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for run in $(gh run list --workflow evals.yml --branch main --status completed --limit 5 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$run" --name canary-state --dir "$RUNNER_TEMP/canary" 2>/dev/null; then echo "state from run $run"; exit 0; fi
+          done
+          echo "no previous state"
+      - name: Network evals
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        # pipefail, or tee's exit code hides a failed case.
         run: |
           set -o pipefail
-          pnpm run eval:network 2>&1 | tee eval-network-report.txt
+          mkdir -p "$RUNNER_TEMP/canary"
+          node evals/run.mjs --suite network --state "$RUNNER_TEMP/canary/state.json" 2>&1 | tee eval-network-report.txt
       - name: Publish the report to the run summary
         if: always()
         run: |
           { echo '```'; cat eval-network-report.txt 2>/dev/null || echo "no report produced"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the state for the next run
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: canary-state
+          path: ${{ runner.temp }}/canary/state.json
+          if-no-files-found: ignore
+          retention-days: 90

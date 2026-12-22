@@ -1,0 +1,60 @@
+[
+  {
+    "id": "kev",
+    "description": "CISA KEV still lists exploited CVEs, and is still updated",
+    "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    "list": "vulnerabilities",
+    "min": 1000,
+    "fields": ["cveID", "vendorProject", "product", "dateAdded"],
+    "updated": { "field": "dateReleased", "days": 45 }
+  },
+  {
+    "id": "epss",
+    "description": "FIRST still scores a CVE",
+    "url": "https://api.first.org/data/v1/epss?cve=CVE-2021-44228",
+    "list": "data",
+    "min": 1,
+    "fields": ["cve", "epss", "percentile"]
+  },
+  {
+    "id": "chrome",
+    "description": "Google still names the stable Chrome for macOS",
+    "url": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions",
+    "list": "versions",
+    "min": 1,
+    "fields": ["version"]
+  },
+  {
+    "id": "node",
+    "description": "nodejs.org still lists every release",
+    "url": "https://nodejs.org/dist/index.json",
+    "list": "",
+    "min": 500,
+    "fields": ["version", "date"]
+  },
+  {
+    "id": "npm-search",
+    "description": "the npm registry still lists a maintainer's packages",
+    "url": "https://registry.npmjs.org/-/v1/search?text=maintainer:sindresorhus&size=5",
+    "list": "objects",
+    "min": 5,
+    "fields": ["package"]
+  },
+  {
+    "id": "yara-forge",
+    "description": "YARA-Forge still ships the core rule set under the name `rules update` downloads",
+    "url": "https://api.github.com/repos/YARAHQ/yara-forge/releases/latest",
+    "list": "assets",
+    "min": 1,
+    "fields": ["name", "browser_download_url"],
+    "contains": { "field": "name", "value": "yara-forge-rules-core.zip" },
+    "updated": { "field": "published_at", "days": 60 }
+  },
+  {
+    "id": "advisories",
+    "description": "the advisory feeds `rules update` downloads are still regenerated",
+    "url": "https://raw.githubusercontent.com/maxgfr/package-checker.sh/refs/heads/main/data/ghsa.purl",
+    "header": "^# generated: (\\S+)",
+    "days": 7
+  }
+]
