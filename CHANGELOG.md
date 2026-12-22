@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.9.5](https://github.com/maxgfr/ultraguard/compare/v1.9.4...v1.9.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* **fix:** quote paths in the commands it prints ([048c158](https://github.com/maxgfr/ultraguard/commit/048c158e8ec64c1b6721b4a40195bab30022929e))
+* **report:** never advise revoking a token before the machine is disinfected ([7471e90](https://github.com/maxgfr/ultraguard/commit/7471e907595b88c0927d3610bc60c832eeab3a5c)), closes [#token-monitor](https://github.com/maxgfr/ultraguard/issues/token-monitor)
+* **scan:** report what could not be checked instead of CLEAN ([4d9918f](https://github.com/maxgfr/ultraguard/commit/4d9918f8601ee9503d1045fd4565aaa38e998f5c))
+
 ## [1.9.4](https://github.com/maxgfr/ultraguard/compare/v1.9.3...v1.9.4) (2026-12-21)
 
 
