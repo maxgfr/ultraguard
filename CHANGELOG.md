@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.9.7](https://github.com/maxgfr/ultraguard/compare/v1.9.6...v1.9.7) (2026-12-22)
+
+### Bug Fixes
+
+* give a verdict only on what was checked, and mask what commands printed ([013cee1](https://github.com/maxgfr/ultraguard/commit/013cee10063789d9b8e151caefcfa84c2ec55482))
+* **scan:** find a compromised package wherever it is, and delete only our own files ([2d8b834](https://github.com/maxgfr/ultraguard/commit/2d8b834138c0ffd89abc0ab20fceaa1f0aebd761))
+
 ## [1.9.6](https://github.com/maxgfr/ultraguard/compare/v1.9.5...v1.9.6) (2026-12-22)
 
 
