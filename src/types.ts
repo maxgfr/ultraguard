@@ -135,6 +135,14 @@ export interface SurfaceResult {
    * all). The verdict stays UNKNOWN; the routine does not count it as a failed scan.
    */
   notApplicable?: string;
+  /**
+   * Checks this scan was asked for that got no answer at all (every advisory
+   * feed down, the registry refusing every package). What else was read can
+   * still raise a finding; it cannot make the surface CLEAN.
+   */
+  failedChecks?: string[];
+  /** What the scan compared with: the signature of the run's IOC file (run.ts). */
+  iocs?: string;
   startedAt: string;
   finishedAt?: string;
 }

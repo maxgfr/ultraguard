@@ -158,6 +158,7 @@ describe("ioc set and scan github through the CLI", () => {
 
   it("ioc-1: a package-only campaign leaves a gap on both GitHub surfaces", async () => {
     const run = aikidoRun();
+    run.writeText("sources/S1.md", "The npm package evil steals tokens.\n");
     run.write("iocs.json", { campaigns: [campaign([{ type: "package", ecosystem: "npm", value: "evil", source: "S1" }])] });
     setRunner(
       fakeGh({

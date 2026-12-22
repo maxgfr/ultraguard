@@ -4,7 +4,7 @@
 // it once with yarac so every scan loads it in a fraction of a second.
 // Nothing outside the state folder is written.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { httpGet, httpJson, writeFileAtomic } from "./engine.js";
 import type { Runner } from "./runner.js";
@@ -85,9 +85,7 @@ export async function updateRules(state: string, set: RuleSet, runner: Runner, d
   const bytes = await deps.download(asset.url);
   const dir = rulesDir(state);
   mkdirSync(dir, { recursive: true });
-  const work = join(dir, `.unpack-${process.pid}`);
-  rmSync(work, { recursive: true, force: true });
-  mkdirSync(work, { recursive: true });
+  const work = mkdtempSync(join(dir, ".unpack-"));
   try {
     const zip = join(work, "rules.zip");
     writeFileAtomic(zip, bytes);

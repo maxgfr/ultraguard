@@ -125,8 +125,29 @@ function validateIndicator(ind: Indicator, at: string, usable: Set<string>, push
  */
 const VERBATIM = new Set<Indicator["type"]>(["sha256", "ip", "domain", "url", "package", "bundle_id", "team_id", "launchd_label"]);
 
-/** Same text whatever the page's markup, line wraps and defanging. */
-const flat = (s: string): string => defang(stripInvisible(s).replace(/\\/g, "")).replace(/\s+/g, "").toLowerCase();
+/** Where a value of each type ends in a page: "192.0.2.1" is not stated by "192.0.2.123", nor "lodash" by "lodash-utils". */
+const EDGES: Partial<Record<Indicator["type"], [string, string]>> = {
+  sha256: ["(?<![0-9a-f])", "(?![0-9a-f])"],
+  domain: ["(?<![a-z0-9-])", "(?![a-z0-9-]|\\.[a-z0-9])"],
+  package: ["(?<![\\w-])", "(?!\\w|-[a-z_])"],
+  bundle_id: ["(?<![\\w.-])", "(?![\\w-]|\\.\\w)"],
+  team_id: ["(?<!\\w)", "(?!\\w)"],
+  launchd_label: ["(?<![\\w-])", "(?![\\w-]|\\.(?!plist\\b)\\w)"],
+};
+const edges = (type: Indicator["type"], value: string): [string, string] =>
+  type !== "ip" ? (EDGES[type] ?? ["", ""]) : value.includes(":") ? ["(?<![0-9a-f:])", "(?![0-9a-f]|:[0-9a-f])"] : ["(?<![\\d.])", "(?!\\d|\\.\\d)"];
+
+/** Whether `text` holds `value` (both flat but for the spaces of `text`), whole, whatever the line wraps inside it. */
+function states(type: Indicator["type"], text: string, value: string): boolean {
+  const [before, after] = edges(type, value);
+  return new RegExp(before + [...value].map(escapeRegExp).join("\\s*") + after).test(text);
+}
+
+/** Same text whatever the page's markup and defanging. */
+const plain = (s: string): string => defang(stripInvisible(s).replace(/\\/g, "")).toLowerCase();
+
+/** `plain`, whatever the line wraps too. */
+const flat = (s: string): string => plain(s).replace(/\s+/g, "");
 
 /**
  * Whether each indicator is in the text of the source it cites. `textOf`
@@ -142,7 +163,7 @@ export function unstatedIndicators(iocs: IocFile, textOf: (id: string) => string
       if (ind.regex) return;
       if (!texts.has(ind.source)) {
         const raw = textOf(ind.source);
-        texts.set(ind.source, raw === undefined ? undefined : flat(raw));
+        texts.set(ind.source, raw === undefined ? undefined : plain(raw));
       }
       const text = texts.get(ind.source);
       if (text === undefined) return;
@@ -152,7 +173,7 @@ export function unstatedIndicators(iocs: IocFile, textOf: (id: string) => string
           .replace(/^[a-z][a-z0-9+.-]*:\/\//, "")
           .replace(/[/?#].*$/, "")
           .replace(/^\*\./, "");
-      if (text.includes(want)) return;
+      if (VERBATIM.has(ind.type) ? states(ind.type, text, want) : text.replace(/\s+/g, "").includes(want)) return;
       if (VERBATIM.has(ind.type))
         problems.push({
           path: `campaigns[${ci}].indicators[${ii}].value`,
@@ -276,7 +297,8 @@ function compile(c: Campaign, ind: Indicator): Matcher {
 export function matchers(iocs: IocFile, ...types: Indicator["type"][]): Matcher[] {
   const out: Matcher[] = [];
   for (const c of iocs.campaigns) for (const ind of c.indicators) if (types.includes(ind.type)) out.push(compile(c, ind));
-  return out;
+  // A scan keeps the first indicator that matches: a weak one must not hide the strong one of a later campaign.
+  return out.sort((a, b) => Number(!!a.indicator.weak) - Number(!!b.indicator.weak));
 }
 
 /** The earliest `since` across campaigns: the scan window. */

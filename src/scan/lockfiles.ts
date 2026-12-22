@@ -45,6 +45,18 @@ export const ADVISORY_ONLY = new Set([
 /** Manifests that name a project's dependencies. */
 export const MANIFESTS = new Set(["package.json", "pyproject.toml", "Pipfile", "Gemfile", "setup.py", "setup.cfg"]);
 
+const NAMES_OF: Record<string, string> = {
+  "package.json": "npm",
+  "bun.lockb": "npm",
+  "deno.lock": "npm",
+  "pyproject.toml": "pypi",
+  Pipfile: "pypi",
+  "setup.py": "pypi",
+  "setup.cfg": "pypi",
+  "pdm.lock": "pypi",
+  Gemfile: "rubygems",
+};
+
 export function advisoryOnlyKind(path: string): boolean {
   return ADVISORY_ONLY.has(basename(path));
 }
@@ -54,6 +66,13 @@ export function lockfileKind(path: string): string | undefined {
   if (LOCKFILES[name]) return name;
   if (/^requirements.*\.txt$/.test(name)) return "requirements.txt";
   return undefined;
+}
+
+/** The ecosystem whose dependencies a lockfile or a manifest names. */
+export function ecosystemOf(path: string): string {
+  const name = basename(path);
+  const known = LOCKFILES[name] ?? NAMES_OF[name];
+  return known ?? (lockfileKind(path) === "requirements.txt" ? "pypi" : name);
 }
 
 export function parseLockfile(path: string, text: string): Locked[] {

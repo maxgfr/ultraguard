@@ -9,7 +9,20 @@
 //     them to vulns.ts, which ranks them and replaces that line. The feeds are
 //     ultraguard's own copy in the state folder (--data-dir), and completeness
 //     is package-checker's exit code and JSON report (3, incomplete_reasons).
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync } from "node:fs";
+import {
+  closeSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  realpathSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { writeFileAtomic } from "../engine.js";
@@ -19,7 +32,7 @@ import { parseJsonOutput, type Runner } from "../runner.js";
 import type { Finding, Gap, IocFile, SurfaceResult } from "../types.js";
 import { PACKAGE_CHECKER_REF, PACKAGE_CHECKER_SCRIPT, PACKAGE_CHECKER_SHA256, PACKAGE_CHECKER_VERSION } from "../vendor/package-checker-script.js";
 import { globalInstallDirs, installedPackages } from "./installed.js";
-import { advisoryOnlyKind, type Locked, lockfileKind, MANIFESTS, parseLockfile } from "./lockfiles.js";
+import { advisoryOnlyKind, ecosystemOf, type Locked, lockfileKind, MANIFESTS, parseLockfile } from "./lockfiles.js";
 import { listed, MAX_DIR_ENTRIES, type WalkResult } from "./walk.js";
 
 type NewFinding = Omit<Finding, "id">;
@@ -232,25 +245,33 @@ export function defaultChecker(runner: Runner, workDir: string, opts: { dataDir?
     if (res.status === TIMED_OUT) return { ok: false, vulnerabilities: [], error: `timed out after ${CHECK_TIMEOUT_MIN} min` };
     if (res.status !== 0 && res.status !== 1 && res.status !== 3)
       return { ok: false, vulnerabilities: [], error: checkerError(`${res.stderr}\n${res.stdout}`) ?? `exit ${res.status}` };
-    if (!existsSync(out)) return { ok: res.status === 0, vulnerabilities: [], error: res.status === 0 ? undefined : "no JSON report written" };
+    if (!existsSync(out)) return { ok: false, vulnerabilities: [], error: "no JSON report written" };
     const json = parseJsonOutput<{ vulnerabilities?: CheckerVuln[]; incomplete?: boolean; incomplete_reasons?: string[]; sources?: CheckerSource[] }>({
       ok: true,
       status: 0,
       stdout: readFileSync(out, "utf8"),
       stderr: "",
     });
-    if (!json) return { ok: false, vulnerabilities: [], error: "unreadable JSON report" };
+    if (!json || !Array.isArray(json.vulnerabilities)) return { ok: false, vulnerabilities: [], error: "unreadable JSON report" };
     // No OSV feed: no MAL- advisory was loaded, so "0 malicious" would be a lie.
     const warnings = (json.incomplete_reasons ?? []).map((r) => (/\bosv feed\b/i.test(r) ? `${r}: malicious-package (MAL-) advisories were not loaded` : r));
     if ((res.status === 3 || json.incomplete) && !warnings.length) warnings.push("the scan was incomplete (exit 3)");
     return {
       ok: true,
-      vulnerabilities: (json.vulnerabilities ?? []).map((v) => ({ ...v, file: isAbsolute(v.file) ? v.file : resolve(workDir, v.file) })),
+      vulnerabilities: json.vulnerabilities.map((v) => ({ ...v, file: isAbsolute(v.file) ? v.file : resolve(workDir, v.file) })),
       warnings,
       sources: json.sources ?? [],
     };
   };
 }
+
+/**
+ * Whether a finished run compared its lockfiles with the malicious-package
+ * advisories, which only the OSV feeds hold. A run that names no feed did unless
+ * it says it was incomplete.
+ */
+const readAdvisories = (r: Awaited<ReturnType<Checker>>): boolean =>
+  r.ok && (r.sources?.length ? r.sources.some((f) => f.status === "loaded" && f.kind === "osv") : !r.warnings?.length);
 
 const realOr = (p: string): string => {
   try {
@@ -400,6 +421,7 @@ export async function scanDeps(
 
   // A project with a manifest and no lockfile ultraguard reads (in its folder or above it): its manifest is matched instead.
   // A lockfile read for advisories only (bun.lockb, deno.lock...) names no package here, so its project stays an orphan.
+  // Only a lockfile of the manifest's own ecosystem speaks for it: a requirements.txt says nothing of a package.json.
   const lockDirs = new Set([...lockfilePaths, ...advisoryOnly].map((p) => dirname(p)));
   const under = (dirs: Set<string>, d: string): boolean => {
     for (let x = d; ; x = dirname(x)) {
@@ -407,14 +429,13 @@ export async function scanDeps(
       if (dirname(x) === x) return false;
     }
   };
-  const parsedDirs = new Set([...lockfilePaths].map((p) => dirname(p)));
-  const advisoryDirs = new Set([...advisoryOnly].map((p) => dirname(p)));
-  const orphans = manifests.filter((m) => !under(parsedDirs, dirname(m)));
+  const dirsOf = (files: Set<string>, m: string) => new Set([...files].filter((p) => ecosystemOf(p) === ecosystemOf(m)).map((p) => dirname(p)));
+  const orphans = manifests.filter((m) => !under(dirsOf(lockfilePaths, m), dirname(m)));
   if (pkgs.length && orphans.length) {
     let unread = 0;
     const ranged: string[] = [];
     for (const m of orphans) {
-      const advisoryLocked = under(advisoryDirs, dirname(m));
+      const advisoryLocked = under(dirsOf(advisoryOnly, m), dirname(m));
       if (basename(m) !== "package.json") {
         // The gap on advisory-only lockfiles below covers a manifest next to one.
         if (!advisoryLocked) unread++;
@@ -468,6 +489,13 @@ export async function scanDeps(
     result.stats.installedPackages = inst.packages.length;
     if (comparable) compared += inst.packages.length;
     for (const l of inst.packages) hit(l.where, l, `${l.name}@${l.version} is installed in ${l.where}`);
+    if (inst.unread.length)
+      gaps.push({
+        surface: "deps",
+        what: `${inst.unread.length} installed package(s) or folder(s): ${listed(inst.unread)}`,
+        why: "could not be read, so their name and version were not compared",
+        fix: "check their permissions, or reinstall the project, then re-run scan deps",
+      });
   }
   if (!opts.home && !opts.globalDirs)
     gaps.push({
@@ -536,10 +564,11 @@ export async function scanDeps(
       // So is one under a folder package-checker ignores or prunes (vendor, Pods, site-packages): its group's run would skip it.
       const ignored = new Set(ignoredByChecker(all, roots));
       const staged = new Map<string, string>(); // staged dir -> original lockfile
+      // Folders of this scan alone, removed after the runs: whatever else is in the run folder is not ours to delete.
+      const staging = mkdtempSync(join(workDir, "scan-"));
       for (const [i, f] of [...new Set([...rootLevelLockfiles(all, roots), ...ignored])].entries()) {
-        const d = join(workDir, "root-lockfiles", String(i + 1));
+        const d = join(staging, String(i + 1));
         try {
-          rmSync(d, { recursive: true, force: true });
           mkdirSync(d, { recursive: true });
           copyFileSync(f, join(d, basename(f)));
           staged.set(d, f);
@@ -558,16 +587,18 @@ export async function scanDeps(
       // feeds once for this scan into the run folder, not once per run; removed after the runs.
       let dataDir = opts.feedDir;
       if (runner && dataDir && groups.length > 1 && !localFeeds(dataDir)) {
-        const once = join(workDir, "data");
+        const once = join(staging, "data");
         await updateCheckerFeeds(runner, once);
         if (localFeeds(once)) dataDir = once;
       }
       const checker = injected ?? defaultChecker(runner as Runner, workDir, { dataDir });
       const vulns: CheckerVuln[] = [];
       let failed = 0;
+      let advised = 0;
       const sources = new Map<string, CheckerSource>();
       for (const g of groups) {
         const r = await checker(g);
+        if (readAdvisories(r)) advised++;
         const orig = staged.get(g);
         const label = orig ?? `the lockfiles under ${g}`;
         if (!r.ok) {
@@ -596,7 +627,7 @@ export async function scanDeps(
       }
       // The one-shot copy is removed after the runs: its feeds are named as downloaded during the scan, not by a deleted folder.
       const once = dataDir && dataDir !== opts.feedDir ? dataDir : undefined;
-      if (once) rmSync(once, { recursive: true, force: true });
+      rmSync(staging, { recursive: true, force: true });
       // The feeds the runs loaded: where from, how many entries, how old.
       const feeds = [...sources.values()].map((f) =>
         once && f.origin && (f.origin === once || f.origin.startsWith(once + sep))
@@ -638,7 +669,10 @@ export async function scanDeps(
       vulns.length = 0;
       vulns.push(...unique);
       result.stats.checkerRuns = groups.length - failed;
-      compared += groups.length - failed;
+      compared += advised;
+      result.stats.advisoryRuns = advised;
+      // The package indicators, when the campaigns have any, are a comparison of their own (compared): the outage is then a gap.
+      if (!compared) result.failedChecks = ["the advisory feeds (malicious packages): no lockfile could be compared with them"];
       // A group's run also reads lockfiles under folders ultraguard's walk skips (dist, build, .venv outside
       // site-packages): a malicious package there is still a finding, a CVE is not one of the user's projects' backlog.
       const handed = new Set(all);

@@ -41,7 +41,7 @@ async function npmLogin(opts: RegistryOptions): Promise<{ user?: string; why?: s
 export async function scanNpmPublishes(
   iocs: IocFile,
   opts: RegistryOptions,
-): Promise<{ findings: NewFinding[]; gaps: Gap[]; stats: Record<string, number>; user?: string }> {
+): Promise<{ findings: NewFinding[]; gaps: Gap[]; stats: Record<string, number>; user?: string; failed?: string }> {
   const findings: NewFinding[] = [];
   const gaps: Gap[] = [];
   const stats: Record<string, number> = {};
@@ -72,7 +72,7 @@ export async function scanNpmPublishes(
         why: res.ok ? "the registry search gave an unexpected answer (no package list)" : `the registry search failed: ${res.error ?? `HTTP ${res.status}`}`,
         fix: "re-run scan deps later",
       });
-      return { findings, gaps, stats, user };
+      return { findings, gaps, stats, user, failed: `the npm packages of ${user}: the registry search gave no list` };
     }
     const objects = res.data.objects as any[];
     for (const o of objects) if (typeof o?.package?.name === "string") names.push(o.package.name);
@@ -96,12 +96,15 @@ export async function scanNpmPublishes(
       if (version === "created" || version === "modified") continue;
       const t = Date.parse(at);
       if (Number.isNaN(t)) continue;
-      const camp = campaigns.find((c) => t >= Date.parse(c.since) && (!c.until || t <= Date.parse(c.until) + 86_400_000));
-      if (!camp) continue;
+      const during = campaigns.filter((c) => t >= Date.parse(c.since) && (!c.until || t <= Date.parse(c.until) + 86_400_000));
+      if (!during.length) continue;
+      // Windows overlap: the campaign that names this version counts, wherever it is in the file.
+      const naming = (c: (typeof campaigns)[number]) => c.indicators.find((i) => packageHit(i, "npm", name, version));
+      const camp = during.find(naming) ?? (during[0] as (typeof campaigns)[number]);
       const meta = res.data.versions?.[version] ?? {};
       const scripts = INSTALL_SCRIPTS.filter((s) => typeof meta.scripts?.[s] === "string");
       const publisher = typeof meta._npmUser?.name === "string" ? meta._npmUser.name : undefined;
-      const named = camp.indicators.find((i) => packageHit(i, "npm", name, version));
+      const named = naming(camp);
       // A worm holding a token publishes as the user, without provenance; trusted publishing needs the repository's own workflow.
       const trusted = !!meta._npmUser?.trustedPublisher && !!meta.dist?.attestations?.provenance;
       if (trusted && !named) {
@@ -138,6 +141,7 @@ export async function scanNpmPublishes(
       evidence: { kind: "url", ref: `https://www.npmjs.com/~${user}`, excerpt: fromCi.join(", ") },
       key: `deps|npm-publish-ci|${user}`,
     });
+  stats.npmPackagesRead = names.length - unread;
   if (unread)
     gaps.push({
       surface: "deps",
@@ -145,5 +149,6 @@ export async function scanNpmPublishes(
       why: "the registry did not answer for them",
       fix: "re-run scan deps later",
     });
-  return { findings, gaps, stats, user };
+  const failed = names.length && unread === names.length ? `the npm packages of ${user}: the registry answered for none of the ${names.length}` : undefined;
+  return { findings, gaps, stats, user, failed };
 }

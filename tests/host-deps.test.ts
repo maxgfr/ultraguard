@@ -209,21 +209,25 @@ describe("scan deps", () => {
     ]);
   });
 
-  it("runs the real vendored package-checker on a malicious lockfile", async () => {
-    // Network: package-checker downloads the OSV/GHSA feeds. Skipped when offline.
-    if (process.env.ULTRAGUARD_OFFLINE) return;
-    const root = tmp("ug-pc-");
-    put(
-      root,
-      "app/package-lock.json",
-      JSON.stringify({ name: "x", lockfileVersion: 3, packages: { "": {}, "node_modules/flatmap-stream": { version: "0.1.1" } } }),
-    );
-    const run = aikidoRun();
-    const { defaultRunner } = await import("../src/runner.js");
-    const r = await scanDeps(AIKIDO_IOCS, walk([root]), run, { runner: defaultRunner, roots: [root] });
-    if (r.gaps.some((g) => g.why.startsWith("package-checker failed"))) return; // offline runner
-    expect(r.findings.some((f) => f.severity === "compromised" && f.title.includes("flatmap-stream@0.1.1, a malicious package (MAL-"))).toBe(true);
-  }, 120_000);
+  // Network: package-checker downloads the OSV/GHSA feeds. Skipped, and reported so, when ULTRAGUARD_OFFLINE is set
+  // (outages.test.ts runs the same script on a local copy).
+  it.skipIf(process.env.ULTRAGUARD_OFFLINE)(
+    "runs the real vendored package-checker on a malicious lockfile",
+    async () => {
+      const root = tmp("ug-pc-");
+      put(
+        root,
+        "app/package-lock.json",
+        JSON.stringify({ name: "x", lockfileVersion: 3, packages: { "": {}, "node_modules/flatmap-stream": { version: "0.1.1" } } }),
+      );
+      const run = aikidoRun();
+      const { defaultRunner } = await import("../src/runner.js");
+      const r = await scanDeps(AIKIDO_IOCS, walk([root]), run, { runner: defaultRunner, roots: [root] });
+      expect(r.gaps.filter((g) => g.why.startsWith("package-checker failed"))).toEqual([]);
+      expect(r.findings.some((f) => f.severity === "compromised" && f.title.includes("flatmap-stream@0.1.1, a malicious package (MAL-"))).toBe(true);
+    },
+    120_000,
+  );
 });
 
 describe("walk fairness", () => {

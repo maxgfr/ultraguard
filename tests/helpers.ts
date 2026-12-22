@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll } from "vitest";
@@ -30,6 +30,9 @@ export function aikidoRun(): Run {
     origin: "web",
     file: "sources/S1.md",
   });
+  // The page as `intel` saves it: every indicator of the file is in it.
+  mkdirSync(run.path("sources"));
+  run.writeText("sources/S1.md", AIKIDO_IOCS.campaigns.flatMap((c) => c.indicators.map((i) => `- ${i.type}: ${i.value}`)).join("\n"));
   run.write("iocs.json", AIKIDO_IOCS);
   return run;
 }

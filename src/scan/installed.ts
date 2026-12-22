@@ -5,7 +5,7 @@
 // and pnpm write into node_modules, the package.json of each module where there
 // is none (yarn classic, bun, global installs), and
 // the `<name>-<version>.dist-info` folders of Python environments.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { type Locked, parseLockfile } from "./lockfiles.js";
 
@@ -49,23 +49,51 @@ function pythonPackages(site: string): Installed[] {
   return out;
 }
 
-/** A node_modules folder with no lockfile in it: each `name/package.json` and `@scope/name/package.json`. */
-function nodeModules(dir: string): Installed[] {
+/**
+ * A node_modules folder with no lockfile in it: each `name/package.json` and
+ * `@scope/name/package.json`, and those of the node_modules folders nested in
+ * them, where a version that differs from the top one is installed. pnpm keeps
+ * its packages in `.pnpm/<name>/node_modules`. What could not be read goes to `unread`.
+ */
+function nodeModules(top: string, unread: string[]): Installed[] {
   const out: Installed[] = [];
-  const one = (p: string) => {
-    const text = readSmall(join(p, "package.json"), 1024 * 1024);
-    if (!text) return;
+  const seen = new Set<string>();
+  const queue = [top];
+  const list = (dir: string): string[] => {
     try {
-      const j = JSON.parse(text);
-      if (typeof j.name === "string" && typeof j.version === "string") out.push({ ecosystem: "npm", name: j.name, version: j.version, where: p });
-    } catch {
-      // A broken package.json is not an install we can name.
+      return readdirSync(dir);
+    } catch (e) {
+      // ENOTDIR: a plain file next to the packages.
+      if (!["ENOENT", "ENOTDIR"].includes((e as NodeJS.ErrnoException).code ?? "")) unread.push(dir);
+      return [];
     }
   };
-  for (const n of ls(dir)) {
-    if (n.startsWith(".")) continue;
-    if (n.startsWith("@")) for (const s of ls(join(dir, n))) one(join(dir, n, s));
-    else one(join(dir, n));
+  const one = (p: string) => {
+    queue.push(join(p, "node_modules"));
+    const file = join(p, "package.json");
+    if (!existsSync(file)) return;
+    try {
+      const j = JSON.parse(readFileSync(file, "utf8"));
+      if (typeof j.name === "string" && typeof j.version === "string") out.push({ ecosystem: "npm", name: j.name, version: j.version, where: p });
+    } catch {
+      unread.push(file);
+    }
+  };
+  for (let dir = queue.shift(); dir; dir = queue.shift()) {
+    // Links between packages can loop: each folder is read once, under its real path.
+    try {
+      const real = realpathSync(dir);
+      if (seen.has(real)) continue;
+      seen.add(real);
+    } catch {
+      continue;
+    }
+    for (const n of list(dir)) {
+      if (n === ".pnpm") for (const s of list(join(dir, n))) queue.push(join(dir, n, s, "node_modules"));
+      if (n.startsWith(".")) continue;
+      if (n.startsWith("@")) for (const s of list(join(dir, n))) one(join(dir, n, s));
+      else one(join(dir, n));
+    }
   }
   return out;
 }
@@ -85,7 +113,8 @@ export function globalInstallDirs(
 
 /**
  * The packages installed in each project folder (its node_modules and venv) and
- * in the global folders given. `read` lists every place that was looked at.
+ * in the global folders given. `read` lists every place that was looked at,
+ * `unread` what is there and could not be read.
  */
 export function installedPackages(
   projects: Iterable<string>,
@@ -93,7 +122,9 @@ export function installedPackages(
 ): {
   packages: Installed[];
   read: string[];
+  unread: string[];
 } {
+  const unread: string[] = [];
   const packages: Installed[] = [];
   const read: string[] = [];
   for (const d of new Set(projects)) {
@@ -104,19 +135,21 @@ export function installedPackages(
     ] as const) {
       const text = readSmall(file);
       if (text === undefined) continue;
-      hidden = true;
-      read.push(file);
       try {
-        for (const l of parseLockfile(as, text)) packages.push({ ...l, where: join(d, "node_modules") });
+        const locked = parseLockfile(as, text);
+        for (const l of locked) packages.push({ ...l, where: join(d, "node_modules") });
+        // One that names nothing says nothing of the folder: read the folder.
+        if (locked.length) hidden = true;
+        read.push(file);
       } catch {
-        // An unparsable hidden lockfile: nothing to name.
+        // Unparsable: the folder itself is read instead.
       }
     }
-    // yarn classic and bun leave no hidden lockfile: read the top level of the folder itself.
+    // yarn classic and bun leave no hidden lockfile: read the folder itself.
     const modules = join(d, "node_modules");
     if (!hidden && existsSync(modules)) {
       read.push(modules);
-      packages.push(...nodeModules(modules));
+      packages.push(...nodeModules(modules, unread));
     }
     for (const venv of [".venv", "venv"])
       for (const site of sitePackages(join(d, venv))) {
@@ -126,11 +159,11 @@ export function installedPackages(
   }
   for (const dir of globals.node) {
     read.push(dir);
-    packages.push(...nodeModules(dir));
+    packages.push(...nodeModules(dir, unread));
   }
   for (const site of globals.python) {
     read.push(site);
     packages.push(...pythonPackages(site));
   }
-  return { packages, read };
+  return { packages, read, unread };
 }

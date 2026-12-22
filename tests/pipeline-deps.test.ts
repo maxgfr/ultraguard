@@ -117,11 +117,12 @@ describe("package-checker runs", () => {
       return { ok: true, status: 0, stdout: "", stderr: "" };
     };
     const run = new Run(tmp());
-    const once = join(run.dir, "package-checker", "data");
     await scanDeps(NO_PKG, walk([root]), run, { runner, roots: [root], feedDir: tmp("ug-pc8s-") });
     expect(calls.filter((c) => c.includes("--update-feeds"))).toHaveLength(1);
     const scans = calls.filter((c) => !c.includes("--update-feeds"));
     expect(scans).toHaveLength(3);
+    const once = scans[0]?.[(scans[0] as string[]).indexOf("--data-dir") + 1] as string;
+    expect(once.startsWith(join(run.dir, "package-checker", "scan-"))).toBe(true);
     for (const c of scans) expect(c[c.indexOf("--data-dir") + 1]).toBe(once);
     expect(existsSync(once)).toBe(false);
   });
@@ -299,17 +300,17 @@ describe("package-checker runs", () => {
       return {
         ok: true,
         vulnerabilities:
-          existsSync(f) && dir.includes("root-lockfiles")
+          existsSync(f) && dir.includes("package-checker/scan-")
             ? [{ name: "evil", version: "1.0.0", file: f, ecosystem: "npm", severity: "critical", advisories: [{ id: "MAL-2026-9" }] }]
             : [],
-        warnings: dir.includes("root-lockfiles") ? [`${f} could not be read`] : [],
+        warnings: dir.includes("package-checker/scan-") ? [`${f} could not be read`] : [],
       };
     };
     const run = new Run(tmp());
     const s = await scanDeps(NO_PKG, walk([root]), run, { checker, roots: [root] });
     expect(dirs).not.toContain(root);
     expect(dirs).toContain(join(root, "code/app"));
-    expect(dirs.some((d) => d.startsWith(join(run.dir, "package-checker", "root-lockfiles")))).toBe(true);
+    expect(dirs.some((d) => d.startsWith(join(run.dir, "package-checker", "scan-")))).toBe(true);
     expect(s.findings.find((f) => f.severity === "compromised")?.subject).toBe(stray);
     // A reason about the staged copy names the lockfile it stands for.
     expect(s.gaps.find((g) => g.what === `advisories for ${stray}`)?.why).toBe(`package-checker: ${stray} could not be read`);
@@ -342,17 +343,25 @@ describe("what the deps walk could not see", () => {
     );
     put(root, "app/web/package-lock.json", lock);
     expect(CHECKER_IGNORED).toEqual(expect.arrayContaining(["vendor", "Pods", ".nuxt", "site-packages", "DerivedData"]));
-    const runner = fakeChecker(0, { vulnerabilities: [] });
+    const fake = fakeChecker(0, { vulnerabilities: [] });
+    const given = new Map<string, string>();
+    const runner: Runner = async (cmd, args, opts) => {
+      const f = join(args[1] as string, "package-lock.json");
+      if (existsSync(f)) given.set(args[1] as string, readFileSync(f, "utf8"));
+      return fake(cmd, args, opts);
+    };
     const run = new Run(tmp());
     await scanDeps(NO_PKG, walk([root]), run, { runner, roots: [root] });
-    const dirs = runner.calls.map((c) => c[2] as string);
+    const dirs = fake.calls.map((c) => c[2] as string);
     // Virtualenvs' site-packages stay out of a project's run: package-checker's default prune is not turned off.
-    expect(runner.calls.some((c) => c.includes("--no-default-prune"))).toBe(false);
+    expect(fake.calls.some((c) => c.includes("--no-default-prune"))).toBe(false);
     expect(dirs.filter((d) => !d.startsWith(run.dir))).toEqual([join(root, "app/web")]);
     // Every lockfile under a pruned or ignored folder gets a run of its own.
-    const staged = dirs.filter((d) => d.startsWith(join(run.dir, "package-checker", "root-lockfiles")));
+    const staged = dirs.filter((d) => d.startsWith(join(run.dir, "package-checker", "scan-")));
     expect(staged).toHaveLength(pruned.length);
-    for (const d of staged) expect(readFileSync(join(d, "package-lock.json"), "utf8")).toBe(lock);
+    for (const d of staged) expect(given.get(d)).toBe(lock);
+    // The copies are this scan's own: gone once it is done.
+    for (const d of staged) expect(existsSync(d)).toBe(false);
   });
 
   it("CVEs package-checker reports in folders the walk skips (dist, .venv) are not the project's backlog; a malicious one is still a finding", async () => {
