@@ -117,6 +117,8 @@ export interface RunMeta {
   /** Repositories the GitHub scan found hit, for the host scan's clone check. */
   hitRepos?: string[];
   createdAt?: string;
+  /** The last web search of this run got no answer from any engine: an empty hit list is an outage, not a quiet day. */
+  searchDown?: boolean;
   /** The highest [F#] number ever given in this run. */
   lastFindingId?: number;
   /** The surfaces the last sweep was asked for (--surfaces): the others were left out on purpose. */

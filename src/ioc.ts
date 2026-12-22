@@ -1,6 +1,7 @@
 // The IOC file: validated on read, never trusted. An indicator that does not
 // cite a fetched source is refused, because an IOC from the model's memory is a
 // guess, and a guess either misses a real compromise or raises a false one.
+import { isIP } from "node:net";
 import { escapeRegExp } from "./engine.js";
 import { INDICATOR_TYPES, type Campaign, type Indicator, type IocFile, type Source } from "./types.js";
 
@@ -113,7 +114,54 @@ function validateIndicator(ind: Indicator, at: string, usable: Set<string>, push
     }
   }
   if (ind.type === "sha256" && !/^[a-f0-9]{64}$/i.test(value.trim())) push(`${at}.value`, "a sha256 is 64 hex characters");
-  if (ind.type === "ip" && !/^[\d.]+$|^[a-f0-9:]+$/i.test(defang(value).trim())) push(`${at}.value`, "an IPv4 or IPv6 address");
+  // A partial address ("1.2.") would match half the lines of a scan.
+  if (ind.type === "ip" && !ind.regex && !isIP(defang(value).trim())) push(`${at}.value`, "a full IPv4 or IPv6 address, without a port or a range");
+}
+
+/**
+ * Types a reader copies character for character: one the cited page does not
+ * contain was invented, or belongs to another page. The others are often
+ * rewritten (a glob, a regex, a shortened string), so they are only listed.
+ */
+const VERBATIM = new Set<Indicator["type"]>(["sha256", "ip", "domain", "url", "package", "bundle_id", "team_id", "launchd_label"]);
+
+/** Same text whatever the page's markup, line wraps and defanging. */
+const flat = (s: string): string => defang(stripInvisible(s).replace(/\\/g, "")).replace(/\s+/g, "").toLowerCase();
+
+/**
+ * Whether each indicator is in the text of the source it cites. `textOf`
+ * returns undefined for a source with no saved text (carried from the watch
+ * state, or an advisory): nothing to compare, nothing said.
+ */
+export function unstatedIndicators(iocs: IocFile, textOf: (id: string) => string | undefined): { problems: IocProblem[]; rewritten: Indicator[] } {
+  const texts = new Map<string, string | undefined>();
+  const problems: IocProblem[] = [];
+  const rewritten: Indicator[] = [];
+  iocs.campaigns.forEach((c, ci) =>
+    c.indicators.forEach((ind, ii) => {
+      if (ind.regex) return;
+      if (!texts.has(ind.source)) {
+        const raw = textOf(ind.source);
+        texts.set(ind.source, raw === undefined ? undefined : flat(raw));
+      }
+      const text = texts.get(ind.source);
+      if (text === undefined) return;
+      let want = flat(ind.value);
+      if (ind.type === "domain")
+        want = want
+          .replace(/^[a-z][a-z0-9+.-]*:\/\//, "")
+          .replace(/[/?#].*$/, "")
+          .replace(/^\*\./, "");
+      if (text.includes(want)) return;
+      if (VERBATIM.has(ind.type))
+        problems.push({
+          path: `campaigns[${ci}].indicators[${ii}].value`,
+          message: `"${ind.value}" is not in the text of ${ind.source}: cite the page that states it (fetch it with \`ultraguard intel <url>\` first), or remove it`,
+        });
+      else rewritten.push(ind);
+    }),
+  );
+  return { problems, rewritten };
 }
 
 /** Articles defang IOCs ("194.150.166[.]244", "hxxp://"). Matching needs them armed. */
@@ -159,17 +207,18 @@ function compile(c: Campaign, ind: Indicator): Matcher {
     // A file regex is written for a name (`^setup_bun\\.js$`): try the basename too, not only the full path.
     test = ind.type === "file" || ind.type === "workflow_file" ? (s) => one(s) || one(s.split("/").pop() ?? s) : one;
   } else if (ind.type === "ip") {
-    // 1.2.3.4 must not match 11.2.3.45. IPv6 compares case-insensitive.
-    const re = new RegExp(`(?<![\\d.])${escapeRegExp(value.trim())}(?![\\d])`, "i");
+    // 1.2.3.4 must not match 11.2.3.45, nor 2001:db8::1 match 2001:db8::1f (a ":443" after it is a port). IPv6 compares case-insensitive.
+    const [before, after] = value.includes(":") ? ["[0-9a-f:]", "[0-9a-f]|:[0-9a-f]*:"] : ["[\\d.]", "\\d"];
+    const re = new RegExp(`(?<!${before})${escapeRegExp(value.trim())}(?!${after})`, "i");
     test = (s) => re.test(s);
   } else if (ind.type === "domain") {
-    // evil.com matches x.evil.com, not notevil.com. "*.evil.com" and "https://evil.com/x" mean evil.com.
+    // evil.com matches x.evil.com, not notevil.com nor evil.com.br. "*.evil.com" and "https://evil.com/x" mean evil.com.
     const host = value
       .trim()
       .replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
       .replace(/[/?#].*$/, "")
       .replace(/^\*\./, "");
-    const re = new RegExp(`(?<![a-z0-9-])${escapeRegExp(host)}(?![a-z0-9-])`, "i");
+    const re = new RegExp(`(?<![a-z0-9-])${escapeRegExp(host)}(?![a-z0-9-]|\\.[a-z0-9])`, "i");
     test = (s) => re.test(s);
   } else if (ind.type === "file" || ind.type === "workflow_file") {
     // A glob with a slash matches the path's tail, otherwise the basename.

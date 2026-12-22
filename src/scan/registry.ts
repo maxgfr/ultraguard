@@ -65,16 +65,16 @@ export async function scanNpmPublishes(
   const names: string[] = [];
   for (let from = 0; from < MAX_PACKAGES; from += SEARCH_PAGE) {
     const res = await get(`${REGISTRY}/-/v1/search?text=maintainer:${encodeURIComponent(user)}&size=${SEARCH_PAGE}&from=${from}`);
-    if (!res.ok) {
+    if (!res.ok || !Array.isArray(res.data?.objects)) {
       gaps.push({
         surface: "deps",
         what: `npm packages maintained by ${user}`,
-        why: `the registry search failed: ${res.error ?? `HTTP ${res.status}`}`,
+        why: res.ok ? "the registry search gave an unexpected answer (no package list)" : `the registry search failed: ${res.error ?? `HTTP ${res.status}`}`,
         fix: "re-run scan deps later",
       });
       return { findings, gaps, stats, user };
     }
-    const objects = (res.data?.objects ?? []) as any[];
+    const objects = res.data.objects as any[];
     for (const o of objects) if (typeof o?.package?.name === "string") names.push(o.package.name);
     if (objects.length < SEARCH_PAGE) break;
     if (from + SEARCH_PAGE >= MAX_PACKAGES)

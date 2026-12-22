@@ -37,6 +37,7 @@ export async function searchInto(run: Run, query: string, opts: { limit?: number
   }
   const all = [...existing, ...added];
   run.write("search-hits.json", all);
+  run.setMeta({ searchDown: res.searched === false });
   // The engine's notes name webindex's own commands (`searxng up`); say it in ultraguard's terms.
   const notes = res.notes.map((n) => n.replace(/`?(webindex|ultraguard) (searxng|stack|firecrawl) [a-z]+`?/g, "a SearXNG instance (ULTRAGUARD_SEARXNG)"));
   return { query, added, total: all.length, searched: res.searched !== false, notes };
@@ -112,5 +113,6 @@ export async function searchNews(run: Run, opts: { limit?: number; searcher?: Se
       `no machine-malware query set for ${OS_NAMES[platform] ?? platform}: search for malware targeting it yourself, e.g. "${OS_NAMES[platform] ?? platform} infostealer ${monthYear(now)}"`,
     );
   const unsearched = queries.filter((q) => !q.searched).map((q) => q.query);
+  run.setMeta({ searchDown: unsearched.length === queries.length });
   return { platform, month: monthYear(now), queries, unsearched, total, searched: unsearched.length < queries.length, notes: [...notes] };
 }

@@ -49,6 +49,8 @@ export interface PlanResult {
   resweep: boolean;
   since?: string;
   nothingNew: boolean;
+  /** No engine answered the search and there is no hit: whether something is new is unknown. */
+  notChecked?: boolean;
 }
 
 export async function watchPlan(
@@ -96,13 +98,15 @@ export async function watchPlan(
     }
     run.write("iocs.carried.json", { campaigns: carried } satisfies IocFile);
   }
+  const blind = hits.length === 0 && !!run.meta().searchDown;
   const result: PlanResult = {
     newSources: ok,
     failed,
     skipped: hits.length - fresh.length,
     resweep,
     since: state.lastSweep,
-    nothingNew: ok === 0 && !resweep,
+    nothingNew: ok === 0 && !resweep && !blind,
+    ...(blind ? { notChecked: true } : {}),
   };
   run.write("watch.json", result);
   return result;

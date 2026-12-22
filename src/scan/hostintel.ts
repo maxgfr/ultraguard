@@ -829,10 +829,18 @@ async function lsofPath(runner: Runner, pid: string, fd: "txt" | "cwd"): Promise
  * (`cd /tmp/.x && ./agent`) is resolved through lsof; `/bin/sh /tmp/p.sh` and
  * `node /tmp/x.js` are judged by their script.
  */
-export async function processFindings(runner: Runner, home: string, os: NodeJS.Platform = process.platform): Promise<NewFinding[]> {
+export async function processFindings(
+  runner: Runner,
+  home: string,
+  os: NodeJS.Platform = process.platform,
+  onUnread?: (why: string) => void,
+): Promise<NewFinding[]> {
   // macOS prints the executable's path in comm; Linux prints a 15-character name, so read the command line there.
   const ps = await runner("ps", os === "darwin" ? ["-axo", "pid=,comm="] : ["-eo", "pid=,args="], { timeoutMs: 10_000 });
-  if (!ps.ok) return [];
+  if (!ps.ok) {
+    onUnread?.(ps.missing ? "ps is not installed" : ps.stderr.trim().split("\n")[0] || "ps failed");
+    return [];
+  }
   const args = new Map<string, string>();
   if (os === "darwin") {
     const pa = await runner("ps", ["-axo", "pid=,args="], { timeoutMs: 10_000 });

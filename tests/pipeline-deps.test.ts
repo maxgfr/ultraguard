@@ -415,7 +415,8 @@ describe("what the deps walk could not see", () => {
   it("e2e-5: no lockfile at all under the roots is said, with the roots", async () => {
     const root = tmp("ug-e5-");
     const s = await scanDeps(NO_PKG, walk([root]), undefined, { checker: false, roots: [root] });
-    expect(s.result.scanned).toBe(true);
+    // Nothing was compared with anything: UNKNOWN, not CLEAN.
+    expect(s.result.scanned).toBe(false);
     expect(s.gaps.find((g) => g.what.startsWith("no lockfile found under"))?.what).toContain(root);
   });
 

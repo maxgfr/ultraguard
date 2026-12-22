@@ -45,6 +45,9 @@ The full worked example, with all 27 indicators of that article, is
   use its publication date minus 7 days and say so.
 - `sources`: every `[S#]` that describes the campaign.
 - `source` (per indicator): the `[S#]` that states this indicator. Required.
+  `ioc set` looks for a hash, address, domain, URL, package or signing id in
+  that page's saved text and refuses one that is not there: when it comes from
+  a linked list or gist, `intel` that page and cite it.
 
 ## Indicator types
 

@@ -351,6 +351,9 @@ export async function scanDeps(
   // Lockfiles package-checker reads but ultraguard has no parser for: advisories only.
   const advisoryOnly = new Set<string>();
   const manifests: string[] = [];
+  // What was compared with a list: without one, "no match" means nothing was looked at.
+  let compared = 0;
+  const comparable = pkgs.some((m) => (SUPPORTED_ECOSYSTEMS as readonly string[]).includes(normEco(m.indicator.ecosystem ?? "")));
   const shown = (l: Locked) => (l.version === "*" ? `${l.name} (unpinned)` : `${l.name}@${l.version}`);
   const hit = (p: string, l: Locked, title: string) => {
     for (const m of pkgs) {
@@ -409,6 +412,7 @@ export async function scanDeps(
   const orphans = manifests.filter((m) => !under(parsedDirs, dirname(m)));
   if (pkgs.length && orphans.length) {
     let unread = 0;
+    const ranged: string[] = [];
     for (const m of orphans) {
       const advisoryLocked = under(advisoryDirs, dirname(m));
       if (basename(m) !== "package.json") {
@@ -420,12 +424,26 @@ export async function scanDeps(
       const why = advisoryLocked ? "its lockfile is read for advisories only" : "no lockfile";
       try {
         const j = JSON.parse(readFileSync(m, "utf8"));
+        if (comparable) compared++;
         for (const field of ["dependencies", "devDependencies", "optionalDependencies"])
-          for (const name of Object.keys(j?.[field] ?? {})) hit(m, { ecosystem: "npm", name, version: "*" }, `${m} depends on ${name} (${why})`);
+          for (const [name, spec] of Object.entries(j?.[field] ?? {})) {
+            const exact = /^=?v?(\d+\.\d+\.\d+[\w.+-]*)$/.exec(String(spec).trim())?.[1];
+            hit(m, { ecosystem: "npm", name, version: exact ?? "*" }, `${m} depends on ${name}${exact ? `@${exact}` : ""} (${why})`);
+            // A range over a package with bad versions: which one it installed is not written here.
+            if (!exact && pkgs.some((x) => x.indicator.versions?.length && packageHit({ ...x.indicator, versions: undefined }, "npm", name, "*")))
+              ranged.push(`${m} (${name} ${spec})`);
+          }
       } catch {
         unread++;
       }
     }
+    if (ranged.length)
+      gaps.push({
+        surface: "deps",
+        what: `the version installed by ${ranged.length} package.json that depend(s) on a campaign package: ${listed(ranged)}`,
+        why: "a range and no readable lockfile: only what is in node_modules, if anything, was matched",
+        fix: "npm ls <package> in that folder, and on every machine and CI that installed it",
+      });
     if (unread)
       gaps.push({
         surface: "deps",
@@ -448,6 +466,7 @@ export async function scanDeps(
     const globals = opts.globalDirs ?? (opts.home ? globalInstallDirs(opts.home) : undefined);
     const inst = installedPackages(projects, globals);
     result.stats.installedPackages = inst.packages.length;
+    if (comparable) compared += inst.packages.length;
     for (const l of inst.packages) hit(l.where, l, `${l.name}@${l.version} is installed in ${l.where}`);
   }
   if (!opts.home && !opts.globalDirs)
@@ -501,6 +520,7 @@ export async function scanDeps(
       fix: "pass --roots <the folders that hold your code>",
     });
   result.stats.packages = where.size;
+  if (comparable) compared += lockfiles;
   if (unreadable) gaps.push({ surface: "deps", what: `${unreadable} lockfiles`, why: "could not be parsed or were over 64 MB" });
 
   if (opts.checker !== false && lockfiles + advisoryOnly.size > 0) {
@@ -618,6 +638,7 @@ export async function scanDeps(
       vulns.length = 0;
       vulns.push(...unique);
       result.stats.checkerRuns = groups.length - failed;
+      compared += groups.length - failed;
       // A group's run also reads lockfiles under folders ultraguard's walk skips (dist, build, .venv outside
       // site-packages): a malicious package there is still a finding, a CVE is not one of the user's projects' backlog.
       const handed = new Set(all);
@@ -687,6 +708,12 @@ export async function scanDeps(
     what: "cargo install binaries, Docker images, and the yarn, pnpm, bun and uv download caches",
     why: "only lockfiles, package.json, node_modules, virtualenvs and global install folders are read",
   });
+  if (!compared) {
+    result.scanned = false;
+    // Nothing to read, or a comparison left out on purpose, is not a failed scan: the routine settles on it.
+    if (lockfiles + advisoryOnly.size + unreadable === 0 && !tree.unreadable) result.notApplicable = "no lockfile or installed package to compare";
+    else if (opts.checker === false && !unreadable) result.notApplicable = "the campaigns name no package, and --no-osv left the advisory feeds out";
+  }
   result.finishedAt = new Date().toISOString();
   return { result, findings, gaps, vulnerable: backlog };
 }

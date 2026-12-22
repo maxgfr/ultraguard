@@ -15,6 +15,8 @@ ultraguard search "macOS stealer <month year>" --out <run>
 #    then, with the hits you keep (watch plan reads search-hits.json as it is):
 ultraguard watch plan --web-results <run>/search-hits.json --out <run>
 #    NOTHING NEW: stop here and say so in one line.
+#    NOT CHECKED (exit 20): no search engine answered. Say that, not "nothing new",
+#    and retry with your own search tool.
 #    Otherwise it fetched the new sources. Every --resweep-days (default 7) it
 #    also writes <run>/iocs.carried.json so known campaigns are swept again.
 # 2. Fill <run>/iocs.json for the new sources (skip it if there are none):

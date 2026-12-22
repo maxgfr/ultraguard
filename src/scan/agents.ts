@@ -35,9 +35,12 @@ export interface AgentInventory {
 
 const MAX = 2 * 1024 * 1024;
 
-export function readJson(p: string): any {
+/** An agent's own config: ~/.claude.json keeps every project's history and passes 2 MB within months. */
+const MAX_CONFIG = 64 * 1024 * 1024;
+
+export function readJson(p: string, max = MAX): any {
   try {
-    if (statSync(p).size > MAX) return undefined;
+    if (statSync(p).size > max) return undefined;
     const text = readFileSync(p, "utf8");
     // Some editors keep comments in JSON settings (JSONC): strip line comments outside strings, roughly.
     try {
@@ -72,9 +75,9 @@ function readHead(p: string, bytes: number, encoding: BufferEncoding = "utf8"): 
   }
 }
 
-function readText(p: string): string | undefined {
+function readText(p: string, max = MAX): string | undefined {
   try {
-    if (statSync(p).size > MAX) return undefined;
+    if (statSync(p).size > max) return undefined;
     return readFileSync(p, "utf8");
   } catch {
     return undefined;
@@ -369,8 +372,10 @@ export function scanAgents(
   clones: string[],
   m: { content: Matcher[]; pkg: Matcher[] },
   opts: { files?: string[] } = {},
-): { findings: NewFinding[]; inventory: AgentInventory; instructionFiles: number } {
+): { findings: NewFinding[]; inventory: AgentInventory; instructionFiles: number; unread: string[] } {
   const findings: NewFinding[] = [];
+  // Files met and not checked, in whole or in part: unreadable, too large, or not parsed.
+  const unread: string[] = [];
   const inventory: AgentInventory = { configs: [], commands: [], mcpServers: [] };
   const plugins = pluginConfigPaths(home);
   const pluginRootOf = new Map(plugins.map((x) => [x.path, x.root]));
@@ -402,8 +407,11 @@ export function scanAgents(
   for (const p of configs) {
     inventory.configs.push(p);
     const isToml = p.endsWith(".toml");
-    const text = readText(p) ?? "";
-    const j = isToml ? undefined : readJson(p);
+    const raw = readText(p, MAX_CONFIG);
+    const text = raw ?? "";
+    const j = isToml ? undefined : readJson(p, MAX_CONFIG);
+    if (raw === undefined) unread.push(p);
+    else if (!isToml && j === undefined && text.trim()) unread.push(`${p} (not valid JSON: its commands and servers were not read)`);
     const project = projectRoot(p, clones);
     // IOC strings anywhere in an agent config (a C2 URL in a hook, an attacker package).
     const ioc = m.content.find((x) => x.test(text));
@@ -512,8 +520,12 @@ export function scanAgents(
     for (const s of listDir(root).slice(0, 200)) commanding.add(join(root, s, "SKILL.md"));
   for (const f of (opts.files ?? []).filter((x) => NESTED_INSTRUCTIONS.has(basename(x))).slice(0, 2000)) steering.add(f);
   for (const p of [...steering, ...commanding]) {
-    const text = existsSync(p) ? readText(p) : undefined;
-    if (text === undefined) continue;
+    if (!existsSync(p)) continue;
+    const text = readText(p);
+    if (text === undefined) {
+      unread.push(p);
+      continue;
+    }
     instructionFiles++;
     const ioc = m.content.find((x) => x.test(text));
     if (ioc) {
@@ -547,7 +559,7 @@ export function scanAgents(
         });
     }
   }
-  return { findings, inventory, instructionFiles };
+  return { findings, inventory, instructionFiles, unread };
 }
 
 /** A base64 WebAssembly module (its "\0asm" magic encodes as AGFzbQ). */

@@ -24,7 +24,7 @@ import { defaultFeedGet, type FeedGet } from "./feeds.js";
 import { fixProject, renderFix } from "./fix.js";
 import { planFixes, renderFixes } from "./fixes.js";
 import { intel, readWebResultsFile, type WebHit } from "./intel.js";
-import { normEco, SUPPORTED_ECOSYSTEMS, validateIocs } from "./ioc.js";
+import { normEco, SUPPORTED_ECOSYSTEMS, unstatedIndicators, validateIocs } from "./ioc.js";
 import { renderReport } from "./report.js";
 import { formatDefenses, refreshDefenses, updateAdvisoryFeeds } from "./defenses.js";
 import { defaultRulesDeps, installedRules, RULE_SETS, type RuleSet, type RulesDeps, rulesAgeDays } from "./rules.js";
@@ -464,6 +464,11 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
     // The packages the user publishes: a worm with their npm token republishes them.
     const pub = argBool(a, "no-registry") ? undefined : await scanNpmPublishes(iocs, { user: argValue(a, "npm-user"), runner, get: registryGet });
     if (pub) Object.assign(r.result.stats, pub.stats);
+    // No code on this machine, but the packages the user publishes were read: that is a scan.
+    if (r.result.notApplicable && pub?.stats.npmPackages) {
+      r.result.scanned = true;
+      r.result.notApplicable = undefined;
+    }
     // The CVE backlog, ranked (KEV, EPSS, own projects first), and the machine's own software: replaces the single backlog line.
     const v = await assessVulnerabilities(r.vulnerable, run, {
       get: feedGet,
@@ -475,11 +480,17 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
     });
     Object.assign(r.result.stats, v.stats);
     const found = [...r.findings.filter((x) => x.key !== "deps|vulnerable-backlog"), ...v.findings, ...(pub?.findings ?? [])];
+    // A pending security update or a publish to confirm: something was read, and it must not hide behind UNKNOWN.
+    if (!r.result.scanned && found.some((x) => x.severity !== "info")) {
+      r.result.scanned = true;
+      r.result.notApplicable = undefined;
+    }
     const f = run.recordSurface(r.result, found, [...r.gaps, ...v.gaps, ...(pub?.gaps ?? [])]);
     const c = v.ranked.counts;
     const ranked = v.ranked.packages ? ` (P0 ${c.P0}, P1 ${c.P1}, P2 ${c.P2}, P3 ${c.P3}: ultraguard fixes --out ${run.dir})` : "";
     const age = r.result.stats.feedAgeDays;
-    return `${refreshed}deps: ${r.result.stats.lockfiles ?? 0} lockfiles${pub?.user ? `, ${pub.stats.npmPackages ?? 0} npm packages of ${pub.user}` : ""}, ${r.result.stats.packages ?? 0} packages, ${r.result.stats.malicious ?? 0} malicious, ${r.result.stats.vulnerable ?? 0} with known CVEs${ranked}${age !== undefined ? `; advisory feeds ${age} days old` : ""}; ${f.length} finding(s)`;
+    const blind = r.result.scanned ? "" : `\ndeps NOT CHECKED: ${r.result.notApplicable ?? "nothing could be compared, see the gaps"}`;
+    return `${refreshed}deps: ${r.result.stats.lockfiles ?? 0} lockfiles${pub?.user ? `, ${pub.stats.npmPackages ?? 0} npm packages of ${pub.user}` : ""}, ${r.result.stats.packages ?? 0} packages, ${r.result.stats.malicious ?? 0} malicious, ${r.result.stats.vulnerable ?? 0} with known CVEs${ranked}${age !== undefined ? `; advisory feeds ${age} days old` : ""}; ${f.length} finding(s)${blind}`;
   }
   const r = await scanCloud(iocs, runner);
   const f = run.recordSurface(r.result, r.findings, r.gaps);
@@ -626,15 +637,30 @@ async function dispatch(a: CommandArgs): Promise<number> {
         out(json ? jsonLine(problems) : `iocs refused: ${problems.length} problem(s)\n${problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`);
         return EXIT_FAILURE;
       }
+      // An indicator copied from a page is in that page: one that is not was invented, or cites the wrong source.
+      const texts = new Map(run.sources().flatMap((s) => (s.file && existsSync(run.path(s.file)) ? [[s.id, run.path(s.file)] as const] : [])));
+      const stated = unstatedIndicators(iocs, (id) => (texts.has(id) ? readFileSync(texts.get(id) as string, "utf8") : undefined));
+      if (stated.problems.length) {
+        out(
+          json
+            ? jsonLine(stated.problems)
+            : `iocs refused: ${stated.problems.length} problem(s)\n${stated.problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`,
+        );
+        return EXIT_FAILURE;
+      }
       run.write("iocs.json", iocs);
       const n = iocs.campaigns.reduce((s, c) => s + c.indicators.length, 0);
       const unchecked = uncheckedEcosystems(iocs);
       out(
         json
-          ? jsonLine({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked })
+          ? jsonLine({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked, notVerbatim: stated.rewritten.map((i) => i.value) })
           : `iocs set: ${iocs.campaigns.length} campaign(s), ${n} indicator(s)${carried.length ? ` (${carried.length} carried from the watch state)` : ""}${
               unchecked.length
                 ? `\nnote: ultraguard has no reader for ${unchecked.join(", ")}: those package indicators are reported as a deps coverage gap (supported: ${SUPPORTED_ECOSYSTEMS.join(", ")})`
+                : ""
+            }${
+              stated.rewritten.length
+                ? `\nnote: not in the cited text as written, re-read the source: ${stated.rewritten.map((i) => `${i.type} "${i.value}" [${i.source}]`).join(", ")}`
                 : ""
             }`,
       );
@@ -789,6 +815,12 @@ async function dispatch(a: CommandArgs): Promise<number> {
           (f) => `could not fetch ${f.url} (${f.error ?? "?"})${f.givenUp ? `: given up after ${f.attempts} attempts` : `, attempt ${f.attempts}`}`,
         );
         if (json) out(jsonLine({ ...r, hits: hits.length }));
+        else if (r.notChecked)
+          out(
+            `NOT CHECKED: no search engine answered, so whether something is new is unknown. Search again (your own search tool, or \`ultraguard search --news\` in a few minutes), then watch plan.${
+              r.resweep ? "\nA re-sweep of every known campaign is due (iocs.carried.json): ioc set, sweep and watch commit can run without new articles." : ""
+            }`,
+          );
         else if (r.nothingNew)
           out(
             [
@@ -804,7 +836,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
               "Next: fill the IOCs, ioc set, sweep, report, then watch commit.",
             ].join("\n"),
           );
-        return EXIT_OK;
+        return r.notChecked ? EXIT_INCOMPLETE : EXIT_OK;
       }
       if (sub !== "commit") throw new UsageError("watch takes `plan` or `commit`");
       writeReport(run);

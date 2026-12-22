@@ -11474,6 +11474,9 @@ configure({
   contactUrl: "https://github.com/maxgfr/ultraguard"
 });
 
+// src/ioc.ts
+import { isIP } from "net";
+
 // src/types.ts
 var INDICATOR_TYPES = [
   "branch",
@@ -11596,7 +11599,36 @@ function validateIndicator(ind, at, usable, push) {
     }
   }
   if (ind.type === "sha256" && !/^[a-f0-9]{64}$/i.test(value.trim())) push(`${at}.value`, "a sha256 is 64 hex characters");
-  if (ind.type === "ip" && !/^[\d.]+$|^[a-f0-9:]+$/i.test(defang(value).trim())) push(`${at}.value`, "an IPv4 or IPv6 address");
+  if (ind.type === "ip" && !ind.regex && !isIP(defang(value).trim())) push(`${at}.value`, "a full IPv4 or IPv6 address, without a port or a range");
+}
+var VERBATIM = /* @__PURE__ */ new Set(["sha256", "ip", "domain", "url", "package", "bundle_id", "team_id", "launchd_label"]);
+var flat = (s) => defang(stripInvisible(s).replace(/\\/g, "")).replace(/\s+/g, "").toLowerCase();
+function unstatedIndicators(iocs, textOf) {
+  const texts = /* @__PURE__ */ new Map();
+  const problems = [];
+  const rewritten = [];
+  iocs.campaigns.forEach(
+    (c, ci) => c.indicators.forEach((ind, ii) => {
+      if (ind.regex) return;
+      if (!texts.has(ind.source)) {
+        const raw = textOf(ind.source);
+        texts.set(ind.source, raw === void 0 ? void 0 : flat(raw));
+      }
+      const text = texts.get(ind.source);
+      if (text === void 0) return;
+      let want = flat(ind.value);
+      if (ind.type === "domain")
+        want = want.replace(/^[a-z][a-z0-9+.-]*:\/\//, "").replace(/[/?#].*$/, "").replace(/^\*\./, "");
+      if (text.includes(want)) return;
+      if (VERBATIM.has(ind.type))
+        problems.push({
+          path: `campaigns[${ci}].indicators[${ii}].value`,
+          message: `"${ind.value}" is not in the text of ${ind.source}: cite the page that states it (fetch it with \`ultraguard intel <url>\` first), or remove it`
+        });
+      else rewritten.push(ind);
+    })
+  );
+  return { problems, rewritten };
 }
 function defang(s) {
   return s.replace(/\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\)|\{dot\}/gi, ".").replace(/\[:\/\/\]|\[:\]\/\//g, "://").replace(/\[:\]/g, ":").replace(/\[\/\]/g, "/").replace(/\bhxxp(s?)/gi, "http$1");
@@ -11620,11 +11652,12 @@ function compile(c, ind) {
     const one = (s) => re.test(s) || s !== s.trim() && re.test(s.trim());
     test = ind.type === "file" || ind.type === "workflow_file" ? (s) => one(s) || one(s.split("/").pop() ?? s) : one;
   } else if (ind.type === "ip") {
-    const re = new RegExp(`(?<![\\d.])${escapeRegExp(value.trim())}(?![\\d])`, "i");
+    const [before, after] = value.includes(":") ? ["[0-9a-f:]", "[0-9a-f]|:[0-9a-f]*:"] : ["[\\d.]", "\\d"];
+    const re = new RegExp(`(?<!${before})${escapeRegExp(value.trim())}(?!${after})`, "i");
     test = (s) => re.test(s);
   } else if (ind.type === "domain") {
     const host = value.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/[/?#].*$/, "").replace(/^\*\./, "");
-    const re = new RegExp(`(?<![a-z0-9-])${escapeRegExp(host)}(?![a-z0-9-])`, "i");
+    const re = new RegExp(`(?<![a-z0-9-])${escapeRegExp(host)}(?![a-z0-9-]|\\.[a-z0-9])`, "i");
     test = (s) => re.test(s);
   } else if (ind.type === "file" || ind.type === "workflow_file") {
     const glob = value.trim().replace(/^(~|\$HOME|\$\{HOME\}|%USERPROFILE%)[/\\]|^\/(Users|home)\/[^/]+\//i, "").replace(/\\/g, "/").replace(/\/+$/, "");
@@ -12996,9 +13029,12 @@ async function lsofPath(runner2, pid, fd) {
   const r = await runner2("lsof", ["-a", "-p", pid, "-d", fd, "-Fn"], { timeoutMs: 5e3 });
   return r.ok ? /^n(\/.*)$/m.exec(r.stdout)?.[1] : void 0;
 }
-async function processFindings(runner2, home, os = process.platform) {
+async function processFindings(runner2, home, os = process.platform, onUnread) {
   const ps = await runner2("ps", os === "darwin" ? ["-axo", "pid=,comm="] : ["-eo", "pid=,args="], { timeoutMs: 1e4 });
-  if (!ps.ok) return [];
+  if (!ps.ok) {
+    onUnread?.(ps.missing ? "ps is not installed" : ps.stderr.trim().split("\n")[0] || "ps failed");
+    return [];
+  }
   const args = /* @__PURE__ */ new Map();
   if (os === "darwin") {
     const pa = await runner2("ps", ["-axo", "pid=,args="], { timeoutMs: 1e4 });
@@ -13507,11 +13543,13 @@ function recentFiles(dir, sinceMs, cap, depth = 3, nowMs = Date.now()) {
   let deeper = 0;
   let entries = 0;
   let stopped = false;
+  let unreadable = 0;
   const walk2 = (d, left) => {
     let names = [];
     try {
       names = readdirSync9(d);
-    } catch {
+    } catch (e) {
+      if (e.code !== "ENOENT") unreadable++;
       return;
     }
     for (const n of names) {
@@ -13536,7 +13574,7 @@ function recentFiles(dir, sinceMs, cap, depth = 3, nowMs = Date.now()) {
     }
   };
   walk2(dir, depth);
-  return { files, capped, deeper, entries, stopped };
+  return { files, capped, deeper, entries, stopped, unreadable };
 }
 var realOf = (p) => {
   try {
@@ -13579,6 +13617,7 @@ function dropFolders(home) {
 }
 function avTargetList(home, inventory, flagged2, sinceMs, opts = {}) {
   const out2 = [];
+  const unreadable = [];
   const real2 = /* @__PURE__ */ new Set();
   const skip = excludedBy(opts.exclude ?? []);
   const truncated = [];
@@ -13614,9 +13653,10 @@ function avTargetList(home, inventory, flagged2, sinceMs, opts = {}) {
     if (r.capped) truncated.push(`recent files in ${dir} past the first ${RECENT_CAP}`);
     else if (r.stopped) truncated.push(`entries in ${dir} past the first ${MAX_FOLDER_ENTRIES}`);
     else if (dropped > 0 && out2.length >= MAX_TARGETS) truncated.push(`${dropped} recent file(s) in ${dir} past the ${MAX_TARGETS}-target cap`);
+    if (r.unreadable) unreadable.push(r.entries ? `${r.unreadable} folder(s) in ${dir}` : dir);
     if (r.deeper) truncated.push(`${r.deeper} folder(s) in ${dir} deeper than ${RECENT_DEPTH} levels`);
   }
-  return { targets: out2, truncated };
+  return { targets: out2, truncated, unreadable };
 }
 function readableTargets(targets) {
   const readable = [];
@@ -14192,17 +14232,24 @@ function installedPackages(projects, globals = { node: [], python: [] }) {
   const packages = [];
   const read2 = [];
   for (const d of new Set(projects)) {
+    let hidden = false;
     for (const [file, as] of [
       [join16(d, "node_modules/.package-lock.json"), "package-lock.json"],
       [join16(d, "node_modules/.pnpm/lock.yaml"), "pnpm-lock.yaml"]
     ]) {
       const text = readSmall2(file);
       if (text === void 0) continue;
+      hidden = true;
       read2.push(file);
       try {
         for (const l of parseLockfile(as, text)) packages.push({ ...l, where: join16(d, "node_modules") });
       } catch {
       }
+    }
+    const modules = join16(d, "node_modules");
+    if (!hidden && existsSync13(modules)) {
+      read2.push(modules);
+      packages.push(...nodeModules(modules));
     }
     for (const venv of [".venv", "venv"])
       for (const site of sitePackages2(join16(d, venv))) {
@@ -14504,6 +14551,8 @@ async function scanDeps(iocs, tree, run, opts = {}) {
   const lockfilePaths = /* @__PURE__ */ new Set();
   const advisoryOnly = /* @__PURE__ */ new Set();
   const manifests = [];
+  let compared = 0;
+  const comparable = pkgs.some((m) => SUPPORTED_ECOSYSTEMS.includes(normEco(m.indicator.ecosystem ?? "")));
   const shown = (l) => l.version === "*" ? `${l.name} (unpinned)` : `${l.name}@${l.version}`;
   const hit3 = (p, l, title) => {
     for (const m of pkgs) {
@@ -14559,6 +14608,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
   const orphans = manifests.filter((m) => !under(parsedDirs, dirname(m)));
   if (pkgs.length && orphans.length) {
     let unread = 0;
+    const ranged = [];
     for (const m of orphans) {
       const advisoryLocked = under(advisoryDirs, dirname(m));
       if (basename6(m) !== "package.json") {
@@ -14568,12 +14618,25 @@ async function scanDeps(iocs, tree, run, opts = {}) {
       const why = advisoryLocked ? "its lockfile is read for advisories only" : "no lockfile";
       try {
         const j = JSON.parse(readFileSync15(m, "utf8"));
+        if (comparable) compared++;
         for (const field of ["dependencies", "devDependencies", "optionalDependencies"])
-          for (const name of Object.keys(j?.[field] ?? {})) hit3(m, { ecosystem: "npm", name, version: "*" }, `${m} depends on ${name} (${why})`);
+          for (const [name, spec] of Object.entries(j?.[field] ?? {})) {
+            const exact = /^=?v?(\d+\.\d+\.\d+[\w.+-]*)$/.exec(String(spec).trim())?.[1];
+            hit3(m, { ecosystem: "npm", name, version: exact ?? "*" }, `${m} depends on ${name}${exact ? `@${exact}` : ""} (${why})`);
+            if (!exact && pkgs.some((x) => x.indicator.versions?.length && packageHit({ ...x.indicator, versions: void 0 }, "npm", name, "*")))
+              ranged.push(`${m} (${name} ${spec})`);
+          }
       } catch {
         unread++;
       }
     }
+    if (ranged.length)
+      gaps.push({
+        surface: "deps",
+        what: `the version installed by ${ranged.length} package.json that depend(s) on a campaign package: ${listed(ranged)}`,
+        why: "a range and no readable lockfile: only what is in node_modules, if anything, was matched",
+        fix: "npm ls <package> in that folder, and on every machine and CI that installed it"
+      });
     if (unread)
       gaps.push({
         surface: "deps",
@@ -14594,6 +14657,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
     const globals = opts.globalDirs ?? (opts.home ? globalInstallDirs(opts.home) : void 0);
     const inst = installedPackages(projects, globals);
     result.stats.installedPackages = inst.packages.length;
+    if (comparable) compared += inst.packages.length;
     for (const l of inst.packages) hit3(l.where, l, `${l.name}@${l.version} is installed in ${l.where}`);
   }
   if (!opts.home && !opts.globalDirs)
@@ -14645,6 +14709,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
       fix: "pass --roots <the folders that hold your code>"
     });
   result.stats.packages = where.size;
+  if (comparable) compared += lockfiles;
   if (unreadable) gaps.push({ surface: "deps", what: `${unreadable} lockfiles`, why: "could not be parsed or were over 64 MB" });
   if (opts.checker !== false && lockfiles + advisoryOnly.size > 0) {
     const workDir = run ? join18(run.dir, "package-checker") : join18(tmpdir5(), `ultraguard-pc-${process.pid}`);
@@ -14747,6 +14812,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
       vulns.length = 0;
       vulns.push(...unique);
       result.stats.checkerRuns = groups.length - failed;
+      compared += groups.length - failed;
       const handed = new Set(all);
       let handedReal;
       const wasHanded = (f) => handed.has(f) || (handedReal ??= new Set(all.map(realOr))).has(realOr(f));
@@ -14813,6 +14879,11 @@ async function scanDeps(iocs, tree, run, opts = {}) {
     what: "cargo install binaries, Docker images, and the yarn, pnpm, bun and uv download caches",
     why: "only lockfiles, package.json, node_modules, virtualenvs and global install folders are read"
   });
+  if (!compared) {
+    result.scanned = false;
+    if (lockfiles + advisoryOnly.size + unreadable === 0 && !tree.unreadable) result.notApplicable = "no lockfile or installed package to compare";
+    else if (opts.checker === false && !unreadable) result.notApplicable = "the campaigns name no package, and --no-osv left the advisory feeds out";
+  }
   result.finishedAt = (/* @__PURE__ */ new Date()).toISOString();
   return { result, findings, gaps, vulnerable: backlog };
 }
@@ -16930,6 +17001,7 @@ async function searchInto(run, query, opts = {}) {
   }
   const all = [...existing, ...added];
   run.write("search-hits.json", all);
+  run.setMeta({ searchDown: res.searched === false });
   const notes = res.notes.map((n) => n.replace(/`?(webindex|ultraguard) (searxng|stack|firecrawl) [a-z]+`?/g, "a SearXNG instance (ULTRAGUARD_SEARXNG)"));
   return { query, added, total: all.length, searched: res.searched !== false, notes };
 }
@@ -16975,6 +17047,7 @@ async function searchNews(run, opts = {}) {
       `no machine-malware query set for ${OS_NAMES[platform2] ?? platform2}: search for malware targeting it yourself, e.g. "${OS_NAMES[platform2] ?? platform2} infostealer ${monthYear(now)}"`
     );
   const unsearched = queries.filter((q) => !q.searched).map((q) => q.query);
+  run.setMeta({ searchDown: unsearched.length === queries.length });
   return { platform: platform2, month: monthYear(now), queries, unsearched, total, searched: unsearched.length < queries.length, notes: [...notes] };
 }
 
@@ -18594,9 +18667,10 @@ function browserPermissions(extensions) {
 import { closeSync as closeSync7, existsSync as existsSync20, openSync as openSync7, readdirSync as readdirSync13, readFileSync as readFileSync23, readSync as readSync5, statSync as statSync16 } from "fs";
 import { basename as basename11, dirname as dirname6, join as join26, resolve as resolve6 } from "path";
 var MAX = 2 * 1024 * 1024;
-function readJson4(p) {
+var MAX_CONFIG = 64 * 1024 * 1024;
+function readJson4(p, max = MAX) {
   try {
-    if (statSync16(p).size > MAX) return void 0;
+    if (statSync16(p).size > max) return void 0;
     const text = readFileSync23(p, "utf8");
     try {
       return JSON.parse(text);
@@ -18626,9 +18700,9 @@ function readHead(p, bytes, encoding = "utf8") {
     if (fd !== void 0) closeSync7(fd);
   }
 }
-function readText2(p) {
+function readText2(p, max = MAX) {
   try {
-    if (statSync16(p).size > MAX) return void 0;
+    if (statSync16(p).size > max) return void 0;
     return readFileSync23(p, "utf8");
   } catch {
     return void 0;
@@ -18864,6 +18938,7 @@ function hookScript(command2, home, project, pluginRoot) {
 }
 function scanAgents(home, clones, m, opts = {}) {
   const findings = [];
+  const unread = [];
   const inventory = { configs: [], commands: [], mcpServers: [] };
   const plugins = pluginConfigPaths(home);
   const pluginRootOf = new Map(plugins.map((x) => [x.path, x.root]));
@@ -18893,8 +18968,11 @@ function scanAgents(home, clones, m, opts = {}) {
   for (const p of configs) {
     inventory.configs.push(p);
     const isToml = p.endsWith(".toml");
-    const text = readText2(p) ?? "";
-    const j = isToml ? void 0 : readJson4(p);
+    const raw = readText2(p, MAX_CONFIG);
+    const text = raw ?? "";
+    const j = isToml ? void 0 : readJson4(p, MAX_CONFIG);
+    if (raw === void 0) unread.push(p);
+    else if (!isToml && j === void 0 && text.trim()) unread.push(`${p} (not valid JSON: its commands and servers were not read)`);
     const project = projectRoot(p, clones);
     const ioc = m.content.find((x) => x.test(text));
     if (ioc) iocHit2(p, `AI agent config ${p} contains "${ioc.indicator.value}"`, ioc);
@@ -18992,8 +19070,12 @@ function scanAgents(home, clones, m, opts = {}) {
     for (const s of listDir(root).slice(0, 200)) commanding.add(join26(root, s, "SKILL.md"));
   for (const f of (opts.files ?? []).filter((x) => NESTED_INSTRUCTIONS.has(basename11(x))).slice(0, 2e3)) steering.add(f);
   for (const p of [...steering, ...commanding]) {
-    const text = existsSync20(p) ? readText2(p) : void 0;
-    if (text === void 0) continue;
+    if (!existsSync20(p)) continue;
+    const text = readText2(p);
+    if (text === void 0) {
+      unread.push(p);
+      continue;
+    }
     instructionFiles++;
     const ioc = m.content.find((x) => x.test(text));
     if (ioc) {
@@ -19026,7 +19108,7 @@ function scanAgents(home, clones, m, opts = {}) {
         });
     }
   }
-  return { findings, inventory, instructionFiles };
+  return { findings, inventory, instructionFiles, unread };
 }
 var WASM_B64 = /AGFzbQ[A-Za-z0-9+/]{1000,}={0,2}/g;
 var BLOB = /[A-Za-z0-9+/=]{10000,}|[0-9a-fA-F]{10000,}/;
@@ -19860,6 +19942,13 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     inventory.agents = agents.inventory;
     result.stats.agentConfigs = agents.inventory.configs.length;
     result.stats.mcpServers = agents.inventory.mcpServers.length;
+    if (agents.unread.length)
+      gaps.push({
+        surface: "host",
+        what: `${agents.unread.length} AI agent config or instruction file(s): ${listed(agents.unread)}`,
+        why: "unreadable, too large, or not valid JSON",
+        fix: "open them yourself and look for hooks and MCP servers you did not add"
+      });
   } catch (e) {
     gaps.push({
       surface: "host",
@@ -19877,8 +19966,11 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   findings.push(...configFindings(home, sinceMs, nowMs));
   const traces = [".zsh_history", ".bash_history", ".local/share/fish/fish_history", ".python_history", ...shellStartupFiles(home)].map((f) => join29(home, f));
   traces.push("/etc/hosts");
+  const unreadTraces = [];
   for (const p of traces) {
-    const text = existsSync21(p) ? readText3(p, 20 * 1024 * 1024) : void 0;
+    if (!existsSync21(p)) continue;
+    const text = readText3(p, 20 * 1024 * 1024);
+    if (text === void 0) unreadTraces.push(p);
     if (!text) continue;
     const lines = text.split("\n");
     const pasted = /_history$/.test(p) ? clickfixLines(text) : [];
@@ -19932,6 +20024,20 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
         fix: `grep -n osascript ${p}`
       });
   }
+  if (unreadTraces.length)
+    gaps.push({
+      surface: "host",
+      what: `${unreadTraces.length} shell history or startup file(s): ${listed(unreadTraces)}`,
+      why: "permission denied, or over 20 MB",
+      fix: "grep them yourself for the campaign's domains and addresses"
+    });
+  if (M.content.length)
+    gaps.push({
+      surface: "host",
+      what: "string, domain, URL and IP indicators in ordinary project files (source code, documents)",
+      why: "they are looked for in workflows, agent configs, editor tasks and extensions, git hooks, startup items, shell files and live connections only",
+      fix: "grep -rIlF '<indicator>' <your code folders>"
+    });
   let extensions = 0;
   for (const dir of extensionDirs2(home)) {
     for (const name of readdirOr3(dir)) {
@@ -20090,7 +20196,8 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
             key: `host|crontab|${i + 1}`
           });
       });
-    }
+    } else if (!cron.missing && !/no crontab for/i.test(cron.stderr))
+      gaps.push({ surface: "host", what: "your crontab", why: cron.stderr.trim().split("\n")[0] || "crontab -l failed", fix: "crontab -l" });
     const net = os === "darwin" ? await runner2("lsof", ["-nPi"], { timeoutMs: 2e4 }) : await runner2("ss", ["-tunap"], { timeoutMs: 2e4 });
     if (net.ok) {
       const lines = net.stdout.split("\n");
@@ -20135,7 +20242,14 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
           );
       }
     }
-    findings.push(...await processFindings(runner2, home, os));
+    findings.push(
+      ...await processFindings(
+        runner2,
+        home,
+        os,
+        (why) => gaps.push({ surface: "host", what: "running processes", why, fix: "ps aux, or Activity Monitor on macOS" })
+      )
+    );
     if (M.team.length && os === "darwin") {
       const ps = await runner2("ps", ["-axo", "comm="], { timeoutMs: 1e4 });
       const exes = [...new Set(ps.stdout.split("\n").map((l) => l.trim()))].filter((e) => e.startsWith("/"));
@@ -20373,6 +20487,25 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     why: "the walk is bounded: package folders, caches and system libraries are skipped for speed",
     fix: "pass --roots and --depth to widen it; scan a skipped folder with --roots <it>"
   });
+  const closed = targets().unreadable;
+  if (closed.length)
+    gaps.push({
+      surface: "host",
+      what: `recent files in ${listed(closed)}`,
+      why: "permission denied: no name, hash or signature check ran there",
+      // Files and Folders covers the home folders only: a root-owned folder of /tmp stays closed.
+      fix: os === "darwin" && closed.some((x) => x.includes(home)) ? "System Settings > Privacy & Security > Files and Folders: allow your terminal, then re-run" : void 0
+    });
+  if (os === "win32") {
+    result.scanned = false;
+    result.notApplicable = "the host scan reads macOS and Linux; on Windows only file names and project files were looked at";
+    gaps.push({
+      surface: "host",
+      what: "Windows startup items, registry, scheduled tasks and event logs",
+      why: "the host scan has no Windows support",
+      fix: "run a full Microsoft Defender scan, and Sysinternals Autoruns"
+    });
+  }
   result.finishedAt = (/* @__PURE__ */ new Date()).toISOString();
   return { result, findings, gaps, inventory };
 }
@@ -20719,16 +20852,16 @@ async function scanNpmPublishes(iocs, opts) {
   const names = [];
   for (let from2 = 0; from2 < MAX_PACKAGES; from2 += SEARCH_PAGE) {
     const res = await get(`${REGISTRY}/-/v1/search?text=maintainer:${encodeURIComponent(user)}&size=${SEARCH_PAGE}&from=${from2}`);
-    if (!res.ok) {
+    if (!res.ok || !Array.isArray(res.data?.objects)) {
       gaps.push({
         surface: "deps",
         what: `npm packages maintained by ${user}`,
-        why: `the registry search failed: ${res.error ?? `HTTP ${res.status}`}`,
+        why: res.ok ? "the registry search gave an unexpected answer (no package list)" : `the registry search failed: ${res.error ?? `HTTP ${res.status}`}`,
         fix: "re-run scan deps later"
       });
       return { findings, gaps, stats, user };
     }
-    const objects = res.data?.objects ?? [];
+    const objects = res.data.objects;
     for (const o of objects) if (typeof o?.package?.name === "string") names.push(o.package.name);
     if (objects.length < SEARCH_PAGE) break;
     if (from2 + SEARCH_PAGE >= MAX_PACKAGES)
@@ -20853,13 +20986,15 @@ async function watchPlan(dir, run, hits, opts = {}) {
     }
     run.write("iocs.carried.json", { campaigns: carried });
   }
+  const blind2 = hits.length === 0 && !!run.meta().searchDown;
   const result = {
     newSources: ok,
     failed,
     skipped: hits.length - fresh2.length,
     resweep,
     since: state.lastSweep,
-    nothingNew: ok === 0 && !resweep
+    nothingNew: ok === 0 && !resweep && !blind2,
+    ...blind2 ? { notChecked: true } : {}
   };
   run.write("watch.json", result);
   return result;
@@ -21320,6 +21455,10 @@ antivirus (--av-full): ${st.avScanned} file(s) scanned, ${st.avSkipped ?? 0} unc
     });
     const pub = argBool(a, "no-registry") ? void 0 : await scanNpmPublishes(iocs, { user: argValue(a, "npm-user"), runner, get: registryGet });
     if (pub) Object.assign(r2.result.stats, pub.stats);
+    if (r2.result.notApplicable && pub?.stats.npmPackages) {
+      r2.result.scanned = true;
+      r2.result.notApplicable = void 0;
+    }
     const v = await assessVulnerabilities(r2.vulnerable, run, {
       get: feedGet,
       state: stateDir(argValue(a, "state")),
@@ -21330,11 +21469,17 @@ antivirus (--av-full): ${st.avScanned} file(s) scanned, ${st.avSkipped ?? 0} unc
     });
     Object.assign(r2.result.stats, v.stats);
     const found = [...r2.findings.filter((x) => x.key !== "deps|vulnerable-backlog"), ...v.findings, ...pub?.findings ?? []];
+    if (!r2.result.scanned && found.some((x) => x.severity !== "info")) {
+      r2.result.scanned = true;
+      r2.result.notApplicable = void 0;
+    }
     const f2 = run.recordSurface(r2.result, found, [...r2.gaps, ...v.gaps, ...pub?.gaps ?? []]);
     const c = v.ranked.counts;
     const ranked = v.ranked.packages ? ` (P0 ${c.P0}, P1 ${c.P1}, P2 ${c.P2}, P3 ${c.P3}: ultraguard fixes --out ${run.dir})` : "";
     const age = r2.result.stats.feedAgeDays;
-    return `${refreshed}deps: ${r2.result.stats.lockfiles ?? 0} lockfiles${pub?.user ? `, ${pub.stats.npmPackages ?? 0} npm packages of ${pub.user}` : ""}, ${r2.result.stats.packages ?? 0} packages, ${r2.result.stats.malicious ?? 0} malicious, ${r2.result.stats.vulnerable ?? 0} with known CVEs${ranked}${age !== void 0 ? `; advisory feeds ${age} days old` : ""}; ${f2.length} finding(s)`;
+    const blind2 = r2.result.scanned ? "" : `
+deps NOT CHECKED: ${r2.result.notApplicable ?? "nothing could be compared, see the gaps"}`;
+    return `${refreshed}deps: ${r2.result.stats.lockfiles ?? 0} lockfiles${pub?.user ? `, ${pub.stats.npmPackages ?? 0} npm packages of ${pub.user}` : ""}, ${r2.result.stats.packages ?? 0} packages, ${r2.result.stats.malicious ?? 0} malicious, ${r2.result.stats.vulnerable ?? 0} with known CVEs${ranked}${age !== void 0 ? `; advisory feeds ${age} days old` : ""}; ${f2.length} finding(s)${blind2}`;
   }
   const r = await scanCloud(iocs, runner);
   const f = run.recordSurface(r.result, r.findings, r.gaps);
@@ -21466,12 +21611,22 @@ Next: read each source, then write ${run.path("iocs.json")} (start from ${run.pa
 ${problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`);
         return EXIT_FAILURE;
       }
+      const texts = new Map(run.sources().flatMap((s) => s.file && existsSync23(run.path(s.file)) ? [[s.id, run.path(s.file)]] : []));
+      const stated = unstatedIndicators(iocs, (id) => texts.has(id) ? readFileSync25(texts.get(id), "utf8") : void 0);
+      if (stated.problems.length) {
+        out(
+          json3 ? jsonLine(stated.problems) : `iocs refused: ${stated.problems.length} problem(s)
+${stated.problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`
+        );
+        return EXIT_FAILURE;
+      }
       run.write("iocs.json", iocs);
       const n = iocs.campaigns.reduce((s, c) => s + c.indicators.length, 0);
       const unchecked = uncheckedEcosystems(iocs);
       out(
-        json3 ? jsonLine({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked }) : `iocs set: ${iocs.campaigns.length} campaign(s), ${n} indicator(s)${carried.length ? ` (${carried.length} carried from the watch state)` : ""}${unchecked.length ? `
-note: ultraguard has no reader for ${unchecked.join(", ")}: those package indicators are reported as a deps coverage gap (supported: ${SUPPORTED_ECOSYSTEMS.join(", ")})` : ""}`
+        json3 ? jsonLine({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked, notVerbatim: stated.rewritten.map((i) => i.value) }) : `iocs set: ${iocs.campaigns.length} campaign(s), ${n} indicator(s)${carried.length ? ` (${carried.length} carried from the watch state)` : ""}${unchecked.length ? `
+note: ultraguard has no reader for ${unchecked.join(", ")}: those package indicators are reported as a deps coverage gap (supported: ${SUPPORTED_ECOSYSTEMS.join(", ")})` : ""}${stated.rewritten.length ? `
+note: not in the cited text as written, re-read the source: ${stated.rewritten.map((i) => `${i.type} "${i.value}" [${i.source}]`).join(", ")}` : ""}`
       );
       return EXIT_OK;
     }
@@ -21618,6 +21773,10 @@ ${run.path("FIXES.md")}`);
           (f) => `could not fetch ${f.url} (${f.error ?? "?"})${f.givenUp ? `: given up after ${f.attempts} attempts` : `, attempt ${f.attempts}`}`
         );
         if (json3) out(jsonLine({ ...r2, hits: hits.length }));
+        else if (r2.notChecked)
+          out(
+            `NOT CHECKED: no search engine answered, so whether something is new is unknown. Search again (your own search tool, or \`ultraguard search --news\` in a few minutes), then watch plan.${r2.resweep ? "\nA re-sweep of every known campaign is due (iocs.carried.json): ioc set, sweep and watch commit can run without new articles." : ""}`
+          );
         else if (r2.nothingNew)
           out(
             [
@@ -21633,7 +21792,7 @@ ${run.path("FIXES.md")}`);
               "Next: fill the IOCs, ioc set, sweep, report, then watch commit."
             ].join("\n")
           );
-        return EXIT_OK;
+        return r2.notChecked ? EXIT_INCOMPLETE : EXIT_OK;
       }
       if (sub !== "commit") throw new UsageError("watch takes `plan` or `commit`");
       writeReport(run);

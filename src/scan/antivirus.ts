@@ -63,17 +63,19 @@ function recentFiles(
   cap: number,
   depth = 3,
   nowMs = Date.now(),
-): { files: string[]; capped: boolean; deeper: number; entries: number; stopped: boolean } {
+): { files: string[]; capped: boolean; deeper: number; entries: number; stopped: boolean; unreadable: number } {
   const files: string[] = [];
   let capped = false;
   let deeper = 0;
   let entries = 0;
   let stopped = false;
+  let unreadable = 0;
   const walk = (d: string, left: number) => {
     let names: string[] = [];
     try {
       names = readdirSync(d);
-    } catch {
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") unreadable++;
       return;
     }
     for (const n of names) {
@@ -98,7 +100,7 @@ function recentFiles(
     }
   };
   walk(dir, depth);
-  return { files, capped, deeper, entries, stopped };
+  return { files, capped, deeper, entries, stopped, unreadable };
 }
 
 const realOf = (p: string): string => {
@@ -160,7 +162,7 @@ export function dropFolders(home: string): string[] {
  * What the targeted pass scans, deduplicated by real path, existing paths
  * only, most telling first: startup items and their programs, flagged files,
  * new extensions, Downloads, then temp folders. `truncated` names what the
- * caps left out.
+ * caps left out, `unreadable` the drop folders this user cannot list, in whole or in part.
  */
 export function avTargetList(
   home: string,
@@ -168,8 +170,9 @@ export function avTargetList(
   flagged: string[],
   sinceMs: number,
   opts: { exclude?: string[]; folders?: string[]; nowMs?: number } = {},
-): { targets: string[]; truncated: string[] } {
+): { targets: string[]; truncated: string[]; unreadable: string[] } {
   const out: string[] = [];
+  const unreadable: string[] = [];
   const real = new Set<string>();
   const skip = excludedBy(opts.exclude ?? []);
   const truncated: string[] = [];
@@ -206,9 +209,10 @@ export function avTargetList(
     if (r.capped) truncated.push(`recent files in ${dir} past the first ${RECENT_CAP}`);
     else if (r.stopped) truncated.push(`entries in ${dir} past the first ${MAX_FOLDER_ENTRIES}`);
     else if (dropped > 0 && out.length >= MAX_TARGETS) truncated.push(`${dropped} recent file(s) in ${dir} past the ${MAX_TARGETS}-target cap`);
+    if (r.unreadable) unreadable.push(r.entries ? `${r.unreadable} folder(s) in ${dir}` : dir);
     if (r.deeper) truncated.push(`${r.deeper} folder(s) in ${dir} deeper than ${RECENT_DEPTH} levels`);
   }
-  return { targets: out, truncated };
+  return { targets: out, truncated, unreadable };
 }
 
 /** What the targeted pass scans (see avTargetList). */

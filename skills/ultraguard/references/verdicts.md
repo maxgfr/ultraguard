@@ -15,7 +15,7 @@ Each surface gets the worst verdict its findings support:
 |---|---|
 | COMPROMISED | at least one compromised finding |
 | EXPOSED | at least one exposed finding, none compromised |
-| UNKNOWN | the surface could not be scanned (gh logged out, no cloud CLI) |
+| UNKNOWN | the surface could not be scanned (gh logged out, no cloud CLI), or nothing was compared: no lockfile under the roots, or no package indicator and no advisory feed that loaded |
 | REVIEW | scanned, only suspicious findings |
 | CLEAN | scanned, nothing matched. Read its coverage gaps anyway |
 

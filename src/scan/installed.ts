@@ -2,7 +2,8 @@
 // for the campaign's package indicators. A lockfile says what a project would
 // install; `pip install litellm` in a venv, a `uvx` tool or an `npm -g` CLI has
 // no lockfile at all. Read-only, and from names only: the hidden lockfile npm
-// and pnpm write into node_modules, the package.json of each global module, and
+// and pnpm write into node_modules, the package.json of each module where there
+// is none (yarn classic, bun, global installs), and
 // the `<name>-<version>.dist-info` folders of Python environments.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -48,7 +49,7 @@ function pythonPackages(site: string): Installed[] {
   return out;
 }
 
-/** A global node_modules: each `name/package.json` and `@scope/name/package.json`. */
+/** A node_modules folder with no lockfile in it: each `name/package.json` and `@scope/name/package.json`. */
 function nodeModules(dir: string): Installed[] {
   const out: Installed[] = [];
   const one = (p: string) => {
@@ -96,18 +97,26 @@ export function installedPackages(
   const packages: Installed[] = [];
   const read: string[] = [];
   for (const d of new Set(projects)) {
+    let hidden = false;
     for (const [file, as] of [
       [join(d, "node_modules/.package-lock.json"), "package-lock.json"],
       [join(d, "node_modules/.pnpm/lock.yaml"), "pnpm-lock.yaml"],
     ] as const) {
       const text = readSmall(file);
       if (text === undefined) continue;
+      hidden = true;
       read.push(file);
       try {
         for (const l of parseLockfile(as, text)) packages.push({ ...l, where: join(d, "node_modules") });
       } catch {
         // An unparsable hidden lockfile: nothing to name.
       }
+    }
+    // yarn classic and bun leave no hidden lockfile: read the top level of the folder itself.
+    const modules = join(d, "node_modules");
+    if (!hidden && existsSync(modules)) {
+      read.push(modules);
+      packages.push(...nodeModules(modules));
     }
     for (const venv of [".venv", "venv"])
       for (const site of sitePackages(join(d, venv))) {

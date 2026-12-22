@@ -659,6 +659,13 @@ export async function scanHost(
     inventory.agents = agents.inventory;
     result.stats.agentConfigs = agents.inventory.configs.length;
     result.stats.mcpServers = agents.inventory.mcpServers.length;
+    if (agents.unread.length)
+      gaps.push({
+        surface: "host",
+        what: `${agents.unread.length} AI agent config or instruction file(s): ${listed(agents.unread)}`,
+        why: "unreadable, too large, or not valid JSON",
+        fix: "open them yourself and look for hooks and MCP servers you did not add",
+      });
   } catch (e) {
     gaps.push({
       surface: "host",
@@ -684,8 +691,11 @@ export async function scanHost(
   // 5. Shell history, startup files and /etc/hosts: a C2 address typed, pinned or wired in.
   const traces = [".zsh_history", ".bash_history", ".local/share/fish/fish_history", ".python_history", ...shellStartupFiles(home)].map((f) => join(home, f));
   traces.push("/etc/hosts");
+  const unreadTraces: string[] = [];
   for (const p of traces) {
-    const text = existsSync(p) ? readText(p, 20 * 1024 * 1024) : undefined;
+    if (!existsSync(p)) continue;
+    const text = readText(p, 20 * 1024 * 1024);
+    if (text === undefined) unreadTraces.push(p);
     if (!text) continue;
     const lines = text.split("\n");
     // A pasted ClickFix chain in history: suspicious alone, compromised when it names an IOC.
@@ -743,6 +753,20 @@ export async function scanHost(
         fix: `grep -n osascript ${p}`,
       });
   }
+  if (unreadTraces.length)
+    gaps.push({
+      surface: "host",
+      what: `${unreadTraces.length} shell history or startup file(s): ${listed(unreadTraces)}`,
+      why: "permission denied, or over 20 MB",
+      fix: "grep them yourself for the campaign's domains and addresses",
+    });
+  if (M.content.length)
+    gaps.push({
+      surface: "host",
+      what: "string, domain, URL and IP indicators in ordinary project files (source code, documents)",
+      why: "they are looked for in workflows, agent configs, editor tasks and extensions, git hooks, startup items, shell files and live connections only",
+      fix: "grep -rIlF '<indicator>' <your code folders>",
+    });
 
   // 5. Editor extensions named by an IOC, in VS Code and every fork (Cursor, Windsurf, VSCodium, Antigravity, Kiro...),
   // and invisible payloads in their code (GlassWorm hides its loader in variation selectors).
@@ -917,7 +941,9 @@ export async function scanHost(
             key: `host|crontab|${i + 1}`,
           });
       });
-    }
+    } else if (!cron.missing && !/no crontab for/i.test(cron.stderr))
+      // No cron installed, or an empty crontab: nothing to read. Anything else was not looked at.
+      gaps.push({ surface: "host", what: "your crontab", why: cron.stderr.trim().split("\n")[0] || "crontab -l failed", fix: "crontab -l" });
     const net = os === "darwin" ? await runner("lsof", ["-nPi"], { timeoutMs: 20_000 }) : await runner("ss", ["-tunap"], { timeoutMs: 20_000 });
     if (net.ok) {
       const lines = net.stdout.split("\n");
@@ -962,7 +988,11 @@ export async function scanHost(
           );
       }
     }
-    findings.push(...(await processFindings(runner, home, os)));
+    findings.push(
+      ...(await processFindings(runner, home, os, (why) =>
+        gaps.push({ surface: "host", what: "running processes", why, fix: "ps aux, or Activity Monitor on macOS" }),
+      )),
+    );
     // team_id IOCs: who signed each running program, at most 400 distinct ones.
     if (M.team.length && os === "darwin") {
       const ps = await runner("ps", ["-axo", "comm="], { timeoutMs: 10_000 });
@@ -1231,6 +1261,30 @@ export async function scanHost(
     why: "the walk is bounded: package folders, caches and system libraries are skipped for speed",
     fix: "pass --roots and --depth to widen it; scan a skipped folder with --roots <it>",
   });
+  // Drop folders this user cannot list: macOS asks before a terminal may read Downloads.
+  const closed = targets().unreadable;
+  if (closed.length)
+    gaps.push({
+      surface: "host",
+      what: `recent files in ${listed(closed)}`,
+      why: "permission denied: no name, hash or signature check ran there",
+      // Files and Folders covers the home folders only: a root-owned folder of /tmp stays closed.
+      fix:
+        os === "darwin" && closed.some((x) => x.includes(home))
+          ? "System Settings > Privacy & Security > Files and Folders: allow your terminal, then re-run"
+          : undefined,
+    });
+  if (os === "win32") {
+    // Matches still count; "nothing found" does not: startup items, the registry, scheduled tasks and event logs are not read.
+    result.scanned = false;
+    result.notApplicable = "the host scan reads macOS and Linux; on Windows only file names and project files were looked at";
+    gaps.push({
+      surface: "host",
+      what: "Windows startup items, registry, scheduled tasks and event logs",
+      why: "the host scan has no Windows support",
+      fix: "run a full Microsoft Defender scan, and Sysinternals Autoruns",
+    });
+  }
   result.finishedAt = new Date().toISOString();
   return { result, findings, gaps, inventory };
 }

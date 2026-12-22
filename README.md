@@ -119,8 +119,11 @@ locally with launchd, cron or `/loop` to cover the machine too. See
 ## Privacy
 
 Nothing leaves the machine except `gh` calls to the GitHub API with your own
-token, the fetches of the articles you chose, and the download of the OSV and
-GHSA advisory feeds (package names are not sent). No secret value is read: secrets are listed by name to be rotated.
+token, web searches and the fetches of the articles you chose, the download of
+the advisory feeds, KEV, Chrome's and Node.js's release lists and the antivirus
+databases, EPSS lookups (CVE ids only), and the npm registry for the packages
+you publish (`--no-registry` skips it). The packages you depend on are not
+sent. No secret value is read: secrets are listed by name to be rotated.
 
 ## License
 

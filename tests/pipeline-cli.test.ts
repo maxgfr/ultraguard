@@ -57,7 +57,7 @@ describe("e2e-17: --json on scan and sweep", () => {
     io.out.length = 0;
     expect(await main(["sweep", "--surfaces", "deps", "--no-osv", "--out", run.dir, "--roots", tmp(), "--json"])).toBe(0);
     const r = JSON.parse(io.out.join(""));
-    expect(r.verdicts.find((v: { surface: string }) => v.surface === "deps").verdict).toBe("CLEAN");
+    expect(r.verdicts.find((v: { surface: string }) => v.surface === "deps").verdict).toBe("UNKNOWN"); // an empty folder: nothing was compared
     expect(io.err.join("")).toContain("deps: scanning");
   });
 });
@@ -73,7 +73,8 @@ describe("ioc-1: a surface that crashes does not take the sweep down", () => {
     capture();
     expect(await main(["sweep", "--surfaces", "deps,cloud", "--no-osv", "--out", run.dir, "--roots", tmp()])).toBe(1);
     expect(run.gaps().some((g) => g.surface === "cloud" && g.why.includes("boom"))).toBe(true);
-    expect(run.surfaces().find((s) => s.surface === "deps")?.scanned).toBe(true);
+    // The surface ran and recorded its own answer (an empty folder: nothing to compare), not a crash.
+    expect(run.surfaces().find((s) => s.surface === "deps")?.notApplicable).toMatch(/no lockfile/);
     expect(existsSync(run.path("REPORT.md"))).toBe(true);
   });
 });

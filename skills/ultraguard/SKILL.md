@@ -27,7 +27,9 @@ proves that the verdict cites only real findings and hides none.
   itself is its antivirus: ClamAV's signatures and the YARA-Forge rules (see
   Antivirus).
 - **I1 No IOC from memory.** Every indicator cites an `[S#]` fetched in this
-  run with `intel`; `ioc set` refuses one that does not. Copy indicators
+  run with `intel`; `ioc set` refuses one that does not, and a hash, address,
+  domain, package or signing id that is not in the text of the page it cites.
+  Copy indicators
   verbatim from the source, and re-arm defanged ones (`1.2.3[.]4` becomes
   `1.2.3.4`; ultraguard does it too).
 - **I2 Every claim cites its evidence.** A sentence that says something is
@@ -98,7 +100,7 @@ ultraguard intel --web-results <hits.json> --out <run>     # or: intel <url> <ur
 # → sources [S1], [S2]... with their text in <run>/sources/S#.md, and <run>/iocs.todo.json
 
 # 2. Read every <run>/sources/S#.md. Write <run>/iocs.json from what they state.
-ultraguard ioc set --file <run>/iocs.json --out <run>      # refuses an IOC with no fetched [S#]
+ultraguard ioc set --file <run>/iocs.json --out <run>      # refuses an IOC its [S#] does not state
 
 # 3. Sweep. GitHub first: the host scan then looks for local clones of the repos it found hit.
 ultraguard sweep --out <run>                               # github, host, deps, cloud
@@ -113,7 +115,7 @@ ultraguard check <run>/ANSWER.md --out <run>
 
 **Machine analysis.** Beyond the IOCs, `scan host` looks at what an analyst
 would: startup items with their signer and the script they run, shell startup
-files, npm, pip, git and SSH settings, git hooks in your clones, new editor
+files, npm, pip and git settings, SSH's `authorized_keys`, git hooks in your clones, new editor
 extensions, AI coding agents (hooks, status lines, MCP servers, base URLs,
 invisible characters in CLAUDE.md or AGENTS.md), npm's download cache, odd
 processes and file names, and the credential stores a stealer would take.
@@ -134,8 +136,9 @@ It also lists the npm packages the user maintains (`npm whoami`, or
 `--npm-user`) and flags every version published inside a campaign window: a
 worm holding their npm token republishes them with an install script
 (Shai-Hulud). Ask the user whether they published it; one they did not is a
-compromise of their npm account: revoke every npm token, deprecate the
-version. `--no-registry` skips it.
+compromise of their npm account: once the machine is disinfected (see
+"Disinfect before you revoke" below), revoke every npm token and deprecate the version.
+`--no-registry` skips it.
 
 **Antivirus.** When ClamAV is installed, `scan host` also runs it, targeted:
 the programs startup items run, the files the other checks flagged, recent
@@ -176,7 +179,7 @@ was set.
 The verdicts are computed: COMPROMISED (an IOC matched), EXPOSED (in the blast
 radius: a clone of a hit repo, a C2 address in shell history), REVIEW (changed
 during the campaign window, no IOC: you judge it), CLEAN, UNKNOWN (not
-scanned). The coverage column separately distinguishes complete, partial and unscanned. `check` refuses an answer that calls a non-CLEAN surface clean.
+scanned, or nothing there to compare). The coverage column separately distinguishes complete, partial and unscanned. `check` refuses an answer that calls a non-CLEAN surface clean.
 
 Your job is what the engine cannot do:
 
@@ -206,7 +209,11 @@ Write `<run>/ANSWER.md` in the user's language:
   language (`Machine : REVIEW [F6]`); an unscanned surface is UNKNOWN or "not
   scanned", never left out. A false positive keeps its computed verdict, with
   your explanation next to it;
-- what to do first, taken from REMEDIATION.md, most urgent first;
+- what to do first, taken from REMEDIATION.md, in its order. **Disinfect
+  before you revoke**: some worms watch the token they stole and wipe the home folder
+  when it stops working (`gh-token-monitor`, 2026). On a machine that may be
+  infected: disconnect it, stop the persistence, and only then revoke, from
+  another machine. Never tell the user to revoke first, even in a hurry;
 - a **Coverage** section: what was not checked and how to close it;
 - the sources `[S#]` of the campaigns you checked.
 
@@ -269,8 +276,11 @@ finding before answering. Without subagents, do the same steps in order.
 - Upload anything: the only network calls are `gh` (GitHub API), your search
   queries, page fetches of your sources, the download of the OSV and GHSA
   advisory feeds from raw.githubusercontent.com, the CISA KEV catalog, EPSS
-  scores (CVE ids only) from api.first.org, and Chrome's and Node.js's
-  release lists (package names never leave the machine).
+  scores (CVE ids only) from api.first.org, Chrome's and Node.js's release
+  lists, the antivirus databases (ClamAV, YARA-Forge), `softwareupdate` on a
+  Mac, and the npm registry for the packages the user publishes (their npm
+  login and those public names; `--no-registry` skips it). The names of the
+  packages the user depends on never leave the machine.
 
 ## References
 
