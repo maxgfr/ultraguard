@@ -4,6 +4,7 @@
 // (fix.ts) runs them in a new worktree and branch, once the user says so.
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
+import { shellPath } from "./runner.js";
 import { compareDependencyVersions, isBreaking, type ProjectKind, type RankedItem, type RankedVulns, type Relation, type Tier, TIERS } from "./vulns.js";
 
 export type Manager = "npm" | "pnpm" | "yarn" | "yarn-berry" | "bun" | "uv" | "poetry" | "pipenv" | "pip" | "cargo" | "go" | "composer" | "bundler" | "other";
@@ -268,7 +269,7 @@ export function renderFixes(plans: ProjectPlan[], r: RankedVulns): string {
       for (const u of l.unfixed)
         out.push(`- **${u.tier}** ${u.name} ${u.version}: no fixed version yet (${u.ids.slice(0, 4).join(", ")}): watch the advisory, or replace the package`);
       if (l.steps.length) {
-        out.push("", "```sh", `cd ${l.dir}`);
+        out.push("", "```sh", `cd ${shellPath(l.dir)}`);
         for (const s of l.steps) if (!s.edit) out.push(s.command);
         // The edits, one block per file: every override at once, then the install.
         const edits = new Map<string, string[]>();

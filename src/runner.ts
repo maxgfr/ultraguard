@@ -6,6 +6,9 @@ export type Runner = (cmd: string, args: string[], opts?: { timeoutMs?: number; 
 
 export const defaultRunner: Runner = (cmd, args, opts) => shAsync(cmd, args, { timeoutMs: opts?.timeoutMs ?? 60_000, cwd: opts?.cwd });
 
+/** A path as typed in a shell: quoted when it holds anything but plain path characters. */
+export const shellPath = (p: string): string => (/^[\w./~:@%+,=-]+$/.test(p) ? p : `'${p.replace(/'/g, "'\\''")}'`);
+
 /** Parse a command's stdout as JSON, or undefined when it failed or is not JSON. */
 export function parseJsonOutput<T>(res: ShResult): T | undefined {
   if (!res.ok) return undefined;

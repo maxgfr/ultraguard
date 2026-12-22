@@ -1,11 +1,12 @@
 // fix: the plan of one own project, applied in a new worktree and branch, re-checked, tested, committed; never pushed.
 // git is real but hermetic (a temp repository, no global or system config); every other command is a fake.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { main, setRunner } from "../src/cli.js";
 import { detectTest, editJson, editLine, editWorkspaceOverrides, fixProject, renderFix, splitCommand } from "../src/fix.js";
+import { planFixes, renderFixes } from "../src/fixes.js";
 import { Run } from "../src/run.js";
 import { defaultRunner, type Runner } from "../src/runner.js";
 import type { Checker, CheckerVuln } from "../src/scan/deps.js";
@@ -37,9 +38,9 @@ const NOW = new Date(2026, 10, 13, 9, 30);
 const PKG = `{\n    "name": "app",\n    "dependencies": {\n        "tar": "^7"\n    }\n}\n`;
 
 /** home/app: a git repository on main with a pnpm project, tar direct and minimatch transitive. */
-function repo(opts: { git?: boolean; test?: string } = {}) {
+function repo(opts: { git?: boolean; test?: string; name?: string } = {}) {
   const home = tmp("ug-fix-");
-  const root = join(home, "app");
+  const root = join(home, opts.name ?? "app");
   mkdirSync(root, { recursive: true });
   const pkg = opts.test ? PKG.replace('"name": "app",', `"name": "app",\n    "scripts": {\n        "test": "${opts.test}"\n    },`) : PKG;
   writeFileSync(join(root, "package.json"), pkg);
@@ -349,5 +350,25 @@ describe("fix edits", () => {
     writeFileSync(join(py, "pyproject.toml"), "[tool.pytest.ini_options]\n");
     writeFileSync(join(py, "uv.lock"), "");
     expect(detectTest(py)?.argv).toEqual(["uv", "run", "pytest"]);
+  });
+});
+
+describe("printed commands", () => {
+  it("run as pasted when a folder name holds a space or a quote", async () => {
+    const { root, ranked, run, state } = repo({ name: "it's my app" });
+    const r = await fixProject(ranked, { project: root, apply: true, tiers: ["P0", "P1", "P2"], test: false }, run, {
+      runner: fakes(),
+      state,
+      now: NOW,
+      checker: async () => ({ ok: true, vulnerabilities: [] }),
+    });
+    expect(git(root, "worktree", "list").split("\n")).toHaveLength(2);
+    for (const command of r.next.drop) execFileSync("sh", ["-c", command]);
+    expect(git(root, "worktree", "list").split("\n")).toHaveLength(1);
+    expect(git(root, "branch", "--list", r.branch)).toBe("");
+    const cd = renderFixes(planFixes(ranked), ranked)
+      .split("\n")
+      .find((l) => l.startsWith("cd "));
+    expect(execFileSync("sh", ["-c", `${cd} && pwd -P`], { encoding: "utf8" }).trim()).toBe(realpathSync(root));
   });
 });

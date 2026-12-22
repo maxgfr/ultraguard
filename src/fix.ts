@@ -11,7 +11,7 @@ import { basename, dirname, join, relative, sep } from "node:path";
 import { UsageError } from "./engine.js";
 import { type FixStep, type LockfilePlan, type Manager, type ProjectPlan, planFixes } from "./fixes.js";
 import type { Run } from "./run.js";
-import type { Runner } from "./runner.js";
+import { type Runner, shellPath as sh } from "./runner.js";
 import { type Checker, defaultChecker, feedDir } from "./scan/deps.js";
 import type { RankedVulns, Tier } from "./vulns.js";
 
@@ -341,10 +341,10 @@ async function prepare(ranked: RankedVulns, opts: FixOptions, deps: FixDeps): Pr
   const now = stamp(deps.now ?? new Date());
   const branch = `ultraguard/fix-${now.day}-${commit.slice(0, 7)}`;
   if (await exists(`refs/heads/${branch}`))
-    throw new UsageError(`fix refused: the branch ${branch} already exists in ${repo}: finish or drop that fix first (git -C ${repo} branch -D ${branch})`);
+    throw new UsageError(`fix refused: the branch ${branch} already exists in ${repo}: finish or drop that fix first (git -C ${sh(repo)} branch -D ${branch})`);
   const worktree = join(deps.state, "fixes", `${basename(repo)}-${now.minute}`);
   if (existsSync(worktree))
-    throw new UsageError(`fix refused: ${worktree} already exists: wait a minute, or remove it (git -C ${repo} worktree remove ${worktree})`);
+    throw new UsageError(`fix refused: ${worktree} already exists: wait a minute, or remove it (git -C ${sh(repo)} worktree remove ${sh(worktree)})`);
 
   const inWt = (p: string) => join(worktree, relative(real(repo), real(p)));
   const actions: FixAction[] = [];
@@ -389,9 +389,9 @@ async function prepare(ranked: RankedVulns, opts: FixOptions, deps: FixDeps): Pr
     skipped,
     notes,
     next: {
-      push: `git -C ${worktree} push -u origin ${branch}`,
-      pr: `cd ${worktree} && gh pr create --base ${ref.replace(/^origin\//, "") === "HEAD" ? "<default branch>" : ref.replace(/^origin\//, "")} --head ${branch} --fill`,
-      drop: [`git -C ${repo} worktree remove --force ${worktree}`, `git -C ${repo} branch -D ${branch}`],
+      push: `git -C ${sh(worktree)} push -u origin ${branch}`,
+      pr: `cd ${sh(worktree)} && gh pr create --base ${ref.replace(/^origin\//, "") === "HEAD" ? "<default branch>" : ref.replace(/^origin\//, "")} --head ${branch} --fill`,
+      drop: [`git -C ${sh(repo)} worktree remove --force ${sh(worktree)}`, `git -C ${sh(repo)} branch -D ${branch}`],
     },
     exitCode: 0,
   };
@@ -623,7 +623,7 @@ export function renderFix(r: FixRecord, run: Run): string {
     out.push(
       "",
       `Then: package-checker re-checks the lockfiles, the project's tests run (unless --no-test), and the change is committed in the worktree with your git config. Nothing is pushed.`,
-      `Apply: ultraguard fix --out ${run.dir} --project ${r.project} --apply${r.tiers.join(",") === "P0,P1,P2" ? "" : ` --tiers ${r.tiers.join(",")}`}`,
+      `Apply: ultraguard fix --out ${sh(run.dir)} --project ${sh(r.project)} --apply${r.tiers.join(",") === "P0,P1,P2" ? "" : ` --tiers ${r.tiers.join(",")}`}`,
     );
     return out.join("\n");
   }

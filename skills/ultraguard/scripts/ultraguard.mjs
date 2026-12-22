@@ -13948,6 +13948,7 @@ import { basename as basename6, dirname, isAbsolute as isAbsolute3, join as join
 
 // src/runner.ts
 var defaultRunner = (cmd, args, opts) => shAsync(cmd, args, { timeoutMs: opts?.timeoutMs ?? 6e4, cwd: opts?.cwd });
+var shellPath = (p) => /^[\w./~:@%+,=-]+$/.test(p) ? p : `'${p.replace(/'/g, "'\\''")}'`;
 function parseJsonOutput(res) {
   if (!res.ok) return void 0;
   try {
@@ -15980,7 +15981,7 @@ function renderFixes(plans, r) {
       for (const u of l.unfixed)
         out2.push(`- **${u.tier}** ${u.name} ${u.version}: no fixed version yet (${u.ids.slice(0, 4).join(", ")}): watch the advisory, or replace the package`);
       if (l.steps.length) {
-        out2.push("", "```sh", `cd ${l.dir}`);
+        out2.push("", "```sh", `cd ${shellPath(l.dir)}`);
         for (const s of l.steps) if (!s.edit) out2.push(s.command);
         const edits = /* @__PURE__ */ new Map();
         for (const s of l.steps) if (s.edit) edits.set(s.edit.where, [...edits.get(s.edit.where) ?? [], s.edit.entry]);
@@ -16210,10 +16211,10 @@ async function prepare(ranked, opts, deps) {
   const now = stamp(deps.now ?? /* @__PURE__ */ new Date());
   const branch = `ultraguard/fix-${now.day}-${commit.slice(0, 7)}`;
   if (await exists(`refs/heads/${branch}`))
-    throw new UsageError(`fix refused: the branch ${branch} already exists in ${repo}: finish or drop that fix first (git -C ${repo} branch -D ${branch})`);
+    throw new UsageError(`fix refused: the branch ${branch} already exists in ${repo}: finish or drop that fix first (git -C ${shellPath(repo)} branch -D ${branch})`);
   const worktree = join23(deps.state, "fixes", `${basename10(repo)}-${now.minute}`);
   if (existsSync18(worktree))
-    throw new UsageError(`fix refused: ${worktree} already exists: wait a minute, or remove it (git -C ${repo} worktree remove ${worktree})`);
+    throw new UsageError(`fix refused: ${worktree} already exists: wait a minute, or remove it (git -C ${shellPath(repo)} worktree remove ${shellPath(worktree)})`);
   const inWt = (p) => join23(worktree, relative4(real(repo), real(p)));
   const actions = [];
   const expected = /* @__PURE__ */ new Set();
@@ -16252,9 +16253,9 @@ async function prepare(ranked, opts, deps) {
     skipped,
     notes,
     next: {
-      push: `git -C ${worktree} push -u origin ${branch}`,
-      pr: `cd ${worktree} && gh pr create --base ${ref.replace(/^origin\//, "") === "HEAD" ? "<default branch>" : ref.replace(/^origin\//, "")} --head ${branch} --fill`,
-      drop: [`git -C ${repo} worktree remove --force ${worktree}`, `git -C ${repo} branch -D ${branch}`]
+      push: `git -C ${shellPath(worktree)} push -u origin ${branch}`,
+      pr: `cd ${shellPath(worktree)} && gh pr create --base ${ref.replace(/^origin\//, "") === "HEAD" ? "<default branch>" : ref.replace(/^origin\//, "")} --head ${branch} --fill`,
+      drop: [`git -C ${shellPath(repo)} worktree remove --force ${shellPath(worktree)}`, `git -C ${shellPath(repo)} branch -D ${branch}`]
     },
     exitCode: 0
   };
@@ -16446,7 +16447,7 @@ function renderFix(r, run) {
     out2.push(
       "",
       `Then: package-checker re-checks the lockfiles, the project's tests run (unless --no-test), and the change is committed in the worktree with your git config. Nothing is pushed.`,
-      `Apply: ultraguard fix --out ${run.dir} --project ${r.project} --apply${r.tiers.join(",") === "P0,P1,P2" ? "" : ` --tiers ${r.tiers.join(",")}`}`
+      `Apply: ultraguard fix --out ${shellPath(run.dir)} --project ${shellPath(r.project)} --apply${r.tiers.join(",") === "P0,P1,P2" ? "" : ` --tiers ${r.tiers.join(",")}`}`
     );
     return out2.join("\n");
   }
