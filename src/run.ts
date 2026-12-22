@@ -1,12 +1,32 @@
 // A run directory holds every fact of one investigation as JSON. Commands read
 // and append to it, so `intel`, the scans, `report` and `check` agree on one
 // register of sources [S#] and findings [F#].
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeFileAtomic } from "./engine.js";
 import type { CheckerSource } from "./scan/deps.js";
 import { privateArtifact, privateKey, redact } from "./privacy.js";
 import type { Finding, Gap, IocFile, Source, Surface, SurfaceResult } from "./types.js";
+
+/**
+ * What a scan looks for, as one hash: the campaigns' windows and indicators,
+ * whatever their order and the wording of their titles. A verdict counts only
+ * for the indicators it was computed from.
+ */
+export function iocsSignature(iocs: IocFile | undefined): string | undefined {
+  if (!iocs) return undefined;
+  const list = (iocs.campaigns ?? []).map((c) => [
+    c.id,
+    c.since,
+    c.until ?? "",
+    (c.indicators ?? []).map((i) => JSON.stringify([i.type, i.value, !!i.regex, !!i.weak, i.ecosystem ?? "", [...(i.versions ?? [])].sort(), i.source])).sort(),
+  ]);
+  return createHash("sha256")
+    .update(JSON.stringify(list.map((c) => JSON.stringify(c)).sort()))
+    .digest("hex")
+    .slice(0, 16);
+}
 
 export class Run {
   readonly dir: string;
@@ -106,7 +126,8 @@ export class Run {
     this.write("findings.json", [...kept, ...added]);
     this.setMeta({ lastFindingId: n });
     this.write("gaps.json", [...this.gaps().filter((g) => g.surface !== result.surface), ...gaps]);
-    this.write("surfaces.json", [...this.surfaces().filter((s) => s.surface !== result.surface), result]);
+    const iocs = result.iocs ?? iocsSignature(this.iocs());
+    this.write("surfaces.json", [...this.surfaces().filter((s) => s.surface !== result.surface), { ...result, ...(iocs ? { iocs } : {}) }]);
     return added;
   }
 }

@@ -79,8 +79,8 @@ function save(state: string, name: string, value: unknown): void {
 
 const fresh = (at: string | undefined, now: Date) => !!at && now.getTime() - Date.parse(at) < FEED_TTL_MS;
 
-/** The KEV catalog: from the cache when under 24 hours old, else downloaded (and cached). */
-export async function loadKev(state: string, get: FeedGet, now = new Date()): Promise<FeedLoad<KevCatalog>> {
+/** The KEV catalog: from the cache when under 24 hours old, else downloaded (and cached, unless `keep` is false). */
+export async function loadKev(state: string, get: FeedGet, now = new Date(), keep = true): Promise<FeedLoad<KevCatalog>> {
   const p = join(feedsDir(state), "kev.json");
   const cached = readJson<{ fetchedAt: string; catalog: KevCatalog }>(p);
   if (cached && fresh(cached.fetchedAt, now)) return { data: cached.catalog, fetchedAt: cached.fetchedAt };
@@ -102,7 +102,7 @@ export async function loadKev(state: string, get: FeedGet, now = new Date()): Pr
       })),
     };
     const fetchedAt = now.toISOString();
-    save(state, "kev.json", { fetchedAt, catalog: slim });
+    if (keep) save(state, "kev.json", { fetchedAt, catalog: slim });
     return { data: slim, fetchedAt };
   }
   const error = r.ok ? "the answer is not a KEV catalog" : (r.error ?? `HTTP ${r.status}`);
@@ -116,9 +116,10 @@ interface EpssCache {
 
 /**
  * EPSS scores for these CVEs: cached ones under 24 hours old are reused, the
- * others are asked in batches of 100. A CVE EPSS does not score is simply absent.
+ * others are asked in batches of 100, and cached unless `keep` is false. A CVE
+ * EPSS does not score is simply absent.
  */
-export async function loadEpss(state: string, cves: string[], get: FeedGet, now = new Date()): Promise<FeedLoad<Map<string, Epss>>> {
+export async function loadEpss(state: string, cves: string[], get: FeedGet, now = new Date(), keep = true): Promise<FeedLoad<Map<string, Epss>>> {
   const p = join(feedsDir(state), "epss.json");
   const cache = readJson<EpssCache>(p) ?? { entries: {} };
   const wanted = [...new Set(cves.filter((c) => /^CVE-\d{4}-\d+$/i.test(c)).map((c) => c.toUpperCase()))];
@@ -143,7 +144,7 @@ export async function loadEpss(state: string, cves: string[], get: FeedGet, now 
     }
     for (const c of batch) if (cache.entries[c]?.fetchedAt !== fetchedAt) cache.entries[c] = { fetchedAt };
   });
-  if (asked) save(state, "epss.json", cache);
+  if (asked && keep) save(state, "epss.json", cache);
   const scores = new Map<string, Epss>();
   let oldest: string | undefined;
   for (const c of wanted) {

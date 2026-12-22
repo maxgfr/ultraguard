@@ -564,11 +564,12 @@ export async function fixProject(ranked: RankedVulns, opts: FixOptions, run: Run
   const stage = changed.filter((f) => COMMITTABLE.test(f));
   const unstaged = changed.filter((f) => !COMMITTABLE.test(f));
   const done = record.steps.filter((_, i) => record.actions.some((a) => a.ok && a.steps.includes(i)));
-  const closedIds = record.recheck?.ok ? [...new Set(record.recheck.closed.map((x) => x.id))] : [...new Set(done.flatMap((s) => s.closes))];
+  // The message claims closed only what the re-check no longer finds.
+  const confirmed = !!record.recheck?.ok;
+  const closedIds = [...new Set((record.recheck?.closed ?? []).map((x) => x.id))];
   const subject = closedIds.length ? `fix(deps): close ${closedIds.length} known vulnerabilities` : `fix(deps): upgrade ${done.length} vulnerable packages`;
-  const body = done
-    .map((s) => `- ${s.name} ${s.from.join(", ")} -> ${s.to}${s.relation === "transitive" ? " (override)" : ""}: ${s.closes.join(", ")}`)
-    .join("\n");
+  const lines = done.map((s) => `- ${s.name} ${s.from.join(", ")} -> ${s.to}${s.relation === "transitive" ? " (override)" : ""}: ${s.closes.join(", ")}`);
+  const body = [...lines, ...(confirmed ? [] : ["", "Not confirmed: the advisories could not be re-checked after the upgrade."])].join("\n");
   const message = `${subject}\n\n${body}`;
   if (!stage.length) record.commit = { ok: false, message, error: "nothing changed: no manifest or lockfile was modified", unstaged };
   else {

@@ -10,11 +10,11 @@
 //  An answer checked against a run that was never swept is refused outright.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { citationTokensIn, danglingTokens } from "./engine.js";
+import { citationTokensIn, danglingTokens, escapeRegExp } from "./engine.js";
 import { defang, stripInvisible } from "./ioc.js";
 import type { Run } from "./run.js";
 import { SURFACES, type Surface } from "./types.js";
-import { verdicts } from "./verdict.js";
+import { runVerdicts } from "./verdict.js";
 
 export interface CheckProblem {
   rule: string;
@@ -118,6 +118,12 @@ function factsOf(run: Run): string {
   return files.map((f) => defang(stripInvisible(readFileSync(f, "utf8")).replace(/\\/g, "")).toLowerCase()).join("\n");
 }
 
+/** Whether the run's text holds this fact whole: a source on 192.0.2.123 says nothing of 192.0.2.1. */
+function states(seen: string, fact: string): boolean {
+  const [before, after] = /^[0-9a-f]{64}$/.test(fact) ? ["(?<![0-9a-f])", "(?![0-9a-f])"] : ["(?<![\\d.])", "(?!\\d|\\.\\d)"];
+  return new RegExp(before + escapeRegExp(fact) + after).test(seen);
+}
+
 export function checkAnswer(run: Run, text: string): CheckProblem[] {
   const problems: CheckProblem[] = [];
   // Before any rule: an answer checked against an empty run has nothing to contradict, so it would always pass.
@@ -135,7 +141,7 @@ export function checkAnswer(run: Run, text: string): CheckProblem[] {
   if (facts.length) {
     const seen = factsOf(run);
     for (const t of facts)
-      if (!seen.includes(t.toLowerCase()))
+      if (!states(seen, t.toLowerCase()))
         problems.push({
           rule: "unknown-indicator",
           message: `${t} is nowhere in this run (findings, sources, gaps): remove it, or, if you read it yourself, write it with where it comes from in ${run.path("notes.md")}`,
@@ -145,10 +151,17 @@ export function checkAnswer(run: Run, text: string): CheckProblem[] {
 
   // A claim is a sentence. Its citation may sit anywhere in the same paragraph,
   // or in the same list item including its nested sub-items. Coverage and
-  // Sources sections state what was NOT looked at, so they make no claim.
+  // Sources sections state what was NOT looked at, so they make no claim. A
+  // heading is a claim too: a compromise its section cites grounds it, one of the
+  // surface it names when it names one.
   const isKnownF = (t: string) => /^F\d+$/.test(t) && known.includes(t);
+  const hits = run.findings().filter((f) => f.severity === "compromised" || f.severity === "exposed");
   for (const b of claimBlocks(lines)) {
-    if (citationTokensIn(b.text, isKnownF).length > 0) continue;
+    const cited = citationTokensIn(b.text, isKnownF);
+    if (b.heading) {
+      const named = SURFACES.filter((x) => NAMES[x].test(b.own) || (x.startsWith("github") && GITHUB.test(b.own)));
+      if (hits.some((f) => cited.includes(f.id) && (!named.length || named.includes(f.surface)))) continue;
+    } else if (cited.length > 0) continue;
     // A link's address ("…/npm-package-compromised-worm") claims nothing.
     for (const sentence of b.own.replace(/https?:\/\/[^\s)>]+/g, "").split(/(?<=[.!?])\s+/)) {
       if (!/\b(compromised|exposed|infected|hit by|touché|compromis|exposé)/i.test(sentence)) continue;
@@ -157,7 +170,7 @@ export function checkAnswer(run: Run, text: string): CheckProblem[] {
     }
   }
 
-  const vs = verdicts(run.findings(), run.gaps(), run.surfaces());
+  const vs = runVerdicts(run);
   const omitted = new Set<Surface>();
   for (const v of vs) {
     if (v.verdict === "CLEAN") continue;
@@ -294,13 +307,29 @@ export function checkAnswer(run: Run, text: string): CheckProblem[] {
 
 const NO_CLAIM_SECTION = /\b(coverage|couverture|sources?|gaps?|angles? morts?|non vérifié|not checked|limites|limits)\b/i;
 
+/** The word before a noun: "compromised accounts", not "compromised by" or "compromised on". */
+const TOPIC =
+  /(?<![\p{L}\p{N}_])(?:compromised|exposed|infected|compromis\p{L}*|expos[ée]\p{L}*)\s+((?!(?:by|on|in|at|since|during|after|via|through|with|and|or|par|sur|dans|depuis|pendant|et|ou)(?!\p{L}))(\p{L}+))/giu;
+
+/** The lines under the heading at `at`, up to the next one of its level or above. */
+function sectionOf(lines: string[], at: number, level: number): string {
+  let fence = false;
+  const end = lines.findIndex((l, i) => {
+    if (i <= at) return false;
+    if (/^\s*```/.test(l)) fence = !fence;
+    const h = fence ? undefined : /^(#{1,6})\s/.exec(l)?.[1];
+    return !!h && h.length <= level;
+  });
+  return lines.slice(at, end < 0 ? undefined : end).join("\n");
+}
+
 /**
- * Paragraphs and list items of a Markdown answer, as raw text. `own` is what
- * the block itself says; `text` adds its nested sub-items, whose citations
- * ground it. Code fences and no-claim sections are left out.
+ * Headings, paragraphs and list items of a Markdown answer, as raw text. `own`
+ * is what the block itself says; `text` adds the section under a heading and the
+ * nested sub-items of a list item, whose citations ground it. Code fences and no-claim sections are left out.
  */
-export function claimBlocks(lines: string[]): { line: number; own: string; text: string }[] {
-  const out: { line: number; own: string; text: string }[] = [];
+export function claimBlocks(lines: string[]): { line: number; own: string; text: string; heading?: true }[] {
+  const out: { line: number; own: string; text: string; heading?: true }[] = [];
   let fence = false;
   let skip = false;
   const indent = (l: string) => l.length - l.trimStart().length;
@@ -312,9 +341,13 @@ export function claimBlocks(lines: string[]): { line: number; own: string; text:
       continue;
     }
     if (fence || !l.trim()) continue;
-    const h = /^#{1,6}\s+(.*)$/.exec(l);
+    const h = /^(#{1,6})\s+(.*)$/.exec(l);
     if (h) {
-      skip = NO_CLAIM_SECTION.test(h[1] ?? "");
+      const own = h[2] ?? "";
+      skip = NO_CLAIM_SECTION.test(own);
+      // "Was your host compromised?" asks, and "Compromised GitHub accounts" names the attack.
+      if (!skip && !/\?\s*$/.test(own))
+        out.push({ line: i + 1, own: own.replace(TOPIC, "$2"), text: sectionOf(lines, i, (h[1] as string).length), heading: true });
       continue;
     }
     if (skip) continue;

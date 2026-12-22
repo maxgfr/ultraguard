@@ -33,7 +33,8 @@ compromise already reported does not alert again every day. New suspicious
 items (a fresh startup item that fetches and runs code, a new MCP server with
 a risky command) alert as REVIEW, once each. A run that could not scan every
 surface leaves its new sources pending for the next run (exit 20): gh logged
-out, a cloud CLI installed but logged out or refused every listing. A surface
+out, a cloud CLI installed but logged out or refused every listing, no advisory
+feed to compare the lockfiles with, or an `iocs.json` changed after the sweep. A surface
 with nothing to scan (no aws, gcloud or az installed at all) and a surface the
 sweep was told to leave out with `--surfaces` do not count: they stay UNKNOWN
 in the report, but the routine settles. A page that cannot be fetched is

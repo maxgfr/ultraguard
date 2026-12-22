@@ -8,10 +8,10 @@ export function redact(text: string): string {
     .replace(/\b(?:gh[pousr]_|github_pat_|sk-ant-|sk-proj-|npm_)[A-Za-z0-9._-]+/g, "[credential omitted]")
     .replace(/\bAKIA[A-Z0-9]{16}\b/g, "[credential omitted]")
     .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[credential omitted]")
-    .replace(/\bBearer\s+[^\s"']+/gi, "Bearer [credential omitted]")
+    .replace(/\bBearer\s+(?!\[credential)[^\s"']+/gi, "Bearer [credential omitted]")
     .replace(/(https?:\/\/|[a-z]+sql:\/\/)[^\s/@]+:[^\s/@]+@/gi, "$1[credentials omitted]@")
     .replace(
-      /((?:[\w.-]*(?:password|passwd|secret|token|api[_-]?key|authorization)[\w.-]*)\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,
+      /((?:[\w.-]*(?:password|passwd|secret|token|api[_-]?key|authorization)[\w.-]*)\s*[:=]\s*)(?!\[credential)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,
       "$1[credential omitted]",
     );
 }
@@ -20,7 +20,8 @@ export function privateKey(key: string): string {
   return redact(key) === key ? key : `redacted|${createHash("sha256").update(key).digest("hex")}`;
 }
 
-function clean(value: unknown): unknown {
+/** `redact` on every string of a value. */
+export function clean(value: unknown): unknown {
   if (typeof value === "string") return redact(value);
   if (Array.isArray(value)) return value.map(clean);
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clean(v)]));
@@ -57,6 +58,7 @@ export function privateArtifact(name: string, value: unknown): unknown {
       ),
     );
   }
-  if (name === "gaps.json" || name === "verdicts.json") return clean(value);
+  // They quote what a command printed.
+  if (/^(?:gaps|verdicts|surfaces|scan-progress|fix-.*)\.json$/.test(name)) return clean(value);
   return value;
 }

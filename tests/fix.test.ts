@@ -219,6 +219,10 @@ describe("fix", () => {
     expect(r.recheck).toMatchObject({ ok: false, error: "incomplete: the osv feed for npm (osv.purl) could not be found", closed: [] });
     expect(renderFix(r, p.run)).toContain("the advisories are not confirmed closed");
     expect(r.exitCode).toBe(1);
+    // Nor does the commit, which outlives the run.
+    const message = git(r.worktree, "log", "-1", "--format=%B");
+    expect(message.split("\n")[0]).toBe("fix(deps): upgrade 2 vulnerable packages");
+    expect(message).toContain("Not confirmed: the advisories could not be re-checked");
   });
 
   it("a commit that cannot be signed leaves the changes uncommitted and says so", async () => {

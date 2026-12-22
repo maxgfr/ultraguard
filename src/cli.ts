@@ -25,11 +25,12 @@ import { fixProject, renderFix } from "./fix.js";
 import { planFixes, renderFixes } from "./fixes.js";
 import { intel, readWebResultsFile, type WebHit } from "./intel.js";
 import { normEco, SUPPORTED_ECOSYSTEMS, unstatedIndicators, validateIocs } from "./ioc.js";
+import { clean, redact } from "./privacy.js";
 import { renderReport } from "./report.js";
 import { formatDefenses, refreshDefenses, updateAdvisoryFeeds } from "./defenses.js";
 import { defaultRulesDeps, installedRules, RULE_SETS, type RuleSet, type RulesDeps, rulesAgeDays } from "./rules.js";
 import { OS_NAMES, type Searcher, searchInto, searchNews } from "./search.js";
-import { Run } from "./run.js";
+import { iocsSignature, Run } from "./run.js";
 import { defaultRunner, type Runner } from "./runner.js";
 import { scanCloud } from "./scan/cloud.js";
 import { type CheckerVuln, feedDir, scanDeps } from "./scan/deps.js";
@@ -41,7 +42,7 @@ import { assessVulnerabilities, type SoftwareScan } from "./scan/vulns.js";
 import { detectXProtect, type XProtectInfo, xprotectSource } from "./scan/xprotect.js";
 import { defaultRegistryGet, type RegistryGet, scanNpmPublishes } from "./scan/registry.js";
 import { walk, type WalkResult } from "./scan/walk.js";
-import { type Campaign, type Gap, type IocFile, SURFACES, type Surface } from "./types.js";
+import { type Campaign, type Gap, type Indicator, type IocFile, SURFACES, type Surface, type SurfaceResult } from "./types.js";
 import { VERSION } from "./version.js";
 import type { RankedVulns, Tier } from "./vulns.js";
 import { EXIT_INCOMPLETE, stateDir, watchCommit, watchPlan } from "./watch.js";
@@ -135,8 +136,10 @@ SCAN FLAGS
   --apply               fix: do it (without it, fix is a dry run)
   --tiers <list>        fix: the tiers to fix (default P0,P1,P2)
   --no-test             fix: do not run the project's tests
-  scan and sweep exit 20 when GitHub was asked for and could not be scanned
-  (logged out, every read refused): its verdict is UNKNOWN, never CLEAN.
+  scan and sweep exit 20 when a surface was asked for and could not be scanned
+  (GitHub logged out, every read refused), or when a check of it got no answer
+  at all (every advisory feed down, the npm registry refusing every package):
+  its verdict is UNKNOWN, never CLEAN.
   --limit <n>           search: hits to aim for per query (default 10; 5 with --news)
   --news                search: run the standard "anything new?" queries instead of
                         one: supply-chain attacks, then malware for this OS (macOS
@@ -155,6 +158,8 @@ ROUTINE (watch)
 VERDICTS (per surface)
   COMPROMISED an IOC matched   EXPOSED in the blast radius   REVIEW changed in
   the window, judge it   CLEAN no IOC matched   UNKNOWN not scanned
+  A verdict counts for the indicators it was computed from: change iocs.json
+  after a sweep and it is UNKNOWN until the next one.
 
   --out <dir>   the run directory shared by every command
   --json        machine-readable output
@@ -277,8 +282,26 @@ export function setSoftwareScan(s: SoftwareScan | undefined): void {
   softwareScan = s;
 }
 
-function out(text: string): void {
+/** The commands that print public pages and the user's own file as they are. The others quote what this machine's commands printed. */
+const PUBLIC_OUTPUT = new Set(["search", "intel", "ioc"]);
+let masked = true;
+
+interface Json {
+  json: string;
+}
+/** A value as one line of JSON, its credentials masked: before it is JSON, so that masking cannot break it. */
+const toJson = (value: unknown): Json => ({ json: jsonLine(masked ? clean(value) : value) });
+
+function print(text: string): void {
   process.stdout.write(text.endsWith("\n") ? text : `${text}\n`);
+}
+
+function out(text: string | Json): void {
+  print(typeof text !== "string" ? text.json : masked ? redact(text) : text);
+}
+
+function complain(text: string): void {
+  process.stderr.write(`ultraguard: ${redact(text)}\n`);
 }
 
 function needRun(a: CommandArgs, opts: { mustExist?: boolean } = {}): Run {
@@ -293,13 +316,32 @@ function needRun(a: CommandArgs, opts: { mustExist?: boolean } = {}): Run {
 function needIocs(run: Run): IocFile {
   const raw = run.iocs();
   if (!raw) throw new UsageError(`no iocs.json in ${run.dir}: run \`ultraguard ioc set --file <iocs.json> --out ${run.dir}\` first`);
-  // The agent may edit iocs.json after ioc set refused it: re-validate, never sweep an unchecked file.
-  const { iocs, problems } = validateIocs(raw, run.sources());
+  // The agent may edit iocs.json after ioc set refused it: the same checks, never sweep an unchecked file.
+  const { iocs, problems } = checkedIocs(run, raw);
   if (!iocs)
     throw new UsageError(
       `iocs.json in ${run.dir} does not validate (${problems.length} problem(s), first: ${problems[0]?.path}: ${problems[0]?.message}); fix it and run ioc set again`,
     );
   return iocs;
+}
+
+/** What `ioc set` accepts: a valid file whose indicators are in the pages they cite. */
+function checkedIocs(run: Run, raw: unknown): ReturnType<typeof validateIocs> & { rewritten: Indicator[] } {
+  const { iocs, problems } = validateIocs(raw, run.sources());
+  if (!iocs) return { problems, rewritten: [] };
+  // A page that was saved and is gone cannot vouch for anything; one that never had a text (an advisory, a carried campaign) says so.
+  const cited = new Set(iocs.campaigns.flatMap((c) => c.indicators.map((i) => i.source)));
+  const saved = run.sources().filter((s) => s.file && cited.has(s.id));
+  const lost = saved.filter((s) => !existsSync(run.path(s.file as string)));
+  if (lost.length)
+    return {
+      problems: lost.map((s) => ({ path: s.file as string, message: `the text of ${s.id} is missing: fetch it again with \`ultraguard intel ${s.url}\`` })),
+      rewritten: [],
+    };
+  const texts = new Map(saved.map((s) => [s.id, run.path(s.file as string)] as const));
+  // An indicator copied from a page is in that page: one that is not was invented, or cites the wrong source.
+  const stated = unstatedIndicators(iocs, (id) => (texts.has(id) ? readFileSync(texts.get(id) as string, "utf8") : undefined));
+  return stated.problems.length ? { problems: stated.problems, rewritten: [] } : { iocs, problems, rewritten: stated.rewritten };
 }
 
 /** Types matched as a whole line unless "regex" is set: `ioc show` says so. */
@@ -355,10 +397,13 @@ function walkFor(a: CommandArgs): WalkResult {
   return walk(roots.length ? roots : [homedir()], { maxDepth: argInt(a, "depth", { min: 1, max: 20 }) ?? 6 });
 }
 
-/** Set by runScan when the GitHub surface was asked for and came back unscanned: sweep and scan then exit 20. */
-let githubBlind = false;
+/** A surface that was asked for and not read, or a check of it that got no answer: scan and sweep then exit 20. */
+const unread = (run: Run, surfaces: Surface[]): boolean =>
+  run.surfaces().some((r) => surfaces.includes(r.surface) && ((!r.scanned && !r.notApplicable) || !!r.failedChecks?.length));
 
 async function runScan(surface: "github" | "host" | "deps" | "cloud", a: CommandArgs, run: Run, iocs: IocFile, tree?: () => WalkResult): Promise<string> {
+  // What this scan compares with, whatever happens to iocs.json before it ends.
+  const stamp = (r: SurfaceResult): SurfaceResult => ({ ...r, iocs: iocsSignature(iocs) });
   if (surface === "github") {
     if (argBool(a, "account-only") && (argList(a, "repos").length || argValue(a, "max-repos")))
       throw new UsageError("--account-only cannot be combined with repository selection");
@@ -377,12 +422,11 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
           why: "no indicator of this run applies to GitHub: only new keys, webhooks and deploy keys were reviewed",
           fix: "add the branches, PR titles, commit messages or files the sources name, if any",
         });
-    const accF = run.recordSurface(r.account.result, r.account.findings, r.account.gaps);
-    const repF = run.recordSurface(r.repos.result, r.repos.findings, r.repos.gaps);
+    const accF = run.recordSurface(stamp(r.account.result), r.account.findings, r.account.gaps);
+    const repF = run.recordSurface(stamp(r.repos.result), r.repos.findings, r.repos.gaps);
     run.setMeta({ login: r.login, hitRepos: r.hitRepos });
     // Zero findings from a scan that read nothing must not read as clean.
     const blind = [r.account, r.repos].filter((x) => !x.result.scanned && !x.result.notApplicable);
-    if (blind.length) githubBlind = true;
     if (blind.length === 2) {
       const g = r.account.gaps[r.account.gaps.length - 1] ?? r.repos.gaps[0];
       return `github: NOT SCANNED (${g ? `${g.what}: ${g.why}` : "gh failed"}). Fix: ${g?.fix ?? "gh auth login"}`;
@@ -429,7 +473,7 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
       ...communityRules(a, run),
       xprotect: process.platform === "darwin" && !argBool(a, "skip-live") ? await xprotectRules(run) : undefined,
     });
-    const f = run.recordSurface(r.result, r.findings, [...refreshGaps, ...r.gaps]);
+    const f = run.recordSurface(stamp(r.result), r.findings, [...refreshGaps, ...r.gaps]);
     run.write("host-inventory.json", r.inventory);
     if (argBool(a, "av-full"))
       run.write("scan-progress.json", {
@@ -464,8 +508,9 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
     // The packages the user publishes: a worm with their npm token republishes them.
     const pub = argBool(a, "no-registry") ? undefined : await scanNpmPublishes(iocs, { user: argValue(a, "npm-user"), runner, get: registryGet });
     if (pub) Object.assign(r.result.stats, pub.stats);
+    if (pub?.failed) r.result.failedChecks = [...(r.result.failedChecks ?? []), pub.failed];
     // No code on this machine, but the packages the user publishes were read: that is a scan.
-    if (r.result.notApplicable && pub?.stats.npmPackages) {
+    if (r.result.notApplicable && pub?.stats.npmPackagesRead) {
       r.result.scanned = true;
       r.result.notApplicable = undefined;
     }
@@ -485,15 +530,22 @@ async function runScan(surface: "github" | "host" | "deps" | "cloud", a: Command
       r.result.scanned = true;
       r.result.notApplicable = undefined;
     }
-    const f = run.recordSurface(r.result, found, [...r.gaps, ...v.gaps, ...(pub?.gaps ?? [])]);
+    const f = run.recordSurface(stamp(r.result), found, [...r.gaps, ...v.gaps, ...(pub?.gaps ?? [])]);
     const c = v.ranked.counts;
     const ranked = v.ranked.packages ? ` (P0 ${c.P0}, P1 ${c.P1}, P2 ${c.P2}, P3 ${c.P3}: ultraguard fixes --out ${run.dir})` : "";
     const age = r.result.stats.feedAgeDays;
-    const blind = r.result.scanned ? "" : `\ndeps NOT CHECKED: ${r.result.notApplicable ?? "nothing could be compared, see the gaps"}`;
+    const missed = r.result.failedChecks?.length
+      ? `${r.result.failedChecks.join("; ")} (see the gaps)`
+      : !r.result.scanned
+        ? (r.result.notApplicable ?? "nothing could be compared, see the gaps")
+        : r.result.stats.advisoryRuns === 0
+          ? "malicious packages other than those of the campaigns, no advisory feed was read (see the gaps)"
+          : "";
+    const blind = missed && `\ndeps NOT CHECKED: ${missed}`;
     return `${refreshed}deps: ${r.result.stats.lockfiles ?? 0} lockfiles${pub?.user ? `, ${pub.stats.npmPackages ?? 0} npm packages of ${pub.user}` : ""}, ${r.result.stats.packages ?? 0} packages, ${r.result.stats.malicious ?? 0} malicious, ${r.result.stats.vulnerable ?? 0} with known CVEs${ranked}${age !== undefined ? `; advisory feeds ${age} days old` : ""}; ${f.length} finding(s)${blind}`;
   }
   const r = await scanCloud(iocs, runner);
-  const f = run.recordSurface(r.result, r.findings, r.gaps);
+  const f = run.recordSurface(stamp(r.result), r.findings, r.gaps);
   return `cloud: ${r.result.scanned ? "scanned" : (r.result.notApplicable ?? "not fully read, see the gaps")}; ${f.length} finding(s)`;
 }
 
@@ -533,7 +585,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
         const meta = installedRules(dir);
         out(
           json
-            ? jsonLine(meta ?? null)
+            ? toJson(meta ?? null)
             : meta
               ? `YARA-Forge ${meta.set} ${meta.tag}: ${meta.rules} rules, ${rulesAgeDays(meta)} days old, ${meta.compiled ? "compiled" : "not compiled (install yarac for faster scans)"}\n${meta.source}`
               : "no community rules installed: ultraguard rules update",
@@ -547,12 +599,12 @@ async function dispatch(a: CommandArgs): Promise<number> {
       // Every database, now: ClamAV's signatures through freshclam, the YARA-Forge rules and package-checker's advisory feeds.
       const ups = await refreshDefenses(dir, runner, { force: true, set, advisoryFeeds: true, deps: rulesDeps });
       const meta = installedRules(dir);
-      out(json ? jsonLine({ updates: ups, rules: meta ?? null }) : `${formatDefenses(ups)}${meta ? `\n${meta.source}` : ""}`);
+      out(json ? toJson({ updates: ups, rules: meta ?? null }) : `${formatDefenses(ups)}${meta ? `\n${meta.source}` : ""}`);
       return ups.some((u) => u.status === "failed") ? EXIT_FAILURE : EXIT_OK;
     }
     case "doctor": {
       const lines = await doctor(runner, { probe: argBool(a, "probe"), state: stateDir(argValue(a, "state")) });
-      out(json ? jsonLine(lines) : formatDoctor(lines));
+      out(json ? toJson(lines) : formatDoctor(lines));
       return lines.find((l) => l.check === "gh" && !l.ok) ? EXIT_FAILURE : EXIT_OK;
     }
     case "search": {
@@ -565,7 +617,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
       if (!query)
         throw new UsageError('search needs a query, or --news for the standard set: ultraguard search "malicious npm packages november 2026" --out <run>');
       const r = await searchInto(run, query, { limit: argInt(a, "limit", { min: 1, max: 50 }), searcher: newsDeps.searcher });
-      if (json) out(jsonLine(r));
+      if (json) out(toJson(r));
       else {
         for (const h of r.added) out(`- ${h.title ?? ""} <${h.url}>${h.snippet ? `\n    ${h.snippet}` : ""}`);
         if (!r.searched) out(NO_ENGINE);
@@ -583,7 +635,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
       if (file) hits.push(...readWebResultsFile(file));
       if (!hits.length) throw new UsageError("intel needs at least one <url> or --web-results <file.json>");
       const sources = await intel(run, hits);
-      if (json) out(jsonLine(sources));
+      if (json) out(toJson(sources));
       else {
         for (const s of sources)
           out(`[${s.id}] ${s.error ? `FAILED (${s.error})` : "ok"}  ${s.title ?? ""} <${s.url}>${s.file ? `\n     text: ${run.path(s.file)}` : ""}`);
@@ -602,7 +654,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
         const iocs = needIocs(run);
         out(
           json
-            ? jsonLine(iocs)
+            ? toJson(iocs)
             : iocs.campaigns
                 .map((c) =>
                   [
@@ -630,22 +682,11 @@ async function dispatch(a: CommandArgs): Promise<number> {
       if (!file && !carried.length) throw new UsageError("ioc set needs --file <iocs.json>");
       // A file of the wrong shape (a bare list of indicators) is answered by the validator, not merged.
       const own: Campaign[] | undefined = file ? ((raw as IocFile | null)?.campaigns as Campaign[] | undefined) : [];
-      const { iocs, problems } = Array.isArray(own)
-        ? validateIocs({ campaigns: [...own, ...carried.filter((c) => !own.some((o) => o?.id === c.id))] }, run.sources())
-        : validateIocs(raw, run.sources());
+      const { iocs, problems, rewritten } = Array.isArray(own)
+        ? checkedIocs(run, { campaigns: [...own, ...carried.filter((c) => !own.some((o) => o?.id === c.id))] })
+        : checkedIocs(run, raw);
       if (!iocs) {
-        out(json ? jsonLine(problems) : `iocs refused: ${problems.length} problem(s)\n${problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`);
-        return EXIT_FAILURE;
-      }
-      // An indicator copied from a page is in that page: one that is not was invented, or cites the wrong source.
-      const texts = new Map(run.sources().flatMap((s) => (s.file && existsSync(run.path(s.file)) ? [[s.id, run.path(s.file)] as const] : [])));
-      const stated = unstatedIndicators(iocs, (id) => (texts.has(id) ? readFileSync(texts.get(id) as string, "utf8") : undefined));
-      if (stated.problems.length) {
-        out(
-          json
-            ? jsonLine(stated.problems)
-            : `iocs refused: ${stated.problems.length} problem(s)\n${stated.problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`,
-        );
+        out(json ? toJson(problems) : `iocs refused: ${problems.length} problem(s)\n${problems.map((p) => `  ${p.path}: ${p.message}`).join("\n")}`);
         return EXIT_FAILURE;
       }
       run.write("iocs.json", iocs);
@@ -653,14 +694,14 @@ async function dispatch(a: CommandArgs): Promise<number> {
       const unchecked = uncheckedEcosystems(iocs);
       out(
         json
-          ? jsonLine({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked, notVerbatim: stated.rewritten.map((i) => i.value) })
+          ? toJson({ campaigns: iocs.campaigns.length, indicators: n, uncheckedEcosystems: unchecked, notVerbatim: rewritten.map((i) => i.value) })
           : `iocs set: ${iocs.campaigns.length} campaign(s), ${n} indicator(s)${carried.length ? ` (${carried.length} carried from the watch state)` : ""}${
               unchecked.length
                 ? `\nnote: ultraguard has no reader for ${unchecked.join(", ")}: those package indicators are reported as a deps coverage gap (supported: ${SUPPORTED_ECOSYSTEMS.join(", ")})`
                 : ""
             }${
-              stated.rewritten.length
-                ? `\nnote: not in the cited text as written, re-read the source: ${stated.rewritten.map((i) => `${i.type} "${i.value}" [${i.source}]`).join(", ")}`
+              rewritten.length
+                ? `\nnote: not in the cited text as written, re-read the source: ${rewritten.map((i) => `${i.type} "${i.value}" [${i.source}]`).join(", ")}`
                 : ""
             }`,
       );
@@ -673,12 +714,11 @@ async function dispatch(a: CommandArgs): Promise<number> {
       const run = needRun(a);
       const iocs = needIocs(run);
       if (surface === "host" || surface === "deps") rootsOf(a);
-      githubBlind = false;
       const line = await runScan(surface, a, run, iocs);
       const mine = SURFACE_OF[surface] ?? [];
       out(
         json
-          ? jsonLine({
+          ? toJson({
               summary: line,
               surfaces: run.surfaces().filter((x) => mine.includes(x.surface)),
               findings: run.findings().filter((f) => mine.includes(f.surface)).length,
@@ -686,7 +726,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
             })
           : line,
       );
-      return githubBlind ? EXIT_INCOMPLETE : EXIT_OK;
+      return unread(run, mine) ? EXIT_INCOMPLETE : EXIT_OK;
     }
     case "sweep": {
       const run = needRun(a);
@@ -701,7 +741,6 @@ async function dispatch(a: CommandArgs): Promise<number> {
       // A mistyped root fails now, before the GitHub stage spends its API budget.
       if (list.includes("host") || list.includes("deps")) rootsOf(a);
       let tree: WalkResult | undefined;
-      githubBlind = false;
       const shared = () => (tree ??= walkFor(a));
       const lines: string[] = [];
       let crashed = 0;
@@ -731,7 +770,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
       const { verdicts: vs } = writeReport(run);
       out(
         json
-          ? jsonLine({
+          ? toJson({
               surfaces: list,
               summary: lines,
               verdicts: vs,
@@ -741,14 +780,21 @@ async function dispatch(a: CommandArgs): Promise<number> {
             })
           : `\n${vs.map((v) => `${v.surface.padEnd(15)} ${v.verdict}`).join("\n")}\n\nreport: ${run.path("REPORT.md")}`,
       );
-      return crashed ? EXIT_FAILURE : githubBlind ? EXIT_INCOMPLETE : EXIT_OK;
+      return crashed
+        ? EXIT_FAILURE
+        : unread(
+              run,
+              list.flatMap((s) => SURFACE_OF[s] ?? []),
+            )
+          ? EXIT_INCOMPLETE
+          : EXIT_OK;
     }
     case "report": {
       const run = needRun(a, { mustExist: true });
       const r = writeReport(run);
       out(
         json
-          ? jsonLine(r.verdicts)
+          ? toJson(r.verdicts)
           : `${r.verdicts.map((v) => `${v.surface.padEnd(15)} ${v.verdict}  ${v.why}`).join("\n")}\n\n${run.path("REPORT.md")}\n${run.path("REMEDIATION.md")}`,
       );
       return EXIT_OK;
@@ -758,7 +804,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
       if (!file) throw new UsageError("check needs the answer file: ultraguard check <answer.md> --out <run>");
       const run = needRun(a, { mustExist: true });
       const problems = checkAnswer(run, readFileSync(file, "utf8"));
-      if (json) out(jsonLine({ ok: problems.length === 0, problems }));
+      if (json) out(toJson({ ok: problems.length === 0, problems }));
       else
         out(
           problems.length
@@ -777,7 +823,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
         throw new UsageError(`--project: no vulnerable lockfile under ${project} in this run (see ${run.path("vulnerabilities.json")})`);
       const md = renderFixes(plans, ranked);
       run.writeText("FIXES.md", md);
-      out(json ? jsonLine({ counts: ranked.counts, plans, file: run.path("FIXES.md") }) : `${md}\n${run.path("FIXES.md")}`);
+      out(json ? toJson({ counts: ranked.counts, plans, file: run.path("FIXES.md") }) : `${md}\n${run.path("FIXES.md")}`);
       return EXIT_OK;
     }
     case "fix": {
@@ -800,7 +846,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
         run,
         { runner, state: stateDir(argValue(a, "state")) },
       );
-      out(json ? jsonLine(r) : renderFix(r, run));
+      out(json ? toJson(r) : renderFix(r, run));
       return r.exitCode;
     }
     case "watch": {
@@ -814,7 +860,7 @@ async function dispatch(a: CommandArgs): Promise<number> {
         const failures = r.failed.map(
           (f) => `could not fetch ${f.url} (${f.error ?? "?"})${f.givenUp ? `: given up after ${f.attempts} attempts` : `, attempt ${f.attempts}`}`,
         );
-        if (json) out(jsonLine({ ...r, hits: hits.length }));
+        if (json) out(toJson({ ...r, hits: hits.length }));
         else if (r.notChecked)
           out(
             `NOT CHECKED: no search engine answered, so whether something is new is unknown. Search again (your own search tool, or \`ultraguard search --news\` in a few minutes), then watch plan.${
@@ -839,9 +885,11 @@ async function dispatch(a: CommandArgs): Promise<number> {
         return r.notChecked ? EXIT_INCOMPLETE : EXIT_OK;
       }
       if (sub !== "commit") throw new UsageError("watch takes `plan` or `commit`");
+      // The campaigns are remembered: never ones that a sweep would refuse.
+      if (run.iocs()) needIocs(run);
       writeReport(run);
       const r = await watchCommit(dir, run, { notifyIssue: argValue(a, "notify-issue"), runner });
-      out(json ? jsonLine({ ...r, newFindings: r.newFindings.map((f) => f.id) }) : `${r.summary}${r.notified ? `\nissue: ${r.notified}` : ""}`);
+      out(json ? toJson({ ...r, newFindings: r.newFindings.map((f) => f.id) }) : `${r.summary}${r.notified ? `\nissue: ${r.notified}` : ""}`);
       return r.exitCode;
     }
   }
@@ -869,7 +917,7 @@ async function searchNewsCommand(a: CommandArgs, run: Run, json: boolean): Promi
     platform: newsDeps.platform,
     now: newsDeps.now?.(),
   });
-  if (json) out(jsonLine(r));
+  if (json) out(toJson(r));
   else {
     for (const q of r.queries) {
       out(`## ${q.query}: ${q.searched ? `${q.added.length} new hit(s)` : "NOT SEARCHED (no engine answered)"}`);
@@ -901,25 +949,26 @@ export async function main(argv: string[]): Promise<number> {
   try {
     parsed = parseArgs(argv, SPEC);
   } catch (e) {
-    process.stderr.write(`ultraguard: ${(e as Error).message}\nRun \`ultraguard --help\`.\n`);
+    complain(`${(e as Error).message}\nRun \`ultraguard --help\`.`);
     return EXIT_USAGE;
   }
   if (parsed.kind === "help") {
-    out(HELP);
+    print(HELP);
     return EXIT_OK;
   }
   if (parsed.kind === "version") {
-    out(VERSION);
+    print(VERSION);
     return EXIT_OK;
   }
+  masked = !PUBLIC_OUTPUT.has(parsed.command);
   try {
     return await dispatch(parsed);
   } catch (e) {
     if (e instanceof UsageError) {
-      process.stderr.write(`ultraguard: ${e.message}\n`);
+      complain(e.message);
       return EXIT_USAGE;
     }
-    process.stderr.write(`ultraguard: ${(e as Error).message}\n`);
+    complain((e as Error).message);
     return EXIT_FAILURE;
   }
 }
@@ -948,7 +997,7 @@ if (isInvokedDirectly() || isStartedFile()) {
       process.exitCode = code;
     },
     (e) => {
-      process.stderr.write(`ultraguard: ${(e as Error).message}\n`);
+      complain((e as Error).message);
       process.exitCode = EXIT_FAILURE;
     },
   );

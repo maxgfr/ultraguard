@@ -6,7 +6,7 @@ import type { Run } from "./run.js";
 import { feedSummary } from "./scan/deps.js";
 import type { HostInventory } from "./scan/hostintel.js";
 import { type Finding, type Gap, SURFACES, type Source, type Surface } from "./types.js";
-import { type SurfaceVerdict, verdicts, worst } from "./verdict.js";
+import { runVerdicts, type SurfaceVerdict, worst } from "./verdict.js";
 import { type RankedVulns, renderVulnSection } from "./vulns.js";
 
 const LABEL: Record<Surface, string> = {
@@ -61,7 +61,7 @@ export function renderReport(run: Run, now = new Date()): { report: string; reme
   const gaps = run.gaps();
   const sources = run.sources();
   const iocs = run.iocs();
-  const vs = verdicts(findings, gaps, run.surfaces());
+  const vs = runVerdicts(run);
   const meta = run.meta();
 
   const out: string[] = [];
@@ -122,6 +122,7 @@ export function renderReport(run: Run, now = new Date()): { report: string; reme
   out.push("## Coverage", "", "Gaps are not absence: what was not looked at is not clean.", "");
   // A surface this run never scanned has no gap of its own: say so, or the section reads "nothing missing".
   const results = run.surfaces();
+  for (const v of vs) if (v.unsettled) out.push(`- \`${v.surface}\`: ${v.why}`);
   const unscanned = SURFACES.filter((x) => !results.find((r) => r.surface === x)?.scanned);
   for (const x of unscanned) {
     const r = results.find((y) => y.surface === x);

@@ -15,9 +15,15 @@ Each surface gets the worst verdict its findings support:
 |---|---|
 | COMPROMISED | at least one compromised finding |
 | EXPOSED | at least one exposed finding, none compromised |
-| UNKNOWN | the surface could not be scanned (gh logged out, no cloud CLI), or nothing was compared: no lockfile under the roots, or no package indicator and no advisory feed that loaded |
+| UNKNOWN | the surface could not be scanned (gh logged out, no cloud CLI), or nothing was compared: no lockfile under the roots, or no package indicator and no advisory feed that loaded; or the npm registry answered for none of the packages you publish; or `iocs.json` changed since the scan |
 | REVIEW | scanned, only suspicious findings |
 | CLEAN | scanned, nothing matched. Read its coverage gaps anyway |
+
+A verdict counts for the indicators it was computed from. After `ioc set`
+changes them, a surface with no finding is UNKNOWN until the next sweep; one
+with findings keeps its verdict, and its line says the scan is out of date.
+`watch commit` exits 20 in both cases. A run swept by an older version does not
+say which indicators it used: sweep it again.
 
 `github:account` also turns COMPROMISED when a `github:repos` finding was made
 by the user's own login.

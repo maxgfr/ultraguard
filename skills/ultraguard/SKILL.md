@@ -28,7 +28,8 @@ proves that the verdict cites only real findings and hides none.
   Antivirus).
 - **I1 No IOC from memory.** Every indicator cites an `[S#]` fetched in this
   run with `intel`; `ioc set` refuses one that does not, and a hash, address,
-  domain, package or signing id that is not in the text of the page it cites.
+  domain, package or signing id that is not in the text of the page it cites,
+  or whose page text is gone. The scans apply the same checks to `iocs.json`.
   Copy indicators
   verbatim from the source, and re-arm defanged ones (`1.2.3[.]4` becomes
   `1.2.3.4`; ultraguard does it too).
@@ -74,8 +75,9 @@ of 5,000 an hour; the search API allows 30 calls a minute (code search 10).
 Run one sweep at a time, and keep some budget for judging the findings with
 `gh api` afterwards. A refused call is recorded as a coverage gap; when the
 budget runs out the gap names the repositories left with the `--repos` to
-re-run. `gh api rate_limit` shows what is left. `scan github` and `sweep`
-exit 20 when GitHub could not be scanned at all (UNKNOWN, never CLEAN).
+re-run. `gh api rate_limit` shows what is left. `scan` and `sweep` exit 20
+when a surface they were asked for could not be scanned (GitHub logged out),
+or when a check of it got no answer at all: it is UNKNOWN, never CLEAN.
 
 ## Routing
 
@@ -179,7 +181,8 @@ was set.
 The verdicts are computed: COMPROMISED (an IOC matched), EXPOSED (in the blast
 radius: a clone of a hit repo, a C2 address in shell history), REVIEW (changed
 during the campaign window, no IOC: you judge it), CLEAN, UNKNOWN (not
-scanned, or nothing there to compare). The coverage column separately distinguishes complete, partial and unscanned. `check` refuses an answer that calls a non-CLEAN surface clean.
+scanned, nothing there to compare, or the indicators changed since the scan:
+sweep again). The coverage column separately distinguishes complete, partial and unscanned. `check` refuses an answer that calls a non-CLEAN surface clean.
 
 Your job is what the engine cannot do:
 

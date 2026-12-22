@@ -78,7 +78,8 @@ A run directory with:
 - `gaps.json`: what could not be looked at. Gaps are not absence;
 - `REPORT.md`: verdict per surface (COMPROMISED, EXPOSED, REVIEW, CLEAN,
   UNKNOWN), repositories where the attacker made CI run listed first, timeline,
-  coverage;
+  coverage. A verdict counts for the indicators it was computed from: change
+  `iocs.json` and it is UNKNOWN until the next sweep;
 - `REMEDIATION.md`: the commands to run, most urgent first. ultraguard runs none.
 
 ## Commands
@@ -107,6 +108,8 @@ both current itself: `scan host` runs `freshclam` and refreshes the YARA-Forge
 rules when they are older than 7 days, and `scan deps` refreshes the OSV and
 GHSA advisory feeds when they are older than 1 day (`--no-update` skips that).
 `scan deps` runs package-checker with Bash 4+ (`brew install bash` on macOS).
+`scan` and `sweep` exit 20 when a surface, or a whole check of it, got no
+answer: its verdict is then UNKNOWN, never CLEAN.
 
 ## Routine mode
 

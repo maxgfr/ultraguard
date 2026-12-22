@@ -11,8 +11,8 @@ import { env } from "./engine.js";
 import { type Fetcher, intel, safeCanonical, type WebHit } from "./intel.js";
 import { Run } from "./run.js";
 import type { Runner } from "./runner.js";
-import type { Campaign, Finding, IocFile, Surface } from "./types.js";
-import { verdicts } from "./verdict.js";
+import type { Campaign, Finding, IocFile } from "./types.js";
+import { runVerdicts, type SurfaceVerdict } from "./verdict.js";
 
 export interface WatchState {
   handled: { url: string; at: string }[];
@@ -131,18 +131,19 @@ export async function watchCommit(dir: string, run: Run, opts: { now?: Date; not
   // Remember each campaign with the URLs of its sources: [S#] ids are per run.
   const byId = new Map(state.campaigns.map((c) => [c.id, c]));
   for (const c of run.iocs()?.campaigns ?? []) byId.set(c.id, { ...c, sourceUrls: Object.fromEntries(c.sources.map((s) => [s, urlOf[s] ?? ""])) } as Campaign);
-  const findingsNow = run.findings();
   const results = run.surfaces();
   const requested = run.meta().requested;
   // UNKNOWN blocks the routine only when a scan was due and failed: not for a surface with nothing to scan
   // (no cloud CLI installed at all), nor for one the sweep was told to leave out (--surfaces).
-  const blocking = (v: { surface: Surface; verdict: string }) => {
+  const blocking = (v: SurfaceVerdict) => {
+    // A check that failed whole, or a sweep done before the indicators changed: due again, whatever else was found.
+    if (v.unsettled) return true;
     if (v.verdict !== "UNKNOWN") return false;
     const r = results.find((x) => x.surface === v.surface);
     if (r?.notApplicable) return false;
     return !(requested && !r && !requested.includes(v.surface));
   };
-  const incompleteNow = verdicts(findingsNow, run.gaps(), results).some(blocking);
+  const incompleteNow = runVerdicts(run).some(blocking);
   const handled = new Map(state.handled.map((h) => [safeCanonical(h.url), h]));
   // A run that could not scan every surface leaves its sources pending: tomorrow's run sweeps them again.
   if (!incompleteNow) for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
@@ -151,7 +152,7 @@ export async function watchCommit(dir: string, run: Run, opts: { now?: Date; not
   const alerted = new Set(state.alerted);
   // New suspicious items alert too (a fresh fetch-and-run LaunchAgent has no IOC): each one once, like the rest.
   const newFindings = findings.filter((f) => f.severity !== "info" && !alerted.has(f.key));
-  const vs = verdicts(findings, run.gaps(), results);
+  const vs = runVerdicts(run);
   const incomplete = vs.some(blocking);
   const alert = newFindings.length > 0;
 

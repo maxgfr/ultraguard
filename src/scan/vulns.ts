@@ -28,6 +28,7 @@ export interface VulnDeps {
   now?: Date;
 }
 
+/** Ranks the backlog. Without `run`, nothing is written: not the ranking, nor the feeds it downloaded. */
 export async function assessVulnerabilities(
   backlog: CheckerVuln[],
   run: Run | undefined,
@@ -35,7 +36,7 @@ export async function assessVulnerabilities(
 ): Promise<{ findings: NewFinding[]; gaps: Gap[]; ranked: RankedVulns; stats: Record<string, number> }> {
   const gaps: Gap[] = [];
   const now = deps.now ?? new Date();
-  const kev = backlog.length || deps.software ? await loadKev(deps.state, deps.get, now) : undefined;
+  const kev = backlog.length || deps.software ? await loadKev(deps.state, deps.get, now, !!run) : undefined;
   if (backlog.length && kev && !kev.data)
     gaps.push({
       surface: "deps",
@@ -52,7 +53,7 @@ export async function assessVulnerabilities(
     });
   const kevMap = new Map<string, KevEntry>((kev?.data?.vulnerabilities ?? []).map((v) => [v.cveID.toUpperCase(), v]));
   const cves = cvesOf(backlog);
-  const epss = cves.length ? await loadEpss(deps.state, cves, deps.get, now) : undefined;
+  const epss = cves.length ? await loadEpss(deps.state, cves, deps.get, now, !!run) : undefined;
   if (epss?.error)
     gaps.push({
       surface: "deps",
