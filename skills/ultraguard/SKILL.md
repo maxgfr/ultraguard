@@ -3,7 +3,7 @@ name: ultraguard
 description: Check whether an attack reported on the web (supply-chain campaign, stolen account, malicious package, machine malware on macOS or Linux) has reached the user's GitHub, computer, dependencies or cloud, read-only, with a cited verdict. Use only when the user asks for ultraguard or whether they were hacked, infected or hit by an attack, e.g. "am I affected by this attack?", "is my Mac infected", "est-ce qu'on m'a hacké". Can run as a daily watch.
 license: MIT
 metadata:
-  version: 1.9.8
+  version: 1.9.9
 ---
 
 # ultraguard
