@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.9.10](https://github.com/maxgfr/ultraguard/compare/v1.9.9...v1.9.10) (2026-12-23)
+
+### Bug Fixes
+
+* **deps:** report an installed package whose folder cannot be read ([b80d853](https://github.com/maxgfr/ultraguard/commit/b80d853ed6e93babbab5d2758eee5cbc4273e016))
+
 ## [1.9.9](https://github.com/maxgfr/ultraguard/compare/v1.9.8...v1.9.9) (2026-12-23)
 
 ### Bug Fixes
