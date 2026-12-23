@@ -163,6 +163,6 @@ describe("the skill's docs follow the query set", () => {
     expect(description.length).toBeLessThanOrEqual(1000);
     expect(description).toMatch(/machine malware/);
     expect(skill).toContain("ultraguard search --news --out <run>");
-    expect(skill).toMatch(/BOTH supply-chain attacks and machine malware/);
+    expect(skill).toMatch(/both supply-chain attacks and machine malware/);
   });
 });

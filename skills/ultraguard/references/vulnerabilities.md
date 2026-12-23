@@ -5,6 +5,22 @@ developer's machine package-checker finds a thousand of them, most in caches,
 plugins and vendored copies nobody patches. `scan deps` ranks them, so you can
 show the few that matter and offer to fix them.
 
+## What `scan deps` compares
+
+- The campaign's packages, matched by ultraguard itself in lockfiles, unpinned
+  `requirements*.txt` lines, `package.json` files with no lockfile,
+  `node_modules`, virtualenvs, and the global npm, nvm, bun, uv and pipx
+  installs.
+- Every locked package against the OSV and GHSA feeds, through the vendored
+  `package-checker.sh` (Bash 4+): a malicious one is compromised, a known CVE
+  is info. A lockfile it could not read (`bun.lockb` without bun) is a gap.
+- The npm packages the user publishes (`npm whoami`, or `--npm-user`): each
+  version published inside a campaign window is flagged, because a worm that
+  holds their npm token republishes them with an install script. Ask the user
+  whether they published it. If not, their npm account is compromised: once
+  the machine is disinfected, they revoke every npm token and deprecate the
+  version. `--no-registry` skips this check.
+
 The OSV and GHSA feeds come from ultraguard's copy in
 `<state>/package-checker/data`: `rules update` refreshes it, and `scan deps`
 does when it is older than 1 day. A failed refresh keeps the older copy and
