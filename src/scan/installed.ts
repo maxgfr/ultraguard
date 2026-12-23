@@ -59,24 +59,25 @@ function nodeModules(top: string, unread: string[]): Installed[] {
   const out: Installed[] = [];
   const seen = new Set<string>();
   const queue = [top];
+  // ENOTDIR: a plain file next to the packages.
+  const absent = (e: unknown) => ["ENOENT", "ENOTDIR"].includes((e as NodeJS.ErrnoException).code ?? "");
   const list = (dir: string): string[] => {
     try {
       return readdirSync(dir);
     } catch (e) {
-      // ENOTDIR: a plain file next to the packages.
-      if (!["ENOENT", "ENOTDIR"].includes((e as NodeJS.ErrnoException).code ?? "")) unread.push(dir);
+      if (!absent(e)) unread.push(dir);
       return [];
     }
   };
   const one = (p: string) => {
     queue.push(join(p, "node_modules"));
     const file = join(p, "package.json");
-    if (!existsSync(file)) return;
     try {
       const j = JSON.parse(readFileSync(file, "utf8"));
       if (typeof j.name === "string" && typeof j.version === "string") out.push({ ecosystem: "npm", name: j.name, version: j.version, where: p });
-    } catch {
-      unread.push(file);
+    } catch (e) {
+      // A folder nobody may enter is not an empty one: only an absent file says nothing is installed.
+      if (!absent(e)) unread.push(file);
     }
   };
   for (let dir = queue.shift(); dir; dir = queue.shift()) {

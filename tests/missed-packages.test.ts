@@ -1,6 +1,6 @@
 // A compromised package is found wherever it is declared or installed, whatever
 // else the project holds, and in whatever order the campaigns are written.
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { matchers } from "../src/ioc.js";
@@ -87,6 +87,19 @@ describe("installed packages with no usable hidden lockfile", () => {
     put(root, "app/node_modules/broken/package.json", "{ not json");
     const r = await scan(root);
     expect(r.gaps.find((g) => g.what.includes("node_modules/broken/package.json"))?.why).toContain("could not be read");
+  });
+
+  it.skipIf(process.getuid?.() === 0 || process.platform === "win32")("a package folder nobody may enter is a gap too", async () => {
+    const root = tmp("ug-closed-");
+    put(root, "app/package.json", { name: "app" });
+    const at = dirname(installed(root, "app/node_modules/example-pkg", "example-pkg", "1.2.3"));
+    chmodSync(at, 0);
+    try {
+      const r = await scan(root);
+      expect(r.gaps.find((g) => g.what.includes("node_modules/example-pkg/package.json"))?.why).toContain("could not be read");
+    } finally {
+      chmodSync(at, 0o755);
+    }
   });
 });
 

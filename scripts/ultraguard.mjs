@@ -16185,23 +16185,23 @@ function nodeModules(top, unread2) {
   const out2 = [];
   const seen = /* @__PURE__ */ new Set();
   const queue2 = [top];
+  const absent = (e) => ["ENOENT", "ENOTDIR"].includes(e.code ?? "");
   const list = (dir) => {
     try {
       return readdirSync12(dir);
     } catch (e) {
-      if (!["ENOENT", "ENOTDIR"].includes(e.code ?? "")) unread2.push(dir);
+      if (!absent(e)) unread2.push(dir);
       return [];
     }
   };
   const one = (p) => {
     queue2.push(join17(p, "node_modules"));
     const file = join17(p, "package.json");
-    if (!existsSync15(file)) return;
     try {
       const j = JSON.parse(readFileSync17(file, "utf8"));
       if (typeof j.name === "string" && typeof j.version === "string") out2.push({ ecosystem: "npm", name: j.name, version: j.version, where: p });
-    } catch {
-      unread2.push(file);
+    } catch (e) {
+      if (!absent(e)) unread2.push(file);
     }
   };
   for (let dir = queue2.shift(); dir; dir = queue2.shift()) {
