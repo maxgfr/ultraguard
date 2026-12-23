@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 // src/cli.ts
-import { existsSync as existsSync23, readFileSync as readFileSync25, realpathSync as realpathSync9, statSync as statSync18 } from "fs";
+import { existsSync as existsSync24, readFileSync as readFileSync27, realpathSync as realpathSync9, statSync as statSync18 } from "fs";
 import { homedir as homedir8 } from "os";
 import { join as join32, resolve as resolve7 } from "path";
 import { pathToFileURL } from "url";
 
 // src/check.ts
-import { existsSync as existsSync5, readdirSync as readdirSync4, readFileSync as readFileSync7 } from "fs";
+import { existsSync as existsSync9, readdirSync as readdirSync6, readFileSync as readFileSync11 } from "fs";
 import { join as join6 } from "path";
 
 // src/vendor/webindex-engine.mjs
@@ -29,42 +29,57 @@ import { join as join3 } from "path";
 import { existsSync as existsSync2, readFileSync as readFileSync4, writeFileSync as writeFileSync3 } from "fs";
 import { join as join4 } from "path";
 import { mkdirSync, renameSync, unlinkSync, writeFileSync as writeFileSync4 } from "fs";
-import { existsSync as existsSync3, readdirSync as readdirSync3, readFileSync as readFileSync5, statSync } from "fs";
-import { basename as basename2 } from "path";
-import { createHash as createHash2, randomBytes } from "crypto";
+import {
+  constants,
+  copyFileSync,
+  existsSync as existsSync3,
+  linkSync,
+  lstatSync as lstatSync2,
+  mkdirSync as mkdirSync3,
+  readdirSync as readdirSync3,
+  readFileSync as readFileSync5,
+  renameSync as renameSync2,
+  rmdirSync,
+  rmSync as rmSync3,
+  statSync
+} from "fs";
+import { readdirSync as readdirSync4, readFileSync as readFileSync6, writeFileSync as writeFileSync5 } from "fs";
+import { accessSync, constants as constants2, copyFileSync as copyFileSync2, existsSync as existsSync4, lstatSync as lstatSync3, mkdirSync as mkdirSync4, readdirSync as readdirSync5, readFileSync as readFileSync7, writeFileSync as writeFileSync6 } from "fs";
+import { basename as basename4 } from "path";
+import { createHash as createHash3, randomBytes } from "crypto";
 import { EventEmitter } from "events";
-import { accessSync, constants, statSync as statSync3 } from "fs";
+import { accessSync as accessSync2, constants as constants3, statSync as statSync3 } from "fs";
 import { homedir } from "os";
 import { posix, win32 } from "path";
-import { chmodSync as chmodSync2, copyFileSync as copyFileSync2, existsSync as existsSync6, lstatSync as lstatSync2, mkdirSync as mkdirSync4, readdirSync as readdirSync6, readFileSync as readFileSync8, realpathSync, rmSync as rmSync4, statSync as statSync4, writeFileSync as writeFileSync5 } from "fs";
+import { chmodSync as chmodSync2, copyFileSync as copyFileSync3, existsSync as existsSync6, lstatSync as lstatSync4, mkdirSync as mkdirSync5, readdirSync as readdirSync7, readFileSync as readFileSync9, realpathSync, rmSync as rmSync4, statSync as statSync4, writeFileSync as writeFileSync7 } from "fs";
 import { homedir as homedir2 } from "os";
-import { basename as basename3, join as join9, resolve as resolve4, sep } from "path";
+import { basename as basename5, join as join10, resolve as resolve4, sep } from "path";
 import { randomUUID as randomUUID2 } from "crypto";
-import { appendFileSync, closeSync, existsSync as existsSync7, linkSync, openSync, readFileSync as readFileSync9, renameSync as renameSync3, rmSync as rmSync5, statSync as statSync5, unlinkSync as unlinkSync2, writeSync } from "fs";
-import { join as join10 } from "path";
+import { appendFileSync, closeSync, existsSync as existsSync7, linkSync as linkSync2, openSync, readFileSync as readFileSync10, renameSync as renameSync3, rmSync as rmSync5, statSync as statSync5, unlinkSync as unlinkSync2, writeSync } from "fs";
+import { join as join11 } from "path";
 import { spawn as nodeSpawn } from "child_process";
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from "fs/promises";
 import { existsSync as existsSync8, statSync as statSync6 } from "fs";
-import { isAbsolute as isAbsolute2, join as join11 } from "path";
-import { join as join12 } from "path";
-import { createHash as createHash3 } from "crypto";
+import { isAbsolute as isAbsolute2, join as join12 } from "path";
+import { join as join13 } from "path";
+import { createHash as createHash4 } from "crypto";
 import { spawn as spawn4, spawnSync as spawnSync3 } from "child_process";
 import {
-  accessSync as accessSync2,
+  accessSync as accessSync3,
   closeSync as closeSync2,
-  constants as constants2,
+  constants as constants4,
   existsSync as existsSync10,
-  lstatSync as lstatSync3,
-  mkdirSync as mkdirSync6,
+  lstatSync as lstatSync5,
+  mkdirSync as mkdirSync7,
   openSync as openSync2,
-  readFileSync as readFileSync11,
+  readFileSync as readFileSync12,
   realpathSync as realpathSync2,
   rmSync as rmSync7,
   statSync as statSync8,
-  writeFileSync as writeFileSync6
+  writeFileSync as writeFileSync8
 } from "fs";
 import { homedir as homedir3 } from "os";
-import { delimiter, dirname as dirname3, join as join15, resolve as resolve5, sep as sep2 } from "path";
+import { delimiter, dirname as dirname3, join as join16, resolve as resolve5, sep as sep2 } from "path";
 import { createContext, Script } from "vm";
 import { promisify } from "util";
 import { gunzip } from "zlib";
@@ -305,22 +320,22 @@ function* contentStreams(buf) {
       for (const f of filters) {
         if (!data) break;
         const cap = Math.min(MAX_STREAM_BYTES, budget);
-        let decoded;
-        if (f === "ASCII85Decode" || f === "A85") decoded = ascii85Decode(data.toString("latin1"), cap);
-        else if (f === "ASCIIHexDecode" || f === "AHx") decoded = asciiHexDecode(data.toString("latin1"));
-        else if (f === "FlateDecode" || f === "Fl") decoded = inflateCapped(data, cap);
-        if (decoded === TOO_BIG) budget -= cap;
-        data = decoded instanceof Buffer ? decoded : void 0;
+        let decoded2;
+        if (f === "ASCII85Decode" || f === "A85") decoded2 = ascii85Decode(data.toString("latin1"), cap);
+        else if (f === "ASCIIHexDecode" || f === "AHx") decoded2 = asciiHexDecode(data.toString("latin1"));
+        else if (f === "FlateDecode" || f === "Fl") decoded2 = inflateCapped(data, cap);
+        if (decoded2 === TOO_BIG) budget -= cap;
+        data = decoded2 instanceof Buffer ? decoded2 : void 0;
       }
     } else {
       const cap = Math.min(MAX_STREAM_BYTES, budget);
       if (/~>\s*$/.test(s.slice(Math.max(start, stop - 8), stop))) {
-        const decoded = ascii85Decode(data.toString("latin1"), cap);
-        if (decoded === TOO_BIG) {
+        const decoded2 = ascii85Decode(data.toString("latin1"), cap);
+        if (decoded2 === TOO_BIG) {
           budget -= cap;
           continue;
         }
-        data = decoded ?? data;
+        data = decoded2 ?? data;
       }
       const inflated = inflateCapped(data, cap);
       if (inflated === TOO_BIG) {
@@ -793,6 +808,892 @@ var init_ocr = __esm({
     spent = 0;
   }
 });
+function whenOnlineAgain(forget2) {
+  onlineAgain.push(forget2);
+}
+function cacheMode() {
+  return { ...mode };
+}
+function offlineRefusal(url) {
+  if (!mode.offline) return void 0;
+  let host;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return void 0;
+  }
+  return LOOPBACK_HOST.test(host) ? void 0 : `offline: ${host} was not asked`;
+}
+var mode;
+var onlineAgain;
+var LOOPBACK_HOST;
+var init_cache_mode = __esm({
+  "src/cache-mode.ts"() {
+    "use strict";
+    mode = { refresh: false, offline: false };
+    onlineAgain = [];
+    LOOPBACK_HOST = /^(?:localhost|(?:.+\.)?localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i;
+  }
+});
+var AMBIGUOUS_TYPES;
+var init_mime = __esm({
+  "src/mime.ts"() {
+    "use strict";
+    AMBIGUOUS_TYPES = /* @__PURE__ */ new Set([
+      "",
+      "application/octet-stream",
+      "binary/octet-stream",
+      "application/x-download",
+      "application/force-download",
+      "application/download",
+      "application/unknown",
+      "application/zip",
+      "application/x-zip-compressed"
+    ]);
+  }
+});
+function bomEncoding(bytes) {
+  if (bytes.length >= 3 && bytes[0] === 239 && bytes[1] === 187 && bytes[2] === 191) return { encoding: "utf-8", skip: 3 };
+  if (bytes.length >= 2 && bytes[0] === 255 && bytes[1] === 254) return { encoding: "utf-16le", skip: 2 };
+  if (bytes.length >= 2 && bytes[0] === 254 && bytes[1] === 255) return { encoding: "utf-16be", skip: 2 };
+  return void 0;
+}
+function charsetFromContentType(contentType) {
+  return CHARSET_IN_CONTENT_TYPE.exec(contentType ?? "")?.[1]?.toLowerCase();
+}
+function prescanLabel(label) {
+  const lower = label.toLowerCase();
+  if (UTF16_LABELS.has(lower)) return "utf-8";
+  return lower === "x-user-defined" ? "windows-1252" : lower;
+}
+function metaAttributes(tag) {
+  const attrs = /* @__PURE__ */ new Map();
+  for (const m of tag.slice(5).matchAll(TAG_ATTRIBUTE)) {
+    const value = m[2] ?? m[3] ?? m[4];
+    const name = m[1].toLowerCase();
+    if (value !== void 0 && !attrs.has(name)) attrs.set(name, value);
+  }
+  return attrs;
+}
+function charsetFromHtml(head2) {
+  for (const [tag] of head2.slice(0, 4096).matchAll(META_TAG)) {
+    const attrs = metaAttributes(tag);
+    const direct = attrs.get("charset")?.trim();
+    if (direct) return prescanLabel(direct);
+    if (attrs.get("http-equiv")?.trim().toLowerCase() !== "content-type") continue;
+    const pragma = charsetFromContentType(attrs.get("content") ?? "");
+    if (pragma) return prescanLabel(pragma);
+  }
+  return void 0;
+}
+function charsetFromXmlDeclaration(bytes) {
+  const label = XML_DECLARATION.exec(bytes.subarray(0, 256).toString("latin1"))?.[1];
+  return label ? prescanLabel(label) : void 0;
+}
+function readsAsUtf8(text) {
+  let valid = 0;
+  let replaced = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 128 || c >= 56320 && c <= 57343) continue;
+    if (c === 65533) replaced++;
+    else valid++;
+  }
+  return valid > replaced;
+}
+function decodeUtf8OrCp1252(bytes) {
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let text;
+  try {
+    text = decoder.decode(bytes, { stream: true });
+  } catch {
+    const lenient = new TextDecoder("utf-8").decode(bytes);
+    return readsAsUtf8(lenient) ? lenient : decodeCp1252(bytes);
+  }
+  try {
+    return text + decoder.decode();
+  } catch {
+    return /[\x80-\uffff]/.test(text) ? text : decodeCp1252(bytes);
+  }
+}
+function decodeBody(bytes, contentType = "") {
+  const bom = bomEncoding(bytes);
+  if (bom) return decodeWith(bytes.subarray(bom.skip), bom.encoding);
+  const declared = charsetFromContentType(contentType);
+  if (declared && !isUtf8Label(declared)) return decodeWith(bytes, declared);
+  if (declared) return bytes.toString("utf8");
+  const mime = contentType.split(";")[0].trim().toLowerCase();
+  const own = charsetFromXmlDeclaration(bytes) ?? (SNIFFABLE_MIME.has(mime) ? charsetFromHtml(bytes.subarray(0, 4096).toString("latin1")) : void 0);
+  if (own && !isUtf8Label(own)) return decodeWith(bytes, own);
+  return decodeUtf8OrCp1252(bytes);
+}
+function decodeCp1252(bytes) {
+  return bytes.toString("latin1").replace(CP1252_C1_RANGE, cp1252C1);
+}
+function decodeWith(bytes, encoding) {
+  if (CP1252_LABELS.has(encoding)) return decodeCp1252(bytes);
+  try {
+    return new TextDecoder(encoding, { fatal: false }).decode(bytes);
+  } catch {
+    return bytes.toString("utf8");
+  }
+}
+var CHARSET_IN_CONTENT_TYPE;
+var UTF16_LABELS;
+var META_TAG;
+var TAG_ATTRIBUTE;
+var XML_DECLARATION;
+var isUtf8Label;
+var SNIFFABLE_MIME;
+var CP1252_C1;
+var CP1252_LABELS;
+var CP1252_C1_RANGE;
+var cp1252C1;
+var init_charset = __esm({
+  "src/charset.ts"() {
+    "use strict";
+    init_mime();
+    CHARSET_IN_CONTENT_TYPE = /charset\s*=\s*["']?([a-z0-9_:.+-]+)/i;
+    UTF16_LABELS = /* @__PURE__ */ new Set(["utf-16", "utf-16le", "utf-16be", "unicode", "unicodefeff", "unicodefffe", "ucs-2", "csunicode", "iso-10646-ucs-2"]);
+    META_TAG = /<meta\b(?:[^>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|$)/gi;
+    TAG_ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)(?:"|$)|'([^']*)(?:'|$)|([^\s"'=<>`]+)))?/g;
+    XML_DECLARATION = /^\s*<\?xml\b[^>]*?\bencoding\s*=\s*["']([A-Za-z0-9._:-]+)["']/;
+    isUtf8Label = (label) => label === "utf-8" || label === "utf8";
+    SNIFFABLE_MIME = /* @__PURE__ */ new Set(["text/html", "application/xhtml+xml", ...AMBIGUOUS_TYPES]);
+    CP1252_C1 = [
+      8364,
+      129,
+      8218,
+      402,
+      8222,
+      8230,
+      8224,
+      8225,
+      710,
+      8240,
+      352,
+      8249,
+      338,
+      141,
+      381,
+      143,
+      144,
+      8216,
+      8217,
+      8220,
+      8221,
+      8226,
+      8211,
+      8212,
+      732,
+      8482,
+      353,
+      8250,
+      339,
+      157,
+      382,
+      376
+    ];
+    CP1252_LABELS = /* @__PURE__ */ new Set([
+      "windows-1252",
+      "cp1252",
+      "cp-1252",
+      "x-cp1252",
+      "ansi_x3.4-1968",
+      "iso-8859-1",
+      "iso8859-1",
+      "latin1",
+      "l1",
+      "us-ascii",
+      "ascii"
+    ]);
+    CP1252_C1_RANGE = /[\x80-\x9f]/g;
+    cp1252C1 = (c) => String.fromCharCode(CP1252_C1[c.charCodeAt(0) - 128]);
+  }
+});
+function numericChar(n) {
+  if (n >= 128 && n <= 159) return String.fromCodePoint(CP1252_C1[n - 128]);
+  if (n === 0 || !(n <= 1114111) || n >= 55296 && n <= 57343) return "\uFFFD";
+  return charFor(n);
+}
+function decodeEntities(s) {
+  return s.replace(ENTITY_RE, (m, ref) => {
+    if (ref[0] !== "#") return ENTITY_BY_NAME.get(ref) ?? m;
+    return numericChar(ref[1] === "x" || ref[1] === "X" ? Number.parseInt(ref.slice(2), 16) : Number(ref.slice(1)));
+  });
+}
+var NAMED;
+var INVISIBLE;
+var charFor;
+var ENTITY_BY_NAME;
+var ENTITY_RE;
+var init_entities = __esm({
+  "src/entities.ts"() {
+    "use strict";
+    init_charset();
+    NAMED = `
+  quot 22 amp 26 apos 27 lt 3c gt 3e QUOT 22 AMP 26 LT 3c GT 3e COPY a9 REG ae
+  nbsp a0 iexcl a1 cent a2 pound a3 curren a4 yen a5 brvbar a6 sect a7 uml a8 copy a9 ordf aa laquo ab not ac shy ad reg ae macr af
+  deg b0 plusmn b1 sup2 b2 sup3 b3 acute b4 micro b5 para b6 middot b7 cedil b8 sup1 b9 ordm ba raquo bb frac14 bc frac12 bd frac34 be iquest bf
+  Agrave c0 Aacute c1 Acirc c2 Atilde c3 Auml c4 Aring c5 AElig c6 Ccedil c7 Egrave c8 Eacute c9 Ecirc ca Euml cb Igrave cc Iacute cd Icirc ce Iuml cf
+  ETH d0 Ntilde d1 Ograve d2 Oacute d3 Ocirc d4 Otilde d5 Ouml d6 times d7 Oslash d8 Ugrave d9 Uacute da Ucirc db Uuml dc Yacute dd THORN de szlig df
+  agrave e0 aacute e1 acirc e2 atilde e3 auml e4 aring e5 aelig e6 ccedil e7 egrave e8 eacute e9 ecirc ea euml eb igrave ec iacute ed icirc ee iuml ef
+  eth f0 ntilde f1 ograve f2 oacute f3 ocirc f4 otilde f5 ouml f6 divide f7 oslash f8 ugrave f9 uacute fa ucirc fb uuml fc yacute fd thorn fe yuml ff
+  OElig 152 oelig 153 Scaron 160 scaron 161 Yuml 178 fnof 192 circ 2c6 tilde 2dc
+  Alpha 391 Beta 392 Gamma 393 Delta 394 Epsilon 395 Zeta 396 Eta 397 Theta 398 Iota 399 Kappa 39a Lambda 39b Mu 39c Nu 39d Xi 39e Omicron 39f
+  Pi 3a0 Rho 3a1 Sigma 3a3 Tau 3a4 Upsilon 3a5 Phi 3a6 Chi 3a7 Psi 3a8 Omega 3a9
+  alpha 3b1 beta 3b2 gamma 3b3 delta 3b4 epsilon 3b5 zeta 3b6 eta 3b7 theta 3b8 iota 3b9 kappa 3ba lambda 3bb mu 3bc nu 3bd xi 3be omicron 3bf
+  pi 3c0 rho 3c1 sigmaf 3c2 sigma 3c3 tau 3c4 upsilon 3c5 phi 3c6 chi 3c7 psi 3c8 omega 3c9 thetasym 3d1 upsih 3d2 piv 3d6
+  ensp 2002 emsp 2003 thinsp 2009 zwnj 200c zwj 200d lrm 200e rlm 200f ndash 2013 mdash 2014 lsquo 2018 rsquo 2019 sbquo 201a
+  ldquo 201c rdquo 201d bdquo 201e dagger 2020 Dagger 2021 bull 2022 hellip 2026 permil 2030 prime 2032 Prime 2033 lsaquo 2039 rsaquo 203a
+  oline 203e frasl 2044 euro 20ac image 2111 weierp 2118 real 211c trade 2122 alefsym 2135
+  larr 2190 uarr 2191 rarr 2192 darr 2193 harr 2194 crarr 21b5 lArr 21d0 uArr 21d1 rArr 21d2 dArr 21d3 hArr 21d4
+  forall 2200 part 2202 exist 2203 empty 2205 nabla 2207 isin 2208 notin 2209 ni 220b prod 220f sum 2211 minus 2212 lowast 2217 radic 221a
+  prop 221d infin 221e ang 2220 and 2227 or 2228 cap 2229 cup 222a int 222b there4 2234 sim 223c cong 2245 asymp 2248 ne 2260 equiv 2261
+  le 2264 ge 2265 sub 2282 sup 2283 nsub 2284 sube 2286 supe 2287 oplus 2295 otimes 2297 perp 22a5 sdot 22c5
+  lceil 2308 rceil 2309 lfloor 230a rfloor 230b lang 27e8 rang 27e9 loz 25ca spades 2660 clubs 2663 hearts 2665 diams 2666
+`;
+    INVISIBLE = /* @__PURE__ */ new Set([173, 8203, 8204, 8205, 8206, 8207, 8288, 65279]);
+    charFor = (cp) => INVISIBLE.has(cp) ? "" : String.fromCodePoint(cp);
+    ENTITY_BY_NAME = /* @__PURE__ */ new Map();
+    {
+      const parts = NAMED.trim().split(/\s+/);
+      for (let i = 0; i < parts.length; i += 2) ENTITY_BY_NAME.set(parts[i], charFor(Number.parseInt(parts[i + 1], 16)));
+      ENTITY_BY_NAME.set("nbsp", " ");
+    }
+    ENTITY_RE = /&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/g;
+  }
+});
+function closeTagRe(name) {
+  let re = CLOSE_TAG_RE.get(name);
+  if (!re) CLOSE_TAG_RE.set(name, re = new RegExp(`</${name}\\s*>`, "gi"));
+  return re;
+}
+function htmlAttributes(tag) {
+  const attrs = /* @__PURE__ */ new Map();
+  for (const m of tag.matchAll(/(?<![^\s"'<>/=])([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g)) {
+    const name = m[1].toLowerCase();
+    if (!attrs.has(name)) attrs.set(name, m[2] ?? m[3] ?? m[4] ?? "");
+  }
+  return attrs;
+}
+function implicitHeadEnd(html, from2) {
+  const re = new RegExp(TAG_RE.source, "g");
+  re.lastIndex = from2;
+  let m;
+  while (m = re.exec(html)) {
+    const tag = m[0];
+    if (tag[1] === "/" || tag[1] === "!" || tag[1] === "?") continue;
+    const name = tagName(tag);
+    if (!HEAD_CONTENT.has(name)) return m.index;
+    if (!HEAD_RAW.has(name) || tag.endsWith("/>")) continue;
+    const close = closeTagRe(name);
+    close.lastIndex = re.lastIndex;
+    const c = close.exec(html);
+    if (!c) return -1;
+    re.lastIndex = c.index + c[0].length;
+  }
+  return -1;
+}
+function dropElements(html, names, toEof = /* @__PURE__ */ new Set()) {
+  if (!new RegExp(`<!--|<(?:${names.join("|")})(?=[\\s/>])`, "i").test(html)) return html;
+  const drop = new Set(names);
+  const open2 = new RegExp(`<!--|${TAG_RE.source}|<(${names.join("|")})(?=[\\s/>])`, "gi");
+  const unclosed = /* @__PURE__ */ new Set();
+  const noClose = /* @__PURE__ */ new Set();
+  let out2 = "";
+  let last = 0;
+  let m;
+  while (m = open2.exec(html)) {
+    const tag = m[0];
+    const name = m[1]?.toLowerCase() ?? (tag === "<!--" ? "!--" : tag[1] === "/" ? "" : tagName(tag));
+    const opaque = !drop.has(name) && RCDATA_ELEMENTS.has(name);
+    if (name !== "!--" && !drop.has(name) && !opaque || unclosed.has(name)) continue;
+    let end;
+    if (!m[1] && SELF_CLOSING_FOREIGN.has(name) && tag.endsWith("/>")) {
+      end = m.index + tag.length;
+    } else if (name === "!--") {
+      const close = html.indexOf("-->", m.index + 2);
+      end = close < 0 ? -1 : close + 3;
+    } else {
+      let c = null;
+      if (!noClose.has(name)) {
+        const close = closeTagRe(name);
+        close.lastIndex = open2.lastIndex;
+        c = close.exec(html);
+        if (!c) noClose.add(name);
+      }
+      end = c ? c.index + c[0].length : toEof.has(name) ? html.length : name === "head" ? implicitHeadEnd(html, open2.lastIndex) : -1;
+    }
+    if (end < 0) {
+      unclosed.add(name);
+      continue;
+    }
+    if (!opaque) {
+      out2 += html.slice(last, m.index) + " ";
+      last = end;
+    }
+    open2.lastIndex = end;
+  }
+  return last === 0 ? html : out2 + html.slice(last);
+}
+function balancedRegions(html, tag, isCandidate) {
+  const re = new RegExp(`<${tag}(?=[\\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>|</${tag}\\s*>`, "gi");
+  const stack = [];
+  const out2 = [];
+  let m;
+  while (m = re.exec(html)) {
+    if (m[0][1] === "/") {
+      const top = stack.pop();
+      if (top?.open) out2.push({ start: top.start, end: m.index, from: top.from, to: re.lastIndex, open: top.open });
+    } else {
+      stack.push({ start: re.lastIndex, from: m.index, open: isCandidate(m[0]) ? m[0] : void 0 });
+    }
+  }
+  return out2;
+}
+function elementsWith(html, attribute) {
+  const names = /* @__PURE__ */ new Set();
+  let last = 0;
+  for (const m of html.matchAll(attribute)) {
+    const open2 = html.slice(last, m.index).lastIndexOf("<");
+    const at = last + open2;
+    last = m.index;
+    if (open2 < 0 || html.slice(at, m.index).includes(">")) continue;
+    TAG_OPEN.lastIndex = at;
+    const name = TAG_OPEN.exec(html)?.[1];
+    if (name) names.add(name.toLowerCase());
+  }
+  return names;
+}
+function dropLandmarks(html, roles) {
+  const role = `\\srole\\s*=\\s*["']?(?:${roles.join("|")})(?=["'\\s/>])`;
+  const hasRole = new RegExp(role, "i");
+  const names = elementsWith(html, new RegExp(role, "gi"));
+  if (!names.size) return html;
+  const regions = [...names].flatMap((name) => balancedRegions(html, name, (open2) => hasRole.test(open2))).sort((a, b) => a.from - b.from);
+  let out2 = "";
+  let last = 0;
+  for (const r of regions) {
+    if (r.from < last) continue;
+    out2 += `${html.slice(last, r.from)} `;
+    last = r.to;
+  }
+  return last === 0 ? html : out2 + html.slice(last);
+}
+function displaysNone(style) {
+  let value = "";
+  let important = false;
+  for (const m of style.matchAll(DISPLAY)) {
+    if (important && !m[2]) continue;
+    value = m[1];
+    important = m[2] !== void 0;
+  }
+  return value.trim().toLowerCase() === "none";
+}
+function saysHidden(tag) {
+  const style = STYLE_ATTR.exec(tag);
+  if (style && displaysNone(style[1] ?? style[2] ?? style[3] ?? "")) return true;
+  return HIDDEN_ATTR.test(tag.replace(/"[^"]*"|'[^']*'/g, '""')) && !/\shidden\s*=\s*["']?until-found/i.test(tag);
+}
+function kindOf(tag) {
+  const names = (htmlAttributes(tag).get("class") ?? "").split(/\s+/).filter((c) => c && !STATE_CLASS.test(c));
+  return names.length ? `${tagName(tag)} ${names.sort().join(" ")}` : void 0;
+}
+function dropHidden(html) {
+  const asIs = { html, leftOut: [] };
+  if (!/\shidden(?=[\s/>=])|display\s*:\s*none/i.test(html)) return asIs;
+  const root = { name: "", from: -1, gap: 0, hides: false, keep: false, nth: 0, children: [] };
+  const stack = [];
+  const open2 = /* @__PURE__ */ new Map();
+  const hiding = [];
+  const opened = /* @__PURE__ */ new Set();
+  const handled = /* @__PURE__ */ new Map();
+  const ids = [];
+  const hidden = [];
+  const gaps = [];
+  let last = 0;
+  for (const m of html.matchAll(TAG_RE)) {
+    gaps.push(last, m.index);
+    const tag = m[0];
+    last = m.index + tag.length;
+    const name = tagName(tag);
+    if (!name) continue;
+    if (tag[1] !== "/") {
+      const hides = MAY_HIDE.test(tag) && saysHidden(tag);
+      const opens2 = MAY_OPEN.test(tag);
+      const handles = HANDLER.test(tag);
+      const attrs = opens2 || hides || handles || hiding.length && tag.includes("=") ? htmlAttributes(tag) : void 0;
+      for (const a of opens2 ? OPENER_ATTRS : []) {
+        const v = attrs.get(a);
+        if (v && (a !== "href" || v[0] === "#")) for (const ref of v.split(/\s+/)) opened.add(ref.replace(/^#/, ""));
+      }
+      if (handles) {
+        for (const [a, v] of attrs) {
+          if (!a.startsWith("on")) continue;
+          for (const [, , ref] of decodeEntities(v).matchAll(HANDLER_NAMES)) {
+            const by = handled.get(ref);
+            if (by) by.last = m.index;
+            else handled.set(ref, { first: m.index, last: m.index });
+          }
+        }
+      }
+      const id = attrs?.get("id");
+      if (id && (hides || hiding.length)) ids.push({ at: m.index, id });
+      if (hiding.length && (name === "math" || PAGE_ELEMENTS.has(name))) hiding.at(-1).keep = true;
+      if (VOID_ELEMENTS.has(name) || tag.endsWith("/>")) continue;
+      const parent = stack.at(-1) ?? root;
+      const el2 = {
+        name,
+        from: m.index,
+        gap: gaps.length,
+        hides,
+        keep: PAGE_ELEMENTS.has(name) || attrs?.get("role")?.toLowerCase() === "tabpanel",
+        parent,
+        nth: parent.children.push(m.index) - 1,
+        children: [],
+        ...id ? { id } : {}
+      };
+      stack.push(el2);
+      if (hides) hiding.push(el2);
+      open2.set(name, (open2.get(name) ?? 0) + 1);
+      continue;
+    }
+    if (!open2.get(name)) continue;
+    let el;
+    do {
+      el = stack.pop();
+      open2.set(el.name, open2.get(el.name) - 1);
+      if (!el.hides) continue;
+      hiding.pop();
+      if (el.keep && hiding.length) hiding.at(-1).keep = true;
+    } while (el.name !== name);
+    const chrome = CHROME_ELEMENTS.includes(el.name) || CHROME_ELEMENTS.some((c) => open2.get(c));
+    if (el.hides && !el.keep) hidden.push({ el, from: el.from, to: last, gap: el.gap, gapEnd: gaps.length, chrome });
+  }
+  gaps.push(last, html.length);
+  const upTo = [0];
+  const textTo = (gap) => {
+    for (let k = upTo.length - 1; k * 2 < gap; k++) upTo.push(upTo[k] + countVisible(html, gaps[k * 2], gaps[k * 2 + 1]));
+    return upTo[gap / 2];
+  };
+  const holds2 = (n) => {
+    let gap = (upTo.length - 1) * 2;
+    while (upTo.at(-1) < n && gap < gaps.length) textTo(gap += 2);
+    return upTo.at(-1) >= n;
+  };
+  const tagAt = (at2) => {
+    TAG_AT.lastIndex = at2;
+    return TAG_AT.exec(html)?.[0] ?? "";
+  };
+  const shownIn = (parent) => {
+    if (!parent.shown) {
+      parent.shown = /* @__PURE__ */ new Set();
+      for (const at2 of parent.children) {
+        const tag = tagAt(at2);
+        const kind = saysHidden(tag) ? void 0 : kindOf(tag);
+        if (kind) parent.shown.add(kind);
+      }
+    }
+    return parent.shown;
+  };
+  const answers2 = ({ parent, nth, from: from2 }) => {
+    const [before, after] = [parent.children[nth - 1], parent.children[nth + 1]].map((at2) => at2 === void 0 ? "" : tagAt(at2));
+    if (!before || !TITLES.has(tagName(before)) || saysHidden(before) || after && !TITLES.has(tagName(after))) return void 0;
+    const tag = tagAt(from2);
+    return kindOf(tag) ?? tagName(tag);
+  };
+  const alike = /* @__PURE__ */ new Map();
+  for (const h of hidden) {
+    const kind = answers2(h.el);
+    if (kind) alike.set(kind, (alike.get(kind) ?? 0) + 1);
+  }
+  const reachable = ({ el, from: from2, to }) => {
+    const by = el.id ? handled.get(el.id) : void 0;
+    if (by && (by.first < from2 || by.last >= to)) return true;
+    const kind = kindOf(tagAt(from2));
+    if (kind && shownIn(el.parent).has(kind)) return true;
+    return (alike.get(answers2(el) ?? "") ?? 0) > 1;
+  };
+  const reached = ids.filter((i) => opened.has(i.id));
+  const leftOut = [];
+  let out2 = "";
+  let at = 0;
+  let next = 0;
+  let dropped = 0;
+  for (const r of hidden.sort((a, b) => a.from - b.from)) {
+    while (next < reached.length && reached[next].at < r.from) next++;
+    if (r.from < at || reached[next] && reached[next].at < r.to || reachable(r)) continue;
+    const text = textTo(r.gapEnd) - textTo(r.gap);
+    if (!holds2(text * 2)) continue;
+    out2 += html.slice(at, r.from);
+    if (!INLINE_TAGS.has(r.el.name) || out2.endsWith("<")) out2 += " ";
+    at = r.to;
+    dropped += text;
+    if (text && !r.chrome) leftOut.push({ at: out2.length, chars: text });
+  }
+  return at === 0 || !holds2(dropped * 2) ? asIs : { html: out2 + html.slice(at), leftOut };
+}
+function dropTagCharacters(text) {
+  if (!text.includes("\uDB40")) return text;
+  return text.replace(/(\u{1f3f4}?)([\u{e0000}-\u{e007f}]+)/gu, (all, flag, tags) => flag && [...tags].length <= MAX_FLAG_TAGS ? all : flag);
+}
+function dropInlineControls(html) {
+  let s = html;
+  if (s.includes(EDIT_LINKS)) {
+    const marked = (open2) => open2.includes(EDIT_LINKS) && (htmlAttributes(open2).get("class") ?? "").split(/\s+/).includes(EDIT_LINKS);
+    s = cut(s, balancedRegions(s, "span", marked));
+  }
+  if (!/<button(?=[\s/>])/i.test(s)) return s;
+  const close = closeTagRe("button");
+  const buttons = [];
+  let found = [];
+  let inPre = false;
+  let end = { from: -1, to: -1 };
+  const closePre = /<\/pre\s*>/gi;
+  let preEnd = -1;
+  PRE_BUTTON.lastIndex = 0;
+  for (let m = PRE_BUTTON.exec(s); m; m = PRE_BUTTON.exec(s)) {
+    const name = m[0].toLowerCase();
+    if (name !== "<button") {
+      if (inPre && name !== "<pre") buttons.push(...found);
+      found = [];
+      inPre = name === "<pre";
+    } else if (inPre) {
+      if (end.from < m.index) {
+        close.lastIndex = PRE_BUTTON.lastIndex;
+        const c = close.exec(s);
+        const from2 = c ? c.index : Number.POSITIVE_INFINITY;
+        end = { from: from2, to: from2 + (c?.[0].length ?? 0) };
+      }
+      if (preEnd < m.index) {
+        closePre.lastIndex = m.index;
+        preEnd = closePre.exec(s)?.index ?? Number.POSITIVE_INFINITY;
+      }
+      if (preEnd <= end.from) continue;
+      found.push({ from: m.index, to: end.to });
+      PRE_BUTTON.lastIndex = end.to;
+    }
+  }
+  return cut(s, buttons);
+}
+function cut(html, spans) {
+  let out2 = "";
+  let last = 0;
+  for (const r of [...spans].sort((a, b) => a.from - b.from)) {
+    if (r.from < last) continue;
+    out2 += html.slice(last, r.from);
+    last = r.to;
+  }
+  return last === 0 ? html : out2 + html.slice(last);
+}
+function dropLanguageSelectors(html) {
+  let seen = 0;
+  for (let i = html.indexOf("hreflang"); i >= 0 && seen < MIN_LANGUAGE_LINKS; i = html.indexOf("hreflang", i + 8)) seen++;
+  if (seen < MIN_LANGUAGE_LINKS) return html;
+  const totals = { links: 0, lang: 0, text: 0, blocks: 0 };
+  const stack = [];
+  const open2 = /* @__PURE__ */ new Map();
+  const done = [];
+  let inLangLink = false;
+  let last = 0;
+  const re = new RegExp(TAG_RE.source, "g");
+  let m;
+  while (m = re.exec(html)) {
+    if (!inLangLink) totals.text += countVisible(html, last, m.index);
+    last = re.lastIndex;
+    const tag = m[0];
+    const closing = tag[1] === "/";
+    const name = tagName(tag);
+    if (name === "a") {
+      if (closing) inLangLink = false;
+      else {
+        totals.links++;
+        if (HREFLANG_ATTR.test(tag)) {
+          totals.lang++;
+          inLangLink = true;
+        }
+      }
+    } else if (!closing && SELECTOR_BLOCKERS.has(name)) totals.blocks++;
+    if (!SELECTOR_CONTAINERS.has(name)) continue;
+    if (!closing) {
+      if (tag.endsWith("/>")) continue;
+      stack.push({ name, node: { from: m.index, to: -1, links: 0, lang: 0, text: 0, blocks: 0, parent: stack.at(-1)?.node }, at: { ...totals } });
+      open2.set(name, (open2.get(name) ?? 0) + 1);
+      continue;
+    }
+    if (!open2.get(name)) continue;
+    let i = stack.length - 1;
+    while (stack[i].name !== name) i--;
+    for (let j = i; j < stack.length; j++) open2.set(stack[j].name, open2.get(stack[j].name) - 1);
+    const { node, at: at2 } = stack[i];
+    stack.length = i;
+    Object.assign(node, {
+      to: re.lastIndex,
+      links: totals.links - at2.links,
+      lang: totals.lang - at2.lang,
+      text: totals.text - at2.text,
+      blocks: totals.blocks - at2.blocks
+    });
+    done.push(node);
+  }
+  const isSelector = (n) => !!n && n.to >= 0 && n.lang >= MIN_LANGUAGE_LINKS && n.lang * 2 > n.links && n.blocks === 0 && n.text <= MAX_SELECTOR_TEXT;
+  const outermost = /* @__PURE__ */ new Map();
+  const targets = /* @__PURE__ */ new Set();
+  for (let k = done.length - 1; k >= 0; k--) {
+    const n = done[k];
+    if (!isSelector(n)) continue;
+    const top = isSelector(n.parent) ? outermost.get(n.parent) ?? n.parent : n;
+    outermost.set(n, top);
+    targets.add(top);
+  }
+  if (!targets.size) return html;
+  let out2 = "";
+  let at = 0;
+  for (const r of [...targets].sort((a, b) => a.from - b.from)) {
+    if (r.from < at) continue;
+    out2 += `${html.slice(at, r.from)} `;
+    at = r.to;
+  }
+  return out2 + html.slice(at);
+}
+function countVisible(html, from2, to) {
+  let n = 0;
+  for (let i = from2; i < to; i++) {
+    const c = html.charCodeAt(i);
+    if (c > 32) n++;
+  }
+  return n;
+}
+function collapsedLength(html, from2 = 0, to = html.length, tags = false) {
+  let n = 0;
+  let gap = false;
+  for (let i = from2; i < to; i++) {
+    const c = html.charCodeAt(i);
+    if (isSpace2(c)) {
+      gap = true;
+      continue;
+    }
+    if (tags && c === 60) {
+      let j = i + 1;
+      while (j < to && html.charCodeAt(j) !== 60 && html.charCodeAt(j) !== 62) j++;
+      if (j < to && html.charCodeAt(j) === 62) {
+        gap = true;
+        i = j;
+        continue;
+      }
+    }
+    if (gap && n) n++;
+    gap = false;
+    n++;
+  }
+  return n;
+}
+function firstElementText(html, name) {
+  const open2 = new RegExp(`<${name}(?=[\\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>`, "i").exec(html);
+  if (!open2) return void 0;
+  const close = closeTagRe(name);
+  close.lastIndex = open2.index + open2[0].length;
+  const c = close.exec(html);
+  if (!c) return void 0;
+  const inner = html.slice(open2.index + open2[0].length, c.index).replace(TAG_RE, (tag) => INLINE_TAGS.has(tagName(tag)) ? "" : " ");
+  return decodeEntities(inner).replace(/\s+/g, " ").trim() || void 0;
+}
+function metaContent(html, keys) {
+  const found = /* @__PURE__ */ new Map();
+  for (const m of html.matchAll(/<meta(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const attrs = htmlAttributes(m[0]);
+    const key = (attrs.get("property") ?? attrs.get("name"))?.toLowerCase();
+    const value = attrs.get("content")?.trim();
+    if (key && value && keys.includes(key) && !found.has(key)) found.set(key, decodeEntities(value).replace(/\s+/g, " ").trim());
+  }
+  return keys.map((k) => found.get(k)).find(Boolean);
+}
+function canonicalHref(clean3) {
+  const end = clean3.search(/<\/head\s*>|<body(?=[\s/>])/i);
+  const head2 = end < 0 ? clean3 : clean3.slice(0, end);
+  let og;
+  for (const m of head2.matchAll(/<(link|meta)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const attrs = htmlAttributes(m[0]);
+    if (m[1].toLowerCase() === "link") {
+      const href = attrs.get("href")?.trim();
+      if (href && (attrs.get("rel") ?? "").toLowerCase().split(/\s+/).includes("canonical")) return decodeEntities(href);
+    } else if (og === void 0 && attrs.get("property")?.toLowerCase() === "og:url") {
+      og = attrs.get("content")?.trim() || void 0;
+    }
+  }
+  return og && decodeEntities(og);
+}
+var BLOCK_TAGS;
+var INLINE_TAGS;
+var TAG_RE;
+var LOOSE_TAG_RE;
+var tagName;
+var CLOSE_TAG_RE;
+var RCDATA_ELEMENTS;
+var SELF_CLOSING_FOREIGN;
+var HEAD_CONTENT;
+var HEAD_RAW;
+var TAG_OPEN;
+var VOID_ELEMENTS;
+var STYLE_ATTR;
+var DISPLAY;
+var HIDDEN_ATTR;
+var OPENER_ATTRS;
+var MAY_OPEN;
+var MAY_HIDE;
+var PAGE_ELEMENTS;
+var HANDLER;
+var HANDLER_NAMES;
+var TITLES;
+var STATE_CLASS;
+var hiddenNote;
+var TAG_AT;
+var MAX_FLAG_TAGS;
+var PRE_BUTTON;
+var EDIT_LINKS;
+var SELECTOR_CONTAINERS;
+var SELECTOR_BLOCKERS;
+var HREFLANG_ATTR;
+var MIN_LANGUAGE_LINKS;
+var MAX_SELECTOR_TEXT;
+var isSpace2;
+var CHROME_ROLES;
+var HIDDEN_ELEMENTS;
+var CHROME_ELEMENTS;
+var RAW_TEXT_ELEMENTS;
+var METADATA_HIDDEN;
+var init_html = __esm({
+  "src/html.ts"() {
+    "use strict";
+    init_entities();
+    BLOCK_TAGS = /* @__PURE__ */ new Set([
+      "p",
+      "div",
+      "section",
+      "article",
+      "li",
+      "tr",
+      "td",
+      "th",
+      "ul",
+      "ol",
+      "pre",
+      "blockquote",
+      "table",
+      "caption",
+      "dl",
+      "dt",
+      "dd",
+      "header",
+      "footer",
+      "nav",
+      "aside",
+      "main",
+      "search",
+      "figure",
+      "figcaption",
+      "details",
+      "summary",
+      "address",
+      "form",
+      "fieldset",
+      "legend",
+      "hgroup",
+      "center",
+      "dialog",
+      "menu"
+    ]);
+    INLINE_TAGS = /* @__PURE__ */ new Set([
+      "a",
+      "abbr",
+      "acronym",
+      "b",
+      "bdi",
+      "bdo",
+      "big",
+      "cite",
+      "code",
+      "data",
+      "del",
+      "dfn",
+      "em",
+      "font",
+      "i",
+      "ins",
+      "kbd",
+      "label",
+      "mark",
+      "nobr",
+      "q",
+      "s",
+      "samp",
+      "small",
+      "span",
+      "strike",
+      "strong",
+      "sub",
+      "sup",
+      "time",
+      "tt",
+      "u",
+      "var",
+      "wbr"
+    ]);
+    TAG_RE = /<[a-zA-Z!/?][^<>"']*(?:(?:"[^"]*"|'[^']*')[^<>"']*)*>/g;
+    LOOSE_TAG_RE = /<[a-zA-Z!/?][^<>]*>/g;
+    tagName = (tag) => /^<\/?([a-zA-Z][^\s/>]*)/.exec(tag)?.[1]?.toLowerCase() ?? "";
+    CLOSE_TAG_RE = /* @__PURE__ */ new Map();
+    RCDATA_ELEMENTS = /* @__PURE__ */ new Set(["title"]);
+    SELF_CLOSING_FOREIGN = /* @__PURE__ */ new Set(["svg", "math"]);
+    HEAD_CONTENT = /* @__PURE__ */ new Set(["title", "meta", "link", "base", "style", "script", "noscript", "template"]);
+    HEAD_RAW = /* @__PURE__ */ new Set(["title", "style", "script", "noscript", "template"]);
+    TAG_OPEN = /<([a-zA-Z][a-zA-Z0-9-]*)(?=[\s/>])/y;
+    VOID_ELEMENTS = /* @__PURE__ */ new Set([
+      "area",
+      "base",
+      "br",
+      "col",
+      "embed",
+      "hr",
+      "img",
+      "input",
+      "link",
+      "meta",
+      "param",
+      "source",
+      "track",
+      "wbr"
+    ]);
+    STYLE_ATTR = /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/i;
+    DISPLAY = /(?:^|;)\s*display\s*:\s*([^;!]*)(!\s*important)?/gi;
+    HIDDEN_ATTR = /\shidden(?=[\s/>=])/i;
+    OPENER_ATTRS = ["aria-controls", "aria-owns", "data-target", "data-bs-target", "popovertarget", "commandfor", "href"];
+    MAY_OPEN = /aria-(?:controls|owns)|data-(?:bs-)?target|popovertarget|commandfor|href\s*=\s*["']?#/i;
+    MAY_HIDE = /hidden|display/i;
+    PAGE_ELEMENTS = /* @__PURE__ */ new Set(["html", "body", "main", "article", "h1"]);
+    HANDLER = /\son[a-z]+\s*=/i;
+    HANDLER_NAMES = /(["'`])#?([\w:-]{1,100})\1/g;
+    TITLES = /* @__PURE__ */ new Set(["h1", "h2", "h3", "h4", "h5", "h6", "dt"]);
+    STATE_CLASS = /(?:^|[-_])(?:active|inactive|current|selected|open|opened|closed|collapsed|expanded|show|shown|visible|invisible|hidden|hide|first|last|next|prev)$/i;
+    hiddenNote = (hidden) => hidden?.parts ? `Left out ${hidden.parts} hidden part${hidden.parts === 1 ? "" : "s"} of the page (${hidden.chars} characters) that nothing on it was seen to open; a full-page read keeps ${hidden.parts === 1 ? "it" : "them"}.` : void 0;
+    TAG_AT = new RegExp(TAG_RE.source, "y");
+    MAX_FLAG_TAGS = 7;
+    PRE_BUTTON = /<pre(?=[\s/>])|<\/pre\s*>|<button(?=[\s/>])/gi;
+    EDIT_LINKS = "mw-editsection";
+    SELECTOR_CONTAINERS = /* @__PURE__ */ new Set(["div", "ul", "ol", "menu", "nav", "section", "aside", "details"]);
+    SELECTOR_BLOCKERS = /* @__PURE__ */ new Set(["h1", "h2", "h3", "h4", "h5", "h6", "p", "table", "article", "main", "pre", "blockquote"]);
+    HREFLANG_ATTR = /\shreflang\s*=/i;
+    MIN_LANGUAGE_LINKS = 3;
+    MAX_SELECTOR_TEXT = 80;
+    isSpace2 = (c) => c <= 32 ? c === 32 || c >= 9 && c <= 13 : c >= 160 && (c === 160 || c === 5760 || c >= 8192 && c <= 8202 || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288 || c === 65279);
+    CHROME_ROLES = ["navigation", "banner", "contentinfo"];
+    HIDDEN_ELEMENTS = ["script", "style", "noscript", "head", "svg", "template", "select", "datalist"];
+    CHROME_ELEMENTS = ["nav", "footer"];
+    RAW_TEXT_ELEMENTS = /* @__PURE__ */ new Set(["script", "style"]);
+    METADATA_HIDDEN = ["script", "style", "template", "svg"];
+  }
+});
 function npxTimeoutMs() {
   return envInt("NPX_TIMEOUT_MS", 9e4, 1e3, 6e5);
 }
@@ -801,6 +1702,7 @@ function npxEnv() {
   for (const [key, value] of Object.entries(FAIL_FAST)) {
     if (env2[key] === void 0 && env2[key.toUpperCase()] === void 0) env2[key] = value;
   }
+  if (cacheMode().offline) env2.npm_config_offline = "true";
   return env2;
 }
 function unavailability(r, spec) {
@@ -828,6 +1730,7 @@ function findInstalled(spec) {
       const r = await runWithInput("npx", probe, Buffer.alloc(0), npxTimeoutMs(), { env: npxEnv() });
       if (!r.ok) {
         const why = unavailability(r, spec);
+        if (why && cacheMode().offline) installed.delete(spec);
         return why ? { unavailable: { ...r, unavailable: why } } : {};
       }
       const path = r.stdout.trim().split("\n").pop()?.trim();
@@ -891,6 +1794,7 @@ var init_npx = __esm({
   "src/pdf/npx.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
     init_exec();
     FAIL_FAST = {
       npm_config_fetch_retries: "1",
@@ -912,6 +1816,9 @@ var init_npx = __esm({
       "ERR_SOCKET_TIMEOUT"
     ]);
     proven = /* @__PURE__ */ new Set();
+    whenOnlineAgain(() => {
+      registryDown = void 0;
+    });
     installed = /* @__PURE__ */ new Map();
     NOISE_RE = /^(?:npm (?:warn|WARN|notice)\b|\(node:\d+\)|\(Use `node --|\^+$|at\s|Node\.js v\d)/;
     THROW_SITE_RE = /^(?:file:\/\/|\/|[A-Za-z]:\\)\S*:\d+$/;
@@ -1008,7 +1915,7 @@ async function extractPdf(bytes, opts = {}) {
       continue;
     }
     const verdict = assessPdfText(got.text);
-    if (verdict.ok) return { text: got.text.trim(), via: id };
+    if (verdict.ok) return { text: dropTagCharacters(got.text).trim(), via: id };
     lastReason = verdict.reason;
   }
   if (lastReason === NO_TEXT_LAYER) {
@@ -1026,6 +1933,8 @@ var init_ladder = __esm({
   "src/pdf/ladder.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
+    init_html();
     init_exec();
     init_npx();
     init_quality();
@@ -1034,6 +1943,7 @@ var init_ladder = __esm({
     PDF_EXTRACTORS = ["pdf-inspector", "anydoc", "firecrawl", "pdftotext", "native", "ocr"];
     PDFTOTEXT_TIMEOUT_MS = 6e4;
     dead = /* @__PURE__ */ new Map();
+    whenOnlineAgain(() => dead.clear());
     warnedEngineValues = /* @__PURE__ */ new Set();
   }
 });
@@ -1333,7 +2243,7 @@ function wordText(xml, budget, styles) {
   const blocks = [];
   const paragraphs = [];
   const tables = [];
-  let inText = 0;
+  let inText2 = 0;
   let fallback = 0;
   let tabStops = 0;
   let moved = 0;
@@ -1355,7 +2265,7 @@ function wordText(xml, budget, styles) {
       const table = tables[tables.length - 1];
       if (n === "moveFrom") moved++;
       else if (n === "p") paragraphs.push({ text: "", prefix: "" });
-      else if (n === "t") inText++;
+      else if (n === "t") inText2++;
       else if (n === "tab" && !tabStops) add22(p, "	");
       else if (n === "br" || n === "cr") add22(p, "\n");
       else if (n === "noBreakHyphen") add22(p, "-");
@@ -1378,7 +2288,7 @@ function wordText(xml, budget, styles) {
       if (fallback) return;
       const table = tables[tables.length - 1];
       if (n === "moveFrom") moved = Math.max(0, moved - 1);
-      else if (n === "t") inText = Math.max(0, inText - 1);
+      else if (n === "t") inText2 = Math.max(0, inText2 - 1);
       else if (n === "p") {
         const p = paragraphs.pop();
         if (p?.text.trim()) emit(table?.cell ? p.text.trim() : p.prefix ? p.prefix + p.text.trim() : p.text.trimEnd());
@@ -1394,7 +2304,7 @@ function wordText(xml, budget, styles) {
       }
     },
     text(s) {
-      if (!fallback && inText) add22(paragraphs[paragraphs.length - 1], s);
+      if (!fallback && inText2) add22(paragraphs[paragraphs.length - 1], s);
     }
   });
   return joinBlocks(blocks);
@@ -1403,13 +2313,13 @@ function sharedStrings(xml) {
   const strings22 = [];
   if (!xml) return strings22;
   let current2;
-  let inText = 0;
+  let inText2 = 0;
   let phonetic = 0;
   walkXml(xml, {
     open(name) {
       const n = local(name);
       if (n === "si") current2 = "";
-      else if (n === "t") inText++;
+      else if (n === "t") inText2++;
       else if (n === "rPh") phonetic++;
     },
     close(name) {
@@ -1417,11 +2327,11 @@ function sharedStrings(xml) {
       if (n === "si" && current2 !== void 0) {
         strings22.push(current2);
         current2 = void 0;
-      } else if (n === "t") inText = Math.max(0, inText - 1);
+      } else if (n === "t") inText2 = Math.max(0, inText2 - 1);
       else if (n === "rPh") phonetic = Math.max(0, phonetic - 1);
     },
     text(s) {
-      if (current2 !== void 0 && inText && !phonetic) current2 += s;
+      if (current2 !== void 0 && inText2 && !phonetic) current2 += s;
     }
   });
   return strings22;
@@ -1435,9 +2345,9 @@ function columnOf(ref) {
 }
 function temporalOf(code) {
   if (code.length > 255 || /\[[hms]+\]/i.test(code)) return void 0;
-  const bare2 = code.replace(/"[^"]*"|[\\_*].|\[[^[\]]*\]|General|E[+-]/gi, "");
-  const time = /[hs]/i.test(bare2);
-  const date = /[yd]/i.test(bare2) || !time && /m/i.test(bare2);
+  const bare3 = code.replace(/"[^"]*"|[\\_*].|\[[^[\]]*\]|General|E[+-]/gi, "");
+  const time = /[hs]/i.test(bare3);
+  const date = /[yd]/i.test(bare3) || !time && /m/i.test(bare3);
   return date && time ? "datetime" : date ? "date" : time ? "time" : void 0;
 }
 function cellTemporals(xml) {
@@ -1549,7 +2459,7 @@ function drawingText(xml, budget, onlyBody = false) {
   const shapes = [];
   const tables = [];
   let para;
-  let inText = 0;
+  let inText2 = 0;
   let fallback = 0;
   const add22 = (s) => {
     if (para !== void 0 && budget.take(s.length)) para += s;
@@ -1571,7 +2481,7 @@ function drawingText(xml, budget, onlyBody = false) {
         const type = attr(attrs, "type");
         shapes[shapes.length - 1].kind = type === "title" || type === "ctrTitle" ? "title" : type === "body" ? "body" : "other";
       } else if (n === "p" && name.startsWith("a:")) para = "";
-      else if (n === "t") inText++;
+      else if (n === "t") inText2++;
       else if (n === "br") add22("\n");
       else if (name === "a:tbl") tables.push({ rows: [] });
       else if (name === "a:tr" && table) table.row = [];
@@ -1585,7 +2495,7 @@ function drawingText(xml, budget, onlyBody = false) {
       }
       if (fallback) return;
       const table = tables[tables.length - 1];
-      if (n === "t") inText = Math.max(0, inText - 1);
+      if (n === "t") inText2 = Math.max(0, inText2 - 1);
       else if (n === "p" && name.startsWith("a:") && para !== void 0) {
         const line = para.trim();
         para = void 0;
@@ -1609,7 +2519,7 @@ ${markdownTable(done.rows, budget)}
       }
     },
     text(s) {
-      if (!fallback && inText) add22(s);
+      if (!fallback && inText2) add22(s);
     }
   });
   return { title: titles.join(" ").trim(), text: lines.join("\n").trim() };
@@ -1955,7 +2865,7 @@ async function extractDocument(bytes, fmt, opts = {}) {
       continue;
     }
     const verdict = assessExtractedText(got.text, "the converter produced no text", "the converter returned the file's bytes, not its text");
-    if (verdict.ok) return { text: got.text.trim(), via: id };
+    if (verdict.ok) return { text: dropTagCharacters(got.text).trim(), via: id };
     lastReason = verdict.reason;
   }
   const reason = [lastReason, ...failures].filter(Boolean).join("; ");
@@ -1967,6 +2877,8 @@ var init_ladder2 = __esm({
   "src/doc/ladder.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
+    init_html();
     init_exec();
     init_ladder();
     init_npx();
@@ -1974,6 +2886,7 @@ var init_ladder2 = __esm({
     init_office();
     DOC_EXTRACTORS = ["anydoc", "firecrawl", "builtin"];
     dead2 = /* @__PURE__ */ new Map();
+    whenOnlineAgain(() => dead2.clear());
   }
 });
 var init_doc = __esm({
@@ -1984,10 +2897,122 @@ var init_doc = __esm({
     init_office();
   }
 });
+function redactValue(name, value, signs, depth) {
+  const key = decoded(name);
+  if (SECRET.test(key)) {
+    if (NUMBERED.test(key) && /^\d{1,6}$/.test(value)) return value;
+    return SIGNATURE_LIKE.test(key) && PLAIN.test(decoded(value)) && !signs(key) ? value : "REDACTED";
+  }
+  return redactInside(value, depth);
+}
+function redactInside(value, depth) {
+  if (!/%(?:3F|23|2F%2F|25)/i.test(value)) return value;
+  if (depth >= DEPTH) return "REDACTED";
+  const inner = decoded(value);
+  let kept;
+  if (/:\/\//.test(inner)) kept = redactAt(inner, depth + 1);
+  else if (/[?#]|^\/\//.test(inner)) kept = redactOne(inner, /\s/.test(inner) ? PARAM : PARAM_WHOLE, depth + 1);
+  else kept = redactInside(inner, depth + 1);
+  return kept === inner ? value : encodeURIComponent(kept);
+}
+function redactOne(url, param, depth) {
+  let added;
+  const signs = (name) => (added ??= addedBySigning(url)).some((adds) => adds.test(name));
+  return url.replace(/^((?:[a-z][a-z0-9+.-]*:)?\/\/)[^/?#]*@/i, "$1").replace(/(=(?:[a-z][a-z0-9+.-]{0,30}:)?\/\/)[^/?#&;\s]*@/gi, "$1").replace(param, (_whole, lead, name, value) => `${lead}${name}=${redactValue(name, value, signs, depth)}`);
+}
+function redactUrls(text) {
+  return redactAt(text, 0);
+}
+function mapStrings(value, change2) {
+  if (typeof value === "string") return change2(value);
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, change2));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, AS_IT_CAME.has(k) ? v : mapStrings(v, change2)]));
+}
+function addedBySigning(url) {
+  const names = [...url.matchAll(PARAM_WHOLE)].map((m) => decoded(m[2]));
+  return SIGNING.filter(({ whole: whole2 }) => whole2.every((part) => names.some((n) => part.test(n)))).map(({ adds }) => adds);
+}
+function withoutSignature(url) {
+  const added = addedBySigning(url);
+  return url.replace(AKAMAI, "$1").replace(PARAM_WHOLE, (all, lead, name) => added.some((adds) => adds.test(decoded(name))) ? `${lead}${name}=` : all);
+}
+var URLS;
+var WHOLE;
+var PARAM;
+var PARAM_WHOLE;
+var SECRET;
+var NUMBERED;
+var SIGNATURE_LIKE;
+var PLAIN;
+var decoded;
+var DEPTH;
+var redactAt;
+var AS_IT_CAME;
+var shownRead;
+var SIGNING;
+var AKAMAI;
+var init_redact = __esm({
+  "src/redact.ts"() {
+    "use strict";
+    URLS = /\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s"'<>`\\]+/gi;
+    WHOLE = /^[a-z][a-z0-9+.-]{0,30}:\/\/\S+$/i;
+    PARAM = /([?&#;])([^=&#;?\s]+)=((?:[^&#;\s)\]?]|\?(?![^=&#;?\s]+=))+)/g;
+    PARAM_WHOLE = /([?&#;])([^=&#;?\s]+)=((?:[^&#;\s?]|\?(?![^=&#;?\s]+=))+)/g;
+    SECRET = /^x-(?:amz|goog|ms|oss|cos)-|(?:^|[-_.])(?:sig|sign|signature|hmac|token|auth|authorization|key|secret|password|passwd|pwd|pass|jwt|session|sid|credentials?|policy|ticket|hdn\w*)(?:$|[-_.])|(?:token|secret|signature|password|apikey|accesskey|keyid|sessionid|authkey)$/i;
+    NUMBERED = /^(?:key|session|sid|ticket)$/i;
+    SIGNATURE_LIKE = /^(?!x-)(?:.*[-_.])?(?:sig|sign|signature|hmac|policy)(?:[-_.]id)?$/i;
+    PLAIN = /^(?:[A-Z]?[a-z]{1,15}|[A-Z]{1,5}|\d{1,8})(?:[-_.+ ](?:[A-Z]?[a-z]{1,15}|\d{1,8})){0,5}$/;
+    decoded = (s) => {
+      try {
+        return decodeURIComponent(s);
+      } catch {
+        return s.replace(/%[0-7][0-9a-f]/gi, decodeURIComponent);
+      }
+    };
+    DEPTH = 5;
+    redactAt = (text, depth) => {
+      const param = WHOLE.test(text) ? PARAM_WHOLE : PARAM;
+      return text.replace(URLS, (url) => redactOne(url, param, depth));
+    };
+    AS_IT_CAME = /* @__PURE__ */ new Set(["text", "html", "links", "pending", "etag", "lastModified"]);
+    shownRead = (read3) => mapStrings(read3, redactUrls);
+    SIGNING = [
+      // S3, Google Cloud Storage and Alibaba OSS, version 4.
+      ...["amz", "goog", "oss"].map((cloud) => ({
+        whole: [new RegExp(`^x-${cloud}-signature$`, "i"), new RegExp(`^x-${cloud}-credential$`, "i")],
+        adds: new RegExp(`^x-${cloud}-(?:algorithm|credential|date|expires|signedheaders|signature|signature-version|security-token)$`, "i")
+      })),
+      // The same three before that, and CloudFront.
+      {
+        whole: [/^signature$/i, /^(?:expires|policy)$/i, /^(?:key-pair-id|awsaccesskeyid|googleaccessid|ossaccesskeyid)$/i],
+        adds: /^(?:signature|expires|policy|key-pair-id|awsaccesskeyid|googleaccessid|ossaccesskeyid)$/i
+      },
+      // Azure Storage.
+      { whole: [/^sig$/i, /^sv$/i, /^s[ei]$/i], adds: /^(?:sig|st|se|skt|ske)$/i }
+    ];
+    AKAMAI = /([?&](?:hdn\w*|__token__)=)[^&#\s]*\bhmac(?:=|%3D)[^&#\s]*/gi;
+  }
+});
 function trimTrailing(s, ch) {
   let end = s.length;
   while (end > 0 && s[end - 1] === ch) end--;
   return s.slice(0, end);
+}
+function trimBlankLines(s) {
+  let start = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 10) start = i + 1;
+    else if (c !== 32 && c !== 9 && c !== 13) break;
+  }
+  let end = s.length;
+  for (let i = s.length - 1; i >= start; i--) {
+    const c = s.charCodeAt(i);
+    if (c === 10) end = i + 1;
+    else if (c !== 32 && c !== 9 && c !== 13) break;
+  }
+  return start === 0 && end === s.length ? s : s.slice(start, end);
 }
 var init_trim = __esm({
   "src/trim.ts"() {
@@ -2080,6 +3105,13 @@ function youtubeVideoId(url) {
   }
   return id && VIDEO_ID.test(id) ? id : void 0;
 }
+function youtubeListKind(url) {
+  const u = parse(url);
+  if (!u || !isYoutubeHost(u.hostname)) return void 0;
+  if (u.searchParams.get("list")) return "playlist";
+  if (/^\/(?:@[^/]+|channel\/[^/]+|c\/[^/]+|user\/[^/]+)/.test(u.pathname)) return "channel";
+  return void 0;
+}
 function knownVideo(url) {
   const id = youtubeVideoId(url);
   if (id) return { site: "youtube", url: `https://www.youtube.com/watch?v=${id}`, key: id };
@@ -2107,7 +3139,7 @@ function videoRunKey(site, id, pageUrl) {
   if (site === "youtube" && VIDEO_ID.test(id)) return id;
   const key = safeKey(site, id);
   const altered = key !== `${site}-${id}`;
-  return site === "web" || altered ? `${key.slice(0, 110)}-${shortHash(pageUrl ?? id)}` : key;
+  return site === "web" || altered ? `${key.slice(0, 110)}-${shortHash(pageUrl ? withoutSignature(pageUrl) : id)}` : key;
 }
 var VIDEO_ID;
 var YOUTUBE_HOSTS;
@@ -2118,6 +3150,7 @@ var shortHash;
 var init_url2 = __esm({
   "src/video/url.ts"() {
     "use strict";
+    init_redact();
     init_url();
     VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
     YOUTUBE_HOSTS = ["youtube.com", "youtube-nocookie.com"];
@@ -2227,17 +3260,27 @@ function shAsync(cmd, args, opts = {}) {
     };
     let child;
     try {
-      child = spawn3(cmd, args, { cwd: opts.cwd, env: opts.env ?? process.env, stdio: ["ignore", "pipe", "pipe"] });
+      child = spawn3(cmd, args, { cwd: opts.cwd, env: opts.env ?? process.env, stdio: [opts.input === void 0 ? "ignore" : "pipe", "pipe", "pipe"] });
     } catch (e) {
       done({ ok: false, status: 1, stdout: "", stderr: e.message });
       return;
+    }
+    if (opts.input !== void 0) {
+      child.stdin?.on("error", () => {
+      });
+      child.stdin?.end(opts.input);
     }
     let stdout = "";
     let stderr = "";
     child.stdout?.setEncoding("utf8");
     child.stderr?.setEncoding("utf8");
     child.stdout?.on("data", (d) => {
-      if (stdout.length < STDOUT_CAP) stdout += d;
+      if (stdout.length + d.length <= STDOUT_CAP) {
+        stdout += d;
+        return;
+      }
+      killTree(child);
+      done({ ok: false, status: 1, stdout, stderr: TOO_LONG });
     });
     child.stderr?.on("data", (d) => {
       if (stderr.length < STDOUT_CAP) stderr += d;
@@ -2258,6 +3301,7 @@ function shAsync(cmd, args, opts = {}) {
   });
 }
 var STDOUT_CAP;
+var TOO_LONG;
 var defaultTimeoutMs;
 var havePresence;
 var init_exec2 = __esm({
@@ -2266,6 +3310,7 @@ var init_exec2 = __esm({
     init_brand();
     init_process_tree();
     STDOUT_CAP = 24 * 1024 * 1024;
+    TOO_LONG = `the command printed more than ${STDOUT_CAP / 1024 / 1024} MB and was stopped`;
     defaultTimeoutMs = () => envInt("SH_TIMEOUT_MS", 6e4, 1e3, MAX_TIMER_MS);
     havePresence = /* @__PURE__ */ new Map();
   }
@@ -2274,9 +3319,17 @@ function ytdlpExtraArgs() {
   return (env("YTDLP_ARGS") ?? "").split(/\s+/).filter(Boolean);
 }
 function runYtdlp(args, opts = {}) {
+  if (cacheMode().offline) return Promise.resolve({ ok: false, status: 1, stdout: "", stderr: YTDLP_OFFLINE });
   const strict = opts.knownOnly ? ["--use-extractors", "default,-generic"] : [];
-  const argv = [...strict, ...args, ...ytdlpExtraArgs(), ...opts.url ? ["--", opts.url] : []];
-  return (opts.run ?? defaultVideoRunner)("yt-dlp", argv, { timeoutMs: opts.timeoutMs ?? PROBE_TIMEOUT_MS, signal: opts.signal });
+  const { url } = opts;
+  const secret = url !== void 0 && redactUrls(url) !== url;
+  const argv = [...strict, ...args, ...ytdlpExtraArgs(), ...secret ? ["--batch-file", "-"] : url ? ["--", url] : []];
+  return (opts.run ?? defaultVideoRunner)("yt-dlp", argv, {
+    timeoutMs: opts.timeoutMs ?? PROBE_TIMEOUT_MS,
+    signal: opts.signal,
+    ...secret ? { input: `${url}
+` } : {}
+  });
 }
 function siteOf(extractor) {
   const e = extractor.toLowerCase().split(":")[0].replace(/[^a-z0-9]/g, "");
@@ -2298,13 +3351,21 @@ function siteOf(extractor) {
   if (!e || e === "generic") return "web";
   return known.find(([prefix]) => e.startsWith(prefix))?.[1] ?? e;
 }
+function splitMachineTracks(site, tracks) {
+  if (site !== "dailymotion") return { typed: tracks, machine: [] };
+  const named22 = tracks.filter((t) => !SITE_MACHINE_TRACK.test(t));
+  if (named22.length) return { typed: tracks.filter((t) => !t.endsWith("-auto")), machine: tracks.filter((t) => t.endsWith("-auto")) };
+  return { typed: [], machine: tracks };
+}
 function videoMetaFromInfo(info, sourceUrl) {
   const id = str(info.id);
   if (!id) return void 0;
   const site = siteOf(str(info.extractor_key) ?? str(info.extractor) ?? "youtube");
-  const webpageUrl = httpUrl(str(info.webpage_url)) ?? httpUrl(str(info.original_url)) ?? httpUrl(sourceUrl) ?? `https://www.youtube.com/watch?v=${id}`;
+  const page = httpUrl(str(info.webpage_url)) ?? httpUrl(str(info.original_url)) ?? httpUrl(sourceUrl) ?? `https://www.youtube.com/watch?v=${id}`;
+  const webpageUrl = redactUrls(page);
   const date = str(info.upload_date);
   const tracks = (v) => v && typeof v === "object" ? Object.keys(v).filter((k) => k !== "live_chat") : [];
+  const { typed, machine } = splitMachineTracks(site, tracks(info.subtitles));
   const duration = num(info.duration);
   const chapters = Array.isArray(info.chapters) ? info.chapters.map((c) => ({
     start: num(c.start_time) ?? 0,
@@ -2314,36 +3375,47 @@ function videoMetaFromInfo(info, sourceUrl) {
   return {
     id,
     site,
-    key: videoRunKey(site, id, webpageUrl),
+    key: videoRunKey(site, id, page),
     title: str(info.title) ?? id,
     channel: str(info.channel) ?? str(info.uploader),
     uploadDate: date && /^\d{8}$/.test(date) ? `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}` : void 0,
     duration,
     language: str(info.language),
     chapters,
-    subtitles: tracks(info.subtitles),
-    autoCaptions: tracks(info.automatic_captions),
+    subtitles: typed,
+    autoCaptions: [...tracks(info.automatic_captions), ...machine],
     webpageUrl,
+    ...webpageUrl !== page ? { signed: true } : {},
     ...info.live_status === "is_live" || info.is_live === true ? { live: "live" } : {},
     ...info.live_status === "is_upcoming" ? { live: "upcoming" } : {}
   };
 }
 async function probeVideo(url, run = defaultVideoRunner, signal, knownOnly = false) {
-  const r = await runYtdlp(["-J", "--skip-download", "--no-playlist", "--no-warnings"], { run, url, signal, knownOnly });
+  const r = await runYtdlp(["-J", "--skip-download", "--write-subs", "--no-playlist", "--no-warnings"], { run, url, signal, knownOnly });
   if (signal?.aborted) return { error: "cancelled" };
   if (r.missing) return { error: "install yt-dlp (https://github.com/yt-dlp/yt-dlp) to read videos", missing: true };
-  if (!r.ok) return { error: classifyYtdlpError(r.stderr) };
+  if (!r.ok) return { error: classifyYtdlpError(r.stderr, siteOfUrl(url)) };
   try {
-    const parsed = JSON.parse(r.stdout);
-    if (parsed?._type === "playlist") return { error: "a list of videos, not one \u2014 read it with `video list`" };
-    const meta = parsed ? videoMetaFromInfo(parsed, url) : void 0;
+    const parsed3 = JSON.parse(r.stdout);
+    if (parsed3?._type === "playlist") return { error: "a list of videos, not one \u2014 name one of them, or read it as a playlist" };
+    const meta = parsed3 ? videoMetaFromInfo(parsed3, url) : void 0;
     return meta ? { meta, info: r.stdout } : { error: "no video at this URL (yt-dlp found none)" };
   } catch {
     return { error: "yt-dlp returned unreadable metadata" };
   }
 }
-function classifyYtdlpError(stderr) {
+function siteOfInfo(info) {
+  try {
+    const { extractor_key, extractor } = JSON.parse(info);
+    const name = str(extractor_key) ?? str(extractor);
+    return name && siteOf(name);
+  } catch {
+    return void 0;
+  }
+}
+function classifyYtdlpError(stderr, site) {
   const s = stderr || "";
+  if (s === YTDLP_OFFLINE) return s;
   const unblock = `update yt-dlp (\`${brand().cli} doctor\` shows how old it is) or set ${envName("YTDLP_ARGS")}="--cookies-from-browser firefox"`;
   if (/private video/i.test(s)) return "private video";
   if (/logged-in|log(?:ged)? ?in (?:is )?required|login required|requires? (?:a )?login|--username and --password|account credentials/i.test(s)) {
@@ -2353,14 +3425,19 @@ function classifyYtdlpError(stderr) {
   if (/confirm your age|age[- ]restricted|inappropriate for some users/i.test(s)) {
     return `age-restricted video \u2014 it needs a signed-in session: ${envName("YTDLP_ARGS")}="--cookies-from-browser firefox"`;
   }
-  if (/not a bot|sign in to confirm|po[ _-]?token|HTTP Error 403/i.test(s)) return `YouTube refused yt-dlp \u2014 ${unblock}`;
+  if (/not a bot|sign in to confirm|po[ _-]?token|HTTP Error 403/i.test(s)) {
+    const said2 = /(?:ERROR|WARNING): \[([\w:+-]+)\]/.exec(s)?.[1];
+    const who = said2 ? siteOf(said2) : site ?? "youtube";
+    return `${SITE_NAMES[who] ?? "the site"} refused yt-dlp \u2014 ${unblock}`;
+  }
   if (/has been removed|account .*terminated|no longer available|copyright claim/i.test(s)) return "video removed";
   if (/unavailable|not available/i.test(s)) return "video unavailable";
   if (/timed out after/i.test(s)) return "yt-dlp timed out";
   if (/DRM protected/i.test(s)) return "the site serves this video under DRM: its picture and sound cannot be downloaded (subtitles still can)";
   if (/unsupported url|no video (?:formats|could be found)|no media found|there's no video/i.test(s)) return "no video at this URL (yt-dlp found none)";
   const line = s.split("\n").map((l) => l.trim()).find((l) => l.startsWith("ERROR:"));
-  return `yt-dlp failed: ${(line ?? s.trim().split("\n")[0] ?? "").replace(/^ERROR:\s*/, "").slice(0, 200) || "no output"}`;
+  const said = redactUrls(line ?? s.trim().split("\n")[0] ?? "");
+  return `yt-dlp failed: ${said.replace(/^ERROR:\s*/, "").slice(0, 200) || "no output"}`;
 }
 async function withTempDir(label, fn) {
   const dir = mkdtempSync2(join3(tmpdir3(), `${brand().name}-${label}-`));
@@ -2380,7 +3457,8 @@ async function downloadSubtitle(info, lang, auto, run = defaultVideoRunner, sign
         infoPath,
         "--skip-download",
         "--no-warnings",
-        auto ? "--write-auto-subs" : "--write-subs",
+        // A machine track the site lists among its subtitles is downloaded as one.
+        auto && !SITE_MACHINE_TRACK.test(lang) ? "--write-auto-subs" : "--write-subs",
         "--sub-langs",
         lang,
         "--sub-format",
@@ -2393,7 +3471,7 @@ async function downloadSubtitle(info, lang, auto, run = defaultVideoRunner, sign
     const file = readdirSync2(dir).find((f) => f.endsWith(".vtt")) ?? readdirSync2(dir).find((f) => f.endsWith(".srt"));
     if (file) return { vtt: readFileSync3(join3(dir, file), "utf8") };
     if (signal?.aborted) return { error: "cancelled" };
-    return { error: r.ok ? `yt-dlp wrote no ${lang} track` : classifyYtdlpError(r.stderr) };
+    return { error: r.ok ? `yt-dlp wrote no ${lang} track` : classifyYtdlpError(r.stderr, siteOfInfo(info)) };
   });
 }
 async function downloadMedia(args, dir, stem, opts) {
@@ -2413,26 +3491,49 @@ async function downloadMedia(args, dir, stem, opts) {
     if (file) return { file };
     stderr = r.ok ? "yt-dlp wrote no file" : r.stderr;
   }
-  return { error: classifyYtdlpError(stderr) };
+  return { error: classifyYtdlpError(stderr, opts.url ? siteOfUrl(opts.url) : opts.info && siteOfInfo(opts.info)) };
 }
 var defaultVideoRunner;
 var PROBE_TIMEOUT_MS;
 var SUBTITLE_TIMEOUT_MS;
+var YTDLP_OFFLINE;
 var str;
 var httpUrl;
 var num;
+var SITE_MACHINE_TRACK;
+var SITE_NAMES;
+var siteOfUrl;
 var init_ytdlp = __esm({
   "src/video/ytdlp.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
     init_exec2();
+    init_redact();
     init_url2();
     defaultVideoRunner = (cmd, args, opts) => shAsync(cmd, args, opts);
     PROBE_TIMEOUT_MS = 12e4;
     SUBTITLE_TIMEOUT_MS = 12e4;
-    str = (v) => typeof v === "string" && v.trim() ? v.trim() : void 0;
-    httpUrl = (v) => v && /^https?:\/\//i.test(v) ? v : void 0;
+    YTDLP_OFFLINE = "offline: yt-dlp was not run";
+    str = (v) => typeof v === "string" && v.trim() ? v.replace(/\s+/g, " ").trim() : void 0;
+    httpUrl = (v) => v && /^https?:\/\/\S+$/i.test(v) ? v : void 0;
     num = (v) => typeof v === "number" && Number.isFinite(v) ? v : void 0;
+    SITE_MACHINE_TRACK = /-auto$|^und$/;
+    SITE_NAMES = {
+      youtube: "YouTube",
+      vimeo: "Vimeo",
+      dailymotion: "Dailymotion",
+      twitch: "Twitch",
+      x: "X",
+      ted: "TED",
+      loom: "Loom",
+      tiktok: "TikTok",
+      instagram: "Instagram",
+      facebook: "Facebook",
+      bilibili: "Bilibili",
+      rumble: "Rumble"
+    };
+    siteOfUrl = (url) => knownVideo(url)?.site ?? (youtubeListKind(url) ? "youtube" : "web");
   }
 });
 function seconds(stamp2) {
@@ -2455,26 +3556,47 @@ function parseVtt(src, opts = {}) {
   const rolling = opts.rolling ?? (/<\d{2}:\d{2}[:.]\d/.test(text) || /<c>/.test(text));
   const out2 = [];
   let shown = [];
-  for (const block of text.split(/\n{2,}/)) {
-    const raw = block.split("\n");
-    const at = raw.findIndex((l) => TIMING.test(l));
-    if (at < 0) continue;
-    const m = TIMING.exec(raw[at]);
+  let last = "";
+  for (const raw of cueBlocks(text)) {
+    const m = TIMING.exec(raw[0]);
     const start = seconds(m[1]);
     const end = seconds(m[2]);
-    const lines = raw.slice(at + 1).map(clean).filter(Boolean);
+    const lines = raw.slice(1).map(clean).filter(Boolean);
+    const cue = `${start} ${end}
+${lines.join("\n")}`;
+    if (cue === last) continue;
+    last = cue;
     const previous = shown;
     shown = lines;
     if (end - start < MIN_CUE_S) continue;
     let fresh2 = lines;
     if (rolling) {
       fresh2 = lines.slice(repeatedLead(lines, previous));
-      const last = previous[previous.length - 1];
-      if (last && fresh2[0]?.startsWith(`${last} `)) fresh2 = [fresh2[0].slice(last.length + 1), ...fresh2.slice(1)];
+      const held = previous[previous.length - 1];
+      if (held && fresh2[0]?.startsWith(`${held} `)) fresh2 = [fresh2[0].slice(held.length + 1), ...fresh2.slice(1)];
     }
     if (fresh2.length) out2.push({ start, end, text: fresh2.join(" ") });
   }
   return out2;
+}
+function cueBlocks(text) {
+  const cues = [];
+  let numbered;
+  for (const block of text.split(/\n{2,}/)) {
+    let cue;
+    let above = "";
+    for (const line of block.split("\n")) {
+      if (TIMING.test(line)) {
+        const index = /^\d+[ \t]*$/.test(above);
+        numbered ??= index;
+        if (cue && numbered && index) cue.pop();
+        cue = [line];
+        cues.push(cue);
+      } else cue?.push(line);
+      above = line;
+    }
+  }
+  return cues;
 }
 function repeatedLead(lines, previous) {
   for (let n = Math.min(lines.length, previous.length); n > 0; n--) {
@@ -2491,7 +3613,7 @@ function mergeSegments(cues, breaks = []) {
     cur = void 0;
   };
   const crossesBreak = (from2, to) => breaks.some((b) => b > from2 + BREAK_SLACK_S && b <= to + BREAK_SLACK_S);
-  let sentences = 0;
+  let sentences2 = 0;
   let spaceRuns = 0;
   let endsInSpace = false;
   for (const cue of cues) {
@@ -2499,17 +3621,17 @@ function mergeSegments(cues, breaks = []) {
     const found = cue.text.match(SENTENCE_END)?.length ?? 0;
     const runs = cue.text.match(/\s+/g)?.length ?? 0;
     if (cur) {
-      sentences += found;
+      sentences2 += found;
       spaceRuns += runs + 1 - Number(endsInSpace) - Number(/^\s/.test(cue.text));
       endsInSpace = cue.text === "" || /\s$/.test(cue.text);
       cur = { start: cur.start, end: Math.max(cur.end, cue.end), text: `${cur.text} ${cue.text}` };
     } else {
-      sentences = found;
+      sentences2 = found;
       spaceRuns = runs;
       endsInSpace = /\s$/.test(cue.text);
       cur = { ...cue };
     }
-    if (sentences >= MAX_SENTENCES || ENDS_SENTENCE.test(cue.text) && spaceRuns + 1 >= WORDS_TO_CLOSE) flush();
+    if (sentences2 >= MAX_SENTENCES || ENDS_SENTENCE.test(cue.text) && spaceRuns + 1 >= WORDS_TO_CLOSE) flush();
   }
   flush();
   return out2;
@@ -2544,13 +3666,16 @@ var init_vtt = __esm({
 function whisperBudgetLeft() {
   return Math.max(0, envInt("WHISPER_MAX", DEFAULT_MAX) - spent2);
 }
+function whisperOff() {
+  return envInt("WHISPER_MAX", DEFAULT_MAX) === 0 ? `whisper is switched off (${envName("WHISPER_MAX")}=0)` : void 0;
+}
 function whisperModel() {
   return env("WHISPER_MODEL") ?? DEFAULT_MODEL;
 }
 function whisperSegments(json22) {
   try {
-    const parsed = JSON.parse(json22);
-    return (parsed.segments ?? []).map((s) => ({
+    const parsed3 = JSON.parse(json22);
+    return (parsed3.segments ?? []).map((s) => ({
       start: Number(s.start),
       end: Number(s.end),
       text: String(s.text ?? "").replace(/\s+/g, " ").trim()
@@ -2577,7 +3702,7 @@ async function whisperTranscribe(info, language, run, signal, knownOnly = false)
   return withTempDir("whisper", async (dir) => {
     const infoPath = join4(dir, "info.json");
     writeFileSync3(infoPath, info);
-    const dl = await downloadMedia(["--load-info-json", infoPath, "-f", AUDIO_FORMAT], dir, "audio", { run, timeoutMs: left, signal, knownOnly });
+    const dl = await downloadMedia(["--load-info-json", infoPath, "-f", AUDIO_FORMAT], dir, "audio", { run, timeoutMs: left, signal, knownOnly, info });
     if (signal?.aborted) return refund({ failed: "whisper: cancelled" });
     if ("timedOut" in dl) return refund(timedOut);
     if ("error" in dl) return refund({ failed: `whisper: the audio download failed (${dl.error})` });
@@ -2594,7 +3719,7 @@ async function whisperTranscribe(info, language, run, signal, knownOnly = false)
     const args = ["--with", PYAV_PIN, "whisper-ctranslate2", wav, "--model", whisperModel(), "--output_format", "json", "--output_dir", dir];
     const lang = whisperLanguage(language);
     if (lang) args.push("--language", lang);
-    const w = await run("uvx", args, { timeoutMs: left(), cwd: dir, signal });
+    const w = await run("uvx", args, { timeoutMs: left(), cwd: dir, signal, env: whisperEnv() });
     if (w.missing) return refund({ failed: "whisper needs uvx", unavailable: true });
     if (signal?.aborted) return { failed: "whisper: cancelled" };
     if (w.status === 124) return timedOut;
@@ -2609,10 +3734,13 @@ var DEFAULT_MODEL;
 var PYAV_PIN;
 var AUDIO_FORMAT;
 var spent2;
+var WHISPER_PYTHON;
+var whisperEnv;
 var init_whisper = __esm({
   "src/video/whisper.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
     init_ytdlp();
     DEFAULT_MAX = 3;
     DEFAULT_TIMEOUT_MS2 = 30 * 6e4;
@@ -2620,6 +3748,12 @@ var init_whisper = __esm({
     PYAV_PIN = "av<18";
     AUDIO_FORMAT = "bestaudio/best";
     spent2 = 0;
+    WHISPER_PYTHON = ">=3.10,<3.15";
+    whisperEnv = () => ({
+      UV_PYTHON: WHISPER_PYTHON,
+      ...process.env,
+      ...cacheMode().offline ? { UV_OFFLINE: "1", HF_HUB_OFFLINE: "1" } : {}
+    });
   }
 });
 function videoDeps(own) {
@@ -2655,25 +3789,31 @@ function pickAutoTrack(meta) {
   const tracks = meta.autoCaptions;
   const lang = meta.language;
   if (lang) {
-    for (const want of [`${lang}-orig`, lang]) {
+    for (const want of [`${lang}-orig`, `${lang}-auto`, lang]) {
       const hit3 = tracks.find((t) => t.toLowerCase() === want.toLowerCase());
       if (hit3) return hit3;
     }
     const orig = tracks.find((t) => t.endsWith("-orig") && base(t) === base(lang));
     if (orig) return orig;
-    return void 0;
+  } else {
+    const origs = tracks.filter((t) => t.endsWith("-orig"));
+    if (origs.length === 1) return origs[0];
   }
-  const origs = tracks.filter((t) => t.endsWith("-orig"));
-  return origs.length === 1 ? origs[0] : void 0;
+  const heard = tracks.filter((t) => t.endsWith("-auto"));
+  if (heard.length === 1) return heard[0];
+  return heard.length ? void 0 : tracks.find((t) => t === "und");
 }
 async function subtitleRung(auto, meta, info, opts, deps) {
   const track2 = auto ? pickAutoTrack(meta) : pickManualTrack(meta, opts.lang);
   if (!track2) return { failure: auto ? "no auto-captions in the video's language" : "no manual subtitles", noTrack: true };
   const got = await downloadSubtitle(info, track2, auto, deps.run, opts.signal, opts.knownHostsOnly);
   if ("error" in got) return { failure: `${auto ? "auto-captions" : "subtitles"} (${track2}): ${got.error}` };
-  return { segments: mergeSegments(parseVtt(got.vtt, { rolling: auto }), chapterStarts(meta)), track: track2 };
+  const rolling = auto && !/-auto$|^und$/.test(track2);
+  return { segments: mergeSegments(parseVtt(got.vtt, { rolling }), chapterStarts(meta)), track: track2 };
 }
 async function whisperRung(meta, info, opts, deps) {
+  const off = whisperOff();
+  if (off) return { failure: off };
   const missing = ["uvx", "ffmpeg"].filter((c) => !deps.have(c));
   if (missing.length) return { failure: "whisper needs uvx and ffmpeg", unavailable: true };
   if (whisperBudgetLeft() <= 0) return { failure: `this run's whisper budget is spent (raise ${envName("WHISPER_MAX")})` };
@@ -2691,10 +3831,10 @@ async function transcribeVideo(url, opts = {}) {
     reason: reason2
   });
   const source2 = videoSource(url, { anySite: !opts.knownHostsOnly });
-  if (!source2) return none(`not a video URL${opts.knownHostsOnly ? " on a known video host" : ""}: ${url}`);
+  if (!source2) return none(`not a video URL${opts.knownHostsOnly ? " on a known video host" : ""}: ${redactUrls(url)}`);
   const deps = videoDeps(opts.deps);
   const rungs = enabledTranscribers(opts.engines);
-  if (!rungs.length) return none(`every transcript rung is switched off (${envName("VIDEO_ENGINES")})`);
+  if (!rungs.length) return none(everyRungOff());
   const probe = opts.probed ?? await probeVideo(source2.url, deps.run, opts.signal, opts.knownHostsOnly);
   if ("error" in probe) return none(probe.error);
   const { meta, info } = probe;
@@ -2738,6 +3878,7 @@ async function transcribeVideo(url, opts = {}) {
 var VIDEO_TRANSCRIBERS;
 var processDeps;
 var dead3;
+var everyRungOff;
 var MIN_WORDS_PER_MINUTE;
 var base;
 var chapterStarts;
@@ -2748,6 +3889,7 @@ var init_ladder3 = __esm({
     init_brand();
     init_exec2();
     init_ladder();
+    init_redact();
     init_url2();
     init_vtt();
     init_whisper();
@@ -2755,6 +3897,7 @@ var init_ladder3 = __esm({
     VIDEO_TRANSCRIBERS = ["manual-subs", "auto-subs", "whisper"];
     processDeps = {};
     dead3 = /* @__PURE__ */ new Map();
+    everyRungOff = () => `every transcript rung is switched off (${envName("VIDEO_ENGINES")})`;
     MIN_WORDS_PER_MINUTE = 5;
     base = (tag) => tag.toLowerCase().split(/[-_]/)[0];
     chapterStarts = (meta) => meta.chapters.map((c) => c.start);
@@ -2861,12 +4004,14 @@ function spentSlackMs(budgetMs) {
 var REDIRECT_STATUS;
 var DOT_SEGMENT;
 var MAX_IDENT;
+var DEFAULT_MAX_RESPONSE_BYTES;
 var init_shared = __esm({
   "src/shared.ts"() {
     "use strict";
     REDIRECT_STATUS = /* @__PURE__ */ new Set([301, 302, 303, 307, 308]);
     DOT_SEGMENT = /^(?:\.|%2e){1,2}$/i;
     MAX_IDENT = 64;
+    DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
   }
 });
 function escapeRegExp(s) {
@@ -2896,6 +4041,7 @@ var init_text = __esm({
     init_brand();
     init_url();
     init_shared();
+    init_qualified();
     STOPWORDS = /* @__PURE__ */ new Set([
       "the",
       "a",
@@ -3121,13 +4267,46 @@ var init_text = __esm({
     MD_ESCAPE = /\\([!-/:-@[-`{-~])/g;
   }
 });
+var LABEL_BEFORE;
+var LABEL_AFTER;
+var LABEL;
+var NEIGHBOUR_CHARS;
+var CJK;
+var WORD_BEFORE;
+var WORD_AFTER;
+var LETTER;
+var LABEL_LOWER;
+var labelText;
+var isQualified;
+var qualifiedWord;
+var init_qualified = __esm({
+  "src/qualified.ts"() {
+    "use strict";
+    init_text();
+    LABEL_BEFORE = "(?<![\\p{L}\\p{M}\\p{N}_'\u2019.,])";
+    LABEL_AFTER = "(?![\\p{L}\\p{M}\\p{N}_'\u2019%+#]|[.,][\\p{L}\\p{N}]|-\\p{N})";
+    LABEL = new RegExp(`${LABEL_BEFORE}([A-Za-z\\d])${LABEL_AFTER}`, "gu");
+    NEIGHBOUR_CHARS = 64;
+    CJK = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]/u;
+    WORD_BEFORE = new RegExp(`(?<=([\\p{L}\\p{M}\\p{N}_]{1,${NEIGHBOUR_CHARS}}))[ \\t\\u00a0-]`, "uy");
+    WORD_AFTER = new RegExp(`[ \\t\\u00a0-]([\\p{L}\\p{M}\\p{N}_]{1,${NEIGHBOUR_CHARS}})`, "uy");
+    LETTER = new RegExp("\\p{L}", "u");
+    LABEL_LOWER = /[b-df-hj-np-tvx]/;
+    labelText = (l) => l.first ? `${l.label} ${l.word}` : `${l.word} ${l.label}`;
+    isQualified = (term) => /^(?:\S{2,} [a-z\d]|[a-z] \S{2,})$/i.test(term);
+    qualifiedWord = (term) => term[1] === " " ? term.slice(2) : term.slice(0, -2);
+  }
+});
 var byCodeUnit;
 var indexTokenCache;
-var WORD_SPLIT;
+var WORD_CHAR;
 var NON_ASCII2;
 var CJK_CHAR2;
 var CJK_RUNS2;
 var IDENT_BOUNDARY;
+var IN_WORD;
+var OUT_OF_WORD;
+var wordUnits;
 var FOLD_CACHE_MAX;
 var foldCache;
 var NO_SUBTERMS;
@@ -3144,17 +4323,21 @@ var init_rank = __esm({
   "src/rank.ts"() {
     "use strict";
     init_brand();
+    init_qualified();
     init_text();
     init_trim();
     init_url();
     init_shared();
     byCodeUnit = (a, b) => a < b ? -1 : a > b ? 1 : 0;
     indexTokenCache = /* @__PURE__ */ new WeakMap();
-    WORD_SPLIT = /[^\p{L}\p{M}\p{N}_]+/u;
+    WORD_CHAR = /[\p{L}\p{M}\p{N}_]/u;
     NON_ASCII2 = /[^\p{ASCII}]/u;
     CJK_CHAR2 = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]/u;
     CJK_RUNS2 = /([\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]+)/u;
     IDENT_BOUNDARY = new RegExp("_|[\\p{Ll}\\p{N}]\\p{Lu}|\\p{Lu}\\p{Lu}\\p{Ll}|\\p{L}\\p{N}|\\p{N}\\p{L}", "u");
+    IN_WORD = 1;
+    OUT_OF_WORD = 2;
+    wordUnits = new Uint8Array(65536);
     FOLD_CACHE_MAX = 5e4;
     foldCache = /* @__PURE__ */ new Map();
     NO_SUBTERMS = [];
@@ -3169,8 +4352,31 @@ var init_rank = __esm({
     UNDER_COVERED_MIN = 2;
   }
 });
+var NEXT;
+var BEFORE;
+var INDEX;
+var lstat;
+var codeOf;
+var FRAME_FILE;
+var ABANDONED_AFTER_MS;
+var init_generation = __esm({
+  "src/video/generation.ts"() {
+    "use strict";
+    init_no_write();
+    NEXT = ".next";
+    BEFORE = ".before.json";
+    INDEX = "frames.json";
+    lstat = (path) => lstatSync2(path, { throwIfNoEntry: false });
+    codeOf = (e) => e.code ?? "";
+    FRAME_FILE = /^frames\/\d{4,}_(?:\d+-)?\d{2}-\d{2}\.jpg$/;
+    ABANDONED_AFTER_MS = 10 * 6e4;
+  }
+});
 var baseLang2;
+var parsed;
 var readJson;
+var readMeta;
+var readOn;
 var PASSAGE_S;
 var chapterAt;
 var init_run = __esm({
@@ -3179,19 +4385,30 @@ var init_run = __esm({
     init_brand();
     init_no_write();
     init_private_dir();
+    init_redact();
     init_rank();
+    init_generation();
     init_ladder3();
     init_markdown();
     init_url2();
     init_ytdlp();
     baseLang2 = (tag) => tag.toLowerCase().replace(/-orig$/, "").split(/[-_]/)[0];
-    readJson = (path) => {
+    parsed = (json22) => {
       try {
-        return JSON.parse(readFileSync5(path, "utf8"));
+        return json22 === void 0 ? void 0 : JSON.parse(json22);
       } catch {
         return void 0;
       }
     };
+    readJson = (path) => {
+      try {
+        return parsed(readFileSync6(path, "utf8"));
+      } catch {
+        return void 0;
+      }
+    };
+    readMeta = (file) => parsed(file("meta.json"));
+    readOn = (meta) => typeof meta.fetchedAt === "string" ? meta.fetchedAt.slice(0, 10) : "a day it does not say";
     PASSAGE_S = 45;
     chapterAt = (chapters, t) => [...chapters].sort((a, b) => b.start - a.start).find((c) => c.start <= t + 0.5)?.title;
   }
@@ -3233,6 +4450,7 @@ var INTERVAL_FRAMES;
 var JPEG_FILTER;
 var plural;
 var fileStamp;
+var lstat2;
 var init_frames = __esm({
   "src/video/frames.ts"() {
     "use strict";
@@ -3240,6 +4458,7 @@ var init_frames = __esm({
     init_run_lock();
     init_align();
     init_dhash();
+    init_generation();
     init_ladder3();
     init_markdown();
     init_run();
@@ -3254,10 +4473,13 @@ var init_frames = __esm({
     JPEG_FILTER = "scale='min(1280,iw)':-2:out_range=full,format=yuvj420p";
     plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
     fileStamp = (t) => formatStamp(t).replace(/:/g, "-");
+    lstat2 = (path) => lstatSync3(path, { throwIfNoEntry: false });
   }
 });
 var lastLine;
 var base2;
+var SUBTITLE_TAG;
+var VIDEO_FILE;
 var init_local = __esm({
   "src/video/local.ts"() {
     "use strict";
@@ -3272,6 +4494,8 @@ var init_local = __esm({
     init_ytdlp();
     lastLine = (stderr) => stderr.trim().split("\n").pop() ?? "";
     base2 = (tag) => tag.toLowerCase().split(/[-_]/)[0];
+    SUBTITLE_TAG = /^[a-z]{2,3}(?:[-_][a-z0-9]{2,8})*(?:\.(?:forced|sdh|cc))?$/i;
+    VIDEO_FILE = /\.(?:mp4|m4v|mkv|webm|mov|avi|wmv|flv|ts|mts|m2ts|mpe?g|ogv|3gp|mp3|m4a|ogg|opus|wav|flac|aac)$/i;
   }
 });
 var init_pool = __esm({
@@ -3287,6 +4511,7 @@ var init_list = __esm({
     "use strict";
     init_no_write();
     init_pool();
+    init_redact();
     init_ladder3();
     init_markdown();
     init_run();
@@ -3410,7 +4635,7 @@ function jsonLine(value) {
 }
 function isInvokedDirectly(argv1 = process.argv[1], cli = brand().cli) {
   if (!argv1) return false;
-  return basename2(argv1).replace(/\.(mjs|cjs|js)$/, "") === cli;
+  return basename4(argv1).replace(/\.(mjs|cjs|js)$/, "") === cli;
 }
 var EXIT_OK;
 var EXIT_FAILURE;
@@ -3461,9 +4686,9 @@ async function connectWebSocket(url, opts = {}) {
     }
     if (u.protocol !== "ws:") return reject(new Error(`only ws:// URLs are supported, got ${u.protocol}//`));
     const key = randomBytes(16).toString("base64");
-    const expected = createHash2("sha1").update(key + GUID).digest("base64");
+    const expected = createHash3("sha1").update(key + GUID).digest("base64");
     let settled = false;
-    const settle = (fn) => {
+    const settle2 = (fn) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -3476,7 +4701,7 @@ async function connectWebSocket(url, opts = {}) {
       headers: { Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Key": key, "Sec-WebSocket-Version": "13" }
     });
     const timer = setTimeout(
-      () => settle(() => {
+      () => settle2(() => {
         req.destroy();
         reject(new Error(`WebSocket connect timed out after ${opts.connectTimeoutMs ?? 1e4} ms`));
       }),
@@ -3485,15 +4710,15 @@ async function connectWebSocket(url, opts = {}) {
     req.on("upgrade", (res, socket, head2) => {
       if (res.headers["sec-websocket-accept"] !== expected) {
         socket.destroy();
-        return settle(() => reject(new Error("WebSocket handshake failed: bad Accept")));
+        return settle2(() => reject(new Error("WebSocket handshake failed: bad Accept")));
       }
-      settle(() => resolve10(new WsClient(socket, opts, head2)));
+      settle2(() => resolve10(new WsClient(socket, opts, head2)));
     });
     req.on("response", (res) => {
       res.resume();
-      settle(() => reject(new Error(`WebSocket handshake failed: HTTP ${res.statusCode}`)));
+      settle2(() => reject(new Error(`WebSocket handshake failed: HTTP ${res.statusCode}`)));
     });
-    req.on("error", (e) => settle(() => reject(e)));
+    req.on("error", (e) => settle2(() => reject(e)));
     req.end();
   });
 }
@@ -3740,6 +4965,8 @@ var init_ws = __esm({
 var DEFAULT_CALL_TIMEOUT_MS;
 var DEFAULT_CONNECT_TIMEOUT_MS;
 var CdpError;
+var SESSION_GONE;
+var isSessionGone;
 var defaultConnector;
 var bucket;
 var CdpClient;
@@ -3759,6 +4986,8 @@ var init_cdp = __esm({
       method;
       code;
     };
+    SESSION_GONE = -32001;
+    isSessionGone = (e) => e instanceof CdpError && e.code === SESSION_GONE;
     defaultConnector = (url, { timeoutMs }) => connectWebSocket(url, { connectTimeoutMs: timeoutMs });
     bucket = (sessionId, method) => `${sessionId ?? ""}
 ${method}`;
@@ -4262,7 +5491,7 @@ var init_ask = __esm({
 function isLaunchable(path) {
   try {
     if (!statSync3(path).isFile()) return false;
-    if (process.platform !== "win32") accessSync(path, constants.X_OK);
+    if (process.platform !== "win32") accessSync2(path, constants3.X_OK);
     return true;
   } catch {
     return false;
@@ -4280,7 +5509,7 @@ function candidates(kind, platform2, sys, home) {
   const dirs = (sys.PATH ?? "").split(":").filter(Boolean);
   return LINUX_NAMES[kind].flatMap((name) => dirs.map((dir) => posix.join(dir, name)));
 }
-function kindOf(path) {
+function kindOf2(path) {
   const name = (path.split(/[\\/]/).pop() ?? "").toLowerCase();
   if (name.includes("brave")) return "brave";
   if (name.includes("edge")) return "edge";
@@ -4294,13 +5523,13 @@ function detectBrowserBinary(opts = {}) {
   const home = opts.home ?? homedir();
   const explicit = opts.env ? opts.env("BROWSER_BIN") : env("BROWSER_BIN");
   if (explicit) {
-    const bare2 = !/[\\/]/.test(explicit);
+    const bare3 = !/[\\/]/.test(explicit);
     const win = platform2 === "win32";
     const names = win && !/\.[a-z0-9]+$/i.test(explicit) ? [explicit, `${explicit}.exe`] : [explicit];
-    const options = bare2 ? (sys.PATH ?? (win ? sys.Path : void 0) ?? "").split(win ? ";" : ":").filter(Boolean).flatMap((d) => names.map((n) => (win ? win32 : posix).join(d, n))) : [explicit];
+    const options = bare3 ? (sys.PATH ?? (win ? sys.Path : void 0) ?? "").split(win ? ";" : ":").filter(Boolean).flatMap((d) => names.map((n) => (win ? win32 : posix).join(d, n))) : [explicit];
     const found = options.find(exists);
     if (!found) throw new Error(`BROWSER_BIN points at "${explicit}", which is not an executable file`);
-    return { kind: kindOf(found), path: found };
+    return { kind: kindOf2(found), path: found };
   }
   let only = opts.kind;
   if (!only && !opts.prefer) {
@@ -4367,9 +5596,9 @@ __export(discovery_exports, {
   parseCdpEndpoint: () => parseCdpEndpoint
 });
 function assertLoopback(host) {
-  const bare2 = host.replace(/^\[|\]$/g, "").toLowerCase();
-  if (!LOOPBACK.has(bare2)) throw new Error(`refusing non-loopback DevTools host "${host}" (only 127.0.0.1, ::1 and localhost are allowed)`);
-  return bare2;
+  const bare3 = host.replace(/^\[|\]$/g, "").toLowerCase();
+  if (!LOOPBACK.has(bare3)) throw new Error(`refusing non-loopback DevTools host "${host}" (only 127.0.0.1, ::1 and localhost are allowed)`);
+  return bare3;
 }
 function loopbackSocketUrl(wsUrl) {
   let url;
@@ -4403,8 +5632,8 @@ function checkPort(port, input) {
   return port;
 }
 function dialHost(host) {
-  const bare2 = assertLoopback(host);
-  return bare2 === "localhost" ? "127.0.0.1" : bare2;
+  const bare3 = assertLoopback(host);
+  return bare3 === "localhost" ? "127.0.0.1" : bare3;
 }
 async function http(method, port, host, path, timeoutMs = REQUEST_TIMEOUT_MS) {
   const { request } = await import("http");
@@ -4469,7 +5698,7 @@ var init_discovery = __esm({
   }
 });
 function browserHome() {
-  return env("BROWSER_DIR") ?? brand().browserDir ?? join9(homedir2(), `.${brand().name}`, "browser");
+  return env("BROWSER_DIR") ?? brand().browserDir ?? join10(homedir2(), `.${brand().name}`, "browser");
 }
 function checkName(name) {
   if (!PROFILE_NAME.test(name) || name === "." || name === "..") {
@@ -4478,14 +5707,14 @@ function checkName(name) {
 }
 function profileDir(name = "default") {
   checkName(name);
-  return join9(browserHome(), "profiles", name);
+  return join10(browserHome(), "profiles", name);
 }
 function profileKindFile(name = "default") {
-  return join9(profileDir(name), `.${brand().name}-kind`);
+  return join10(profileDir(name), `.${brand().name}-kind`);
 }
 function readProfileKind(name = "default") {
   try {
-    const kind = readFileSync8(profileKindFile(name), "utf8").trim();
+    const kind = readFileSync9(profileKindFile(name), "utf8").trim();
     return isBrowserKind(kind) ? kind : void 0;
   } catch {
     return void 0;
@@ -4493,17 +5722,17 @@ function readProfileKind(name = "default") {
 }
 function writeProfileKind(name, kind) {
   ensurePrivateDir(profileDir(name));
-  writeFileSync5(profileKindFile(name), `${kind}
+  writeFileSync7(profileKindFile(name), `${kind}
 `, { mode: 384 });
 }
 function profileKeychainFile(name = "default") {
-  return join9(profileDir(name), `.${brand().name}-keychain`);
+  return join10(profileDir(name), `.${brand().name}-keychain`);
 }
 function hasSystemKeyring(platform2 = process.platform, home = homedir2(), environment = process.env) {
-  if (platform2 === "darwin") return MAC_KEYCHAINS.some((parts) => existsSync6(join9(home, ...parts)));
+  if (platform2 === "darwin") return MAC_KEYCHAINS.some((parts) => existsSync6(join10(home, ...parts)));
   if (platform2 !== "linux") return true;
   if (environment.DBUS_SESSION_BUS_ADDRESS) return true;
-  return !!environment.XDG_RUNTIME_DIR && existsSync6(join9(environment.XDG_RUNTIME_DIR, "bus"));
+  return !!environment.XDG_RUNTIME_DIR && existsSync6(join10(environment.XDG_RUNTIME_DIR, "bus"));
 }
 function keyringArgs(name, platform2, hasKeyring, home = homedir2()) {
   if (platform2 === "linux") return hasKeyring ? [] : ["--password-store=basic"];
@@ -4513,21 +5742,21 @@ function keyringArgs(name, platform2, hasKeyring, home = homedir2()) {
   if (existsSync6(file)) return flag;
   if (hasKeyring) return [];
   const dir = profileDir(name);
-  if (existsSync6(join9(dir, "Local State")) && !realish(dir).startsWith(realish(home) + sep)) {
+  if (existsSync6(join10(dir, "Local State")) && !realish(dir).startsWith(realish(home) + sep)) {
     throw new UsageError(
       `the profile "${name}" (${dir}) holds logins encrypted with a macOS keychain, and HOME=${home} has none: run with the HOME it was made in, or use another profile (\`--profile\`)`
     );
   }
-  writeFileSync5(file, "mock\n", { mode: 384 });
+  writeFileSync7(file, "mock\n", { mode: 384 });
   return flag;
 }
 function ensurePrivateDir(path) {
   try {
-    mkdirSync4(path, { recursive: true, mode: 448 });
+    mkdirSync5(path, { recursive: true, mode: 448 });
   } catch (e) {
     if (e.code !== "EEXIST") throw e;
   }
-  const st = lstatSync2(path);
+  const st = lstatSync4(path);
   if (st.isSymbolicLink()) throw new Error(`${path} is a symbolic link`);
   if (!st.isDirectory()) throw new Error(`${path} is not a directory`);
   if (typeof process.getuid === "function" && st.uid !== process.getuid()) {
@@ -4543,7 +5772,7 @@ function realish(path) {
     return realpathSync(p);
   } catch {
     const parent = resolve4(p, "..");
-    return parent === p ? p : join9(realish(parent), basename3(p));
+    return parent === p ? p : join10(realish(parent), basename5(p));
   }
 }
 var PROFILE_NAME;
@@ -4568,18 +5797,18 @@ function checkTargetId(id) {
 }
 function readJson2(path) {
   try {
-    return JSON.parse(readFileSync9(path, "utf8"));
+    return JSON.parse(readFileSync10(path, "utf8"));
   } catch {
     return null;
   }
 }
 function writeJson(dir, name, value) {
   ensurePrivateDir(dir);
-  writeFileAtomic(join10(dir, name), `${JSON.stringify(value)}
+  writeFileAtomic(join11(dir, name), `${JSON.stringify(value)}
 `, FILE_MODE);
 }
 function readSession(o) {
-  const v = readJson2(join10(homeOf(o), "session.json"));
+  const v = readJson2(join11(homeOf(o), "session.json"));
   if (!isObj(v) || v.version !== 1 || typeof v.port !== "number" || typeof v.targetId !== "string") return null;
   return v;
 }
@@ -4589,16 +5818,16 @@ function writeSession(s, o) {
 }
 function clearSession(o) {
   if (isNoWrite()) return;
-  rmSync5(join10(homeOf(o), "session.json"), { force: true });
+  rmSync5(join11(homeOf(o), "session.json"), { force: true });
 }
 function clearRefs(targetId, o) {
   const id = targetId === void 0 ? void 0 : checkTargetId(targetId);
   if (isNoWrite()) return;
-  const dir = join10(homeOf(o), "refs");
-  rmSync5(id === void 0 ? dir : join10(dir, `${id}.json`), { recursive: true, force: true });
+  const dir = join11(homeOf(o), "refs");
+  rmSync5(id === void 0 ? dir : join11(dir, `${id}.json`), { recursive: true, force: true });
 }
 function clearNetwork(targetId, o) {
-  const path = targetId === void 0 ? join10(homeOf(o), "network") : networkFile(targetId, o);
+  const path = targetId === void 0 ? join11(homeOf(o), "network") : networkFile(targetId, o);
   if (isNoWrite()) return;
   rmSync5(path, { recursive: true, force: true });
 }
@@ -4612,7 +5841,7 @@ function pidAlive(pid) {
 }
 function readOrNull(path) {
   try {
-    return readFileSync9(path, "utf8");
+    return readFileSync10(path, "utf8");
   } catch {
     return null;
   }
@@ -4653,7 +5882,7 @@ function moveAsideStale(path, judged, token) {
   try {
     if (readOrNull(aside) === judged) return;
     try {
-      linkSync(aside, path);
+      linkSync2(aside, path);
     } catch (e) {
       if (e.code !== "EEXIST") throw e;
     }
@@ -4663,7 +5892,7 @@ function moveAsideStale(path, judged, token) {
 }
 function holds(path, token) {
   try {
-    const held = JSON.parse(readFileSync9(path, "utf8"));
+    const held = JSON.parse(readFileSync10(path, "utf8"));
     return held.pid === process.pid && held.token === token;
   } catch {
     return false;
@@ -4675,7 +5904,7 @@ async function withBrowserLock(fn, opts = {}) {
   const { now, sleep: sleep2 } = opts.deps ?? realDeps;
   const dir = homeOf(opts);
   ensurePrivateDir(dir);
-  const path = join10(dir, "lock");
+  const path = join11(dir, "lock");
   const token = randomUUID2();
   const stamp2 = () => JSON.stringify({ pid: process.pid, at: now(), token });
   const deadline = now() + waitMs;
@@ -4733,7 +5962,7 @@ var init_state = __esm({
     FILE_MODE = 384;
     homeOf = (o) => o?.home ?? browserHome();
     isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
-    networkFile = (targetId, o) => join10(homeOf(o), "network", `${checkTargetId(targetId)}.jsonl`);
+    networkFile = (targetId, o) => join11(homeOf(o), "network", `${checkTargetId(targetId)}.jsonl`);
     realDeps = {
       now: () => Date.now(),
       sleep: (ms) => new Promise((r) => setTimeout(r, ms))
@@ -4783,7 +6012,7 @@ function extensionDirs(raw) {
     } catch {
     }
     if (!isDir) throw new UsageError(`${name}: no such directory: ${dir}`);
-    if (!existsSync8(join11(dir, "manifest.json"))) {
+    if (!existsSync8(join12(dir, "manifest.json"))) {
       throw new UsageError(`${name}: ${dir} has no manifest.json \u2014 name the unpacked extension's own folder, the one that holds manifest.json`);
     }
     return dir;
@@ -4852,7 +6081,7 @@ function wantedKind(deps, kind, profile) {
 }
 async function launch(deps, binary, profile, headless, kind, quiet) {
   const wanted = binary ? void 0 : wantedKind(deps, kind, profile);
-  const found = binary ? { kind: kindOf(binary), path: binary } : deps.detectBrowser(wanted);
+  const found = binary ? { kind: kindOf2(binary), path: binary } : deps.detectBrowser(wanted);
   if (!found && wanted) throw new UsageError(`no ${wanted} found: install it, or name its executable with ${envName("BROWSER_BIN")}`);
   if (!found) {
     throw new Error(`no Chrome, Brave, Chromium or Edge found: install one, or set ${envName("BROWSER_BIN")} to the browser's executable`);
@@ -4860,17 +6089,17 @@ async function launch(deps, binary, profile, headless, kind, quiet) {
   const bin = found.path;
   const dir = profileDir(profile);
   ensurePrivateDir(browserHome());
-  ensurePrivateDir(join12(browserHome(), "profiles"));
+  ensurePrivateDir(join13(browserHome(), "profiles"));
   ensurePrivateDir(dir);
-  const portFile = join12(dir, "DevToolsActivePort");
+  const portFile = join13(dir, "DevToolsActivePort");
   const running = await readActivePort(deps, portFile);
   if (running && await isSameBrowser(deps, running.port, "127.0.0.1", running.path)) {
     return { host: "127.0.0.1", port: running.port, launchedByUs: true, profile, headless };
   }
   const owner = readProfileKind(profile);
   if (owner && owner !== found.kind) {
-    const named2 = binary !== void 0 || !!deps.env("BROWSER_BIN");
-    const hint = named2 ? `; ${envName("BROWSER_BIN")} names a ${found.kind} binary` : `, or ${owner} (\`--browser-kind ${owner}\`)`;
+    const named22 = binary !== void 0 || !!deps.env("BROWSER_BIN");
+    const hint = named22 ? `; ${envName("BROWSER_BIN")} names a ${found.kind} binary` : `, or ${owner} (\`--browser-kind ${owner}\`)`;
     throw new UsageError(
       `the profile "${profile}" belongs to ${owner} (its logins are encrypted for that browser), not ${found.kind}: use a profile of its own (\`--profile ${found.kind}\`)${hint}`
     );
@@ -5025,6 +6254,11 @@ function assertOpenableUrl(url) {
     }
   }
   if (!ok) throw new UsageError(`only http(s) URLs (and about:blank) can be opened \u2014 use \`${brand().cli} extract <path>\` for local files`);
+  assertOnline(u);
+}
+function assertOnline(url) {
+  const offline = offlineRefusal(url);
+  if (offline) throw new UsageError(offline);
 }
 async function createTarget(cdp, opts = {}) {
   const params = { url: "about:blank", ...opts.background ? { background: true } : {}, ...opts.window ? { newWindow: true, ...opts.window } : {} };
@@ -5107,6 +6341,7 @@ function forget(targetIds, all) {
   }
 }
 async function openBrowserSession(opts = {}) {
+  if (opts.url !== void 0) assertOpenableUrl(opts.url);
   const deps = browserDeps(opts.deps);
   const endpoint = await resolveEndpoint({ ...opts, deps, quiet: opts.quiet ?? opts.scratch === true });
   const saved = readSession();
@@ -5156,6 +6391,7 @@ var init_session = __esm({
   "src/browser/session.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
     init_cli_kit();
     init_cdp();
     init_deps();
@@ -5348,6 +6584,7 @@ var init_session = __esm({
         const seen = [];
         let wake;
         let closed = false;
+        let gone = false;
         let leaving = false;
         let cancelled = false;
         const push = (e) => {
@@ -5383,8 +6620,15 @@ var init_session = __esm({
           closed = true;
           wake?.();
         });
+        const onDetached = (p) => {
+          if (p?.sessionId !== page.sessionId) return;
+          gone = true;
+          wake?.();
+        };
+        this.cdp.on("Target.detachedFromTarget", onDetached);
         return {
           stop: () => {
+            this.cdp.off("Target.detachedFromTarget", onDetached);
             for (const [method, h] of handlers) page.off(method, h);
             offClose();
           },
@@ -5400,6 +6644,7 @@ var init_session = __esm({
               if (hit3) resolve10(hit3);
               else if (cancelled) reject(new Error(`${cancelledWhat} was cancelled: the page asked to confirm leaving it (beforeunload), and that was declined`));
               else if (closed) reject(new Error("the browser connection closed while waiting for the page to load"));
+              else if (gone) reject(new CdpError("Page.navigate", SESSION_GONE, "the tab went away while the page was loading"));
               else return;
               clearTimeout(timer);
               wake = void 0;
@@ -5483,6 +6728,7 @@ var init_session = __esm({
         const h = await this.page.send("Page.getNavigationHistory");
         const entry = h.entries[h.currentIndex + step];
         if (!entry) throw new Error(step < 0 ? "no previous page in this tab's history" : "no next page in this tab's history");
+        assertOnline(entry.url ?? "");
         return this.settle(
           step < 0 ? "going back" : "going forward",
           (t) => this.page.send("Page.navigateToHistoryEntry", { entryId: entry.id }, { timeoutMs: t }),
@@ -5495,7 +6741,8 @@ var init_session = __esm({
       forward(opts = {}) {
         return this.history(1, opts.timeoutMs);
       }
-      reload(opts = {}) {
+      async reload(opts = {}) {
+        if (cacheMode().offline) assertOnline(await this.currentUrl());
         return this.settle("reloading", (t) => this.page.send("Page.reload", void 0, { timeoutMs: t }), opts.timeoutMs);
       }
       // --- tabs --------------------------------------------------------------------
@@ -5537,6 +6784,20 @@ var init_session = __esm({
         });
         await this.deps.discovery.activateTarget(this.port, targetId, this.host);
         this.save();
+      }
+      /**
+       * Pick up a scratch tab whose session the browser dropped (isSessionGone): the
+       * same tab when it is still there, else a blank new one. Returns whether it
+       * holds a page already.
+       */
+      async reattach() {
+        const pages = await this.deps.discovery.listPages(this.port, this.host);
+        const same = pages.find((p) => p.id === this.targetId);
+        const targetId = same ? this.targetId : await createTarget(this.cdp, { background: !this.headless });
+        this.current = { ...this.current, targetId };
+        const sessionId = await attachPage(this.cdp, targetId);
+        this.current = { targetId, sessionId, page: this.cdp.session(sessionId) };
+        return same !== void 0 && same.url !== "" && same.url !== "about:blank";
       }
       async selectTab(id) {
         const tab = pick(await this.listTabs(), id);
@@ -5607,569 +6868,6 @@ var init_session = __esm({
         };
       }
     };
-  }
-});
-var AMBIGUOUS_TYPES;
-var init_mime = __esm({
-  "src/mime.ts"() {
-    "use strict";
-    AMBIGUOUS_TYPES = /* @__PURE__ */ new Set([
-      "",
-      "application/octet-stream",
-      "binary/octet-stream",
-      "application/x-download",
-      "application/force-download",
-      "application/download",
-      "application/unknown",
-      "application/zip",
-      "application/x-zip-compressed"
-    ]);
-  }
-});
-function bomEncoding(bytes) {
-  if (bytes.length >= 3 && bytes[0] === 239 && bytes[1] === 187 && bytes[2] === 191) return { encoding: "utf-8", skip: 3 };
-  if (bytes.length >= 2 && bytes[0] === 255 && bytes[1] === 254) return { encoding: "utf-16le", skip: 2 };
-  if (bytes.length >= 2 && bytes[0] === 254 && bytes[1] === 255) return { encoding: "utf-16be", skip: 2 };
-  return void 0;
-}
-function charsetFromContentType(contentType) {
-  return CHARSET_IN_CONTENT_TYPE.exec(contentType ?? "")?.[1]?.toLowerCase();
-}
-function prescanLabel(label) {
-  const lower = label.toLowerCase();
-  if (UTF16_LABELS.has(lower)) return "utf-8";
-  return lower === "x-user-defined" ? "windows-1252" : lower;
-}
-function metaAttributes(tag) {
-  const attrs = /* @__PURE__ */ new Map();
-  for (const m of tag.slice(5).matchAll(TAG_ATTRIBUTE)) {
-    const value = m[2] ?? m[3] ?? m[4];
-    const name = m[1].toLowerCase();
-    if (value !== void 0 && !attrs.has(name)) attrs.set(name, value);
-  }
-  return attrs;
-}
-function charsetFromHtml(head2) {
-  for (const [tag] of head2.slice(0, 4096).matchAll(META_TAG)) {
-    const attrs = metaAttributes(tag);
-    const direct = attrs.get("charset")?.trim();
-    if (direct) return prescanLabel(direct);
-    if (attrs.get("http-equiv")?.trim().toLowerCase() !== "content-type") continue;
-    const pragma = charsetFromContentType(attrs.get("content") ?? "");
-    if (pragma) return prescanLabel(pragma);
-  }
-  return void 0;
-}
-function charsetFromXmlDeclaration(bytes) {
-  const label = XML_DECLARATION.exec(bytes.subarray(0, 256).toString("latin1"))?.[1];
-  return label ? prescanLabel(label) : void 0;
-}
-function readsAsUtf8(text) {
-  let valid = 0;
-  let replaced = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    if (c < 128 || c >= 56320 && c <= 57343) continue;
-    if (c === 65533) replaced++;
-    else valid++;
-  }
-  return valid > replaced;
-}
-function decodeUtf8OrCp1252(bytes) {
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let text;
-  try {
-    text = decoder.decode(bytes, { stream: true });
-  } catch {
-    const lenient = new TextDecoder("utf-8").decode(bytes);
-    return readsAsUtf8(lenient) ? lenient : decodeCp1252(bytes);
-  }
-  try {
-    return text + decoder.decode();
-  } catch {
-    return /[\x80-\uffff]/.test(text) ? text : decodeCp1252(bytes);
-  }
-}
-function decodeBody(bytes, contentType = "") {
-  const bom = bomEncoding(bytes);
-  if (bom) return decodeWith(bytes.subarray(bom.skip), bom.encoding);
-  const declared = charsetFromContentType(contentType);
-  if (declared && !isUtf8Label(declared)) return decodeWith(bytes, declared);
-  if (declared) return bytes.toString("utf8");
-  const mime = contentType.split(";")[0].trim().toLowerCase();
-  const own = charsetFromXmlDeclaration(bytes) ?? (SNIFFABLE_MIME.has(mime) ? charsetFromHtml(bytes.subarray(0, 4096).toString("latin1")) : void 0);
-  if (own && !isUtf8Label(own)) return decodeWith(bytes, own);
-  return decodeUtf8OrCp1252(bytes);
-}
-function decodeCp1252(bytes) {
-  return bytes.toString("latin1").replace(CP1252_C1_RANGE, cp1252C1);
-}
-function decodeWith(bytes, encoding) {
-  if (CP1252_LABELS.has(encoding)) return decodeCp1252(bytes);
-  try {
-    return new TextDecoder(encoding, { fatal: false }).decode(bytes);
-  } catch {
-    return bytes.toString("utf8");
-  }
-}
-var CHARSET_IN_CONTENT_TYPE;
-var UTF16_LABELS;
-var META_TAG;
-var TAG_ATTRIBUTE;
-var XML_DECLARATION;
-var isUtf8Label;
-var SNIFFABLE_MIME;
-var CP1252_C1;
-var CP1252_LABELS;
-var CP1252_C1_RANGE;
-var cp1252C1;
-var init_charset = __esm({
-  "src/charset.ts"() {
-    "use strict";
-    init_mime();
-    CHARSET_IN_CONTENT_TYPE = /charset\s*=\s*["']?([a-z0-9_:.+-]+)/i;
-    UTF16_LABELS = /* @__PURE__ */ new Set(["utf-16", "utf-16le", "utf-16be", "unicode", "unicodefeff", "unicodefffe", "ucs-2", "csunicode", "iso-10646-ucs-2"]);
-    META_TAG = /<meta\b(?:[^>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*(?:>|$)/gi;
-    TAG_ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)(?:"|$)|'([^']*)(?:'|$)|([^\s"'=<>`]+)))?/g;
-    XML_DECLARATION = /^\s*<\?xml\b[^>]*?\bencoding\s*=\s*["']([A-Za-z0-9._:-]+)["']/;
-    isUtf8Label = (label) => label === "utf-8" || label === "utf8";
-    SNIFFABLE_MIME = /* @__PURE__ */ new Set(["text/html", "application/xhtml+xml", ...AMBIGUOUS_TYPES]);
-    CP1252_C1 = [
-      8364,
-      129,
-      8218,
-      402,
-      8222,
-      8230,
-      8224,
-      8225,
-      710,
-      8240,
-      352,
-      8249,
-      338,
-      141,
-      381,
-      143,
-      144,
-      8216,
-      8217,
-      8220,
-      8221,
-      8226,
-      8211,
-      8212,
-      732,
-      8482,
-      353,
-      8250,
-      339,
-      157,
-      382,
-      376
-    ];
-    CP1252_LABELS = /* @__PURE__ */ new Set([
-      "windows-1252",
-      "cp1252",
-      "cp-1252",
-      "x-cp1252",
-      "ansi_x3.4-1968",
-      "iso-8859-1",
-      "iso8859-1",
-      "latin1",
-      "l1",
-      "us-ascii",
-      "ascii"
-    ]);
-    CP1252_C1_RANGE = /[\x80-\x9f]/g;
-    cp1252C1 = (c) => String.fromCharCode(CP1252_C1[c.charCodeAt(0) - 128]);
-  }
-});
-function numericChar(n) {
-  if (n >= 128 && n <= 159) return String.fromCodePoint(CP1252_C1[n - 128]);
-  if (n === 0 || !(n <= 1114111) || n >= 55296 && n <= 57343) return "\uFFFD";
-  return charFor(n);
-}
-function decodeEntities(s) {
-  return s.replace(ENTITY_RE, (m, ref) => {
-    if (ref[0] !== "#") return ENTITY_BY_NAME.get(ref) ?? m;
-    return numericChar(ref[1] === "x" || ref[1] === "X" ? Number.parseInt(ref.slice(2), 16) : Number(ref.slice(1)));
-  });
-}
-var NAMED;
-var INVISIBLE;
-var charFor;
-var ENTITY_BY_NAME;
-var ENTITY_RE;
-var init_entities = __esm({
-  "src/entities.ts"() {
-    "use strict";
-    init_charset();
-    NAMED = `
-  quot 22 amp 26 apos 27 lt 3c gt 3e QUOT 22 AMP 26 LT 3c GT 3e COPY a9 REG ae
-  nbsp a0 iexcl a1 cent a2 pound a3 curren a4 yen a5 brvbar a6 sect a7 uml a8 copy a9 ordf aa laquo ab not ac shy ad reg ae macr af
-  deg b0 plusmn b1 sup2 b2 sup3 b3 acute b4 micro b5 para b6 middot b7 cedil b8 sup1 b9 ordm ba raquo bb frac14 bc frac12 bd frac34 be iquest bf
-  Agrave c0 Aacute c1 Acirc c2 Atilde c3 Auml c4 Aring c5 AElig c6 Ccedil c7 Egrave c8 Eacute c9 Ecirc ca Euml cb Igrave cc Iacute cd Icirc ce Iuml cf
-  ETH d0 Ntilde d1 Ograve d2 Oacute d3 Ocirc d4 Otilde d5 Ouml d6 times d7 Oslash d8 Ugrave d9 Uacute da Ucirc db Uuml dc Yacute dd THORN de szlig df
-  agrave e0 aacute e1 acirc e2 atilde e3 auml e4 aring e5 aelig e6 ccedil e7 egrave e8 eacute e9 ecirc ea euml eb igrave ec iacute ed icirc ee iuml ef
-  eth f0 ntilde f1 ograve f2 oacute f3 ocirc f4 otilde f5 ouml f6 divide f7 oslash f8 ugrave f9 uacute fa ucirc fb uuml fc yacute fd thorn fe yuml ff
-  OElig 152 oelig 153 Scaron 160 scaron 161 Yuml 178 fnof 192 circ 2c6 tilde 2dc
-  Alpha 391 Beta 392 Gamma 393 Delta 394 Epsilon 395 Zeta 396 Eta 397 Theta 398 Iota 399 Kappa 39a Lambda 39b Mu 39c Nu 39d Xi 39e Omicron 39f
-  Pi 3a0 Rho 3a1 Sigma 3a3 Tau 3a4 Upsilon 3a5 Phi 3a6 Chi 3a7 Psi 3a8 Omega 3a9
-  alpha 3b1 beta 3b2 gamma 3b3 delta 3b4 epsilon 3b5 zeta 3b6 eta 3b7 theta 3b8 iota 3b9 kappa 3ba lambda 3bb mu 3bc nu 3bd xi 3be omicron 3bf
-  pi 3c0 rho 3c1 sigmaf 3c2 sigma 3c3 tau 3c4 upsilon 3c5 phi 3c6 chi 3c7 psi 3c8 omega 3c9 thetasym 3d1 upsih 3d2 piv 3d6
-  ensp 2002 emsp 2003 thinsp 2009 zwnj 200c zwj 200d lrm 200e rlm 200f ndash 2013 mdash 2014 lsquo 2018 rsquo 2019 sbquo 201a
-  ldquo 201c rdquo 201d bdquo 201e dagger 2020 Dagger 2021 bull 2022 hellip 2026 permil 2030 prime 2032 Prime 2033 lsaquo 2039 rsaquo 203a
-  oline 203e frasl 2044 euro 20ac image 2111 weierp 2118 real 211c trade 2122 alefsym 2135
-  larr 2190 uarr 2191 rarr 2192 darr 2193 harr 2194 crarr 21b5 lArr 21d0 uArr 21d1 rArr 21d2 dArr 21d3 hArr 21d4
-  forall 2200 part 2202 exist 2203 empty 2205 nabla 2207 isin 2208 notin 2209 ni 220b prod 220f sum 2211 minus 2212 lowast 2217 radic 221a
-  prop 221d infin 221e ang 2220 and 2227 or 2228 cap 2229 cup 222a int 222b there4 2234 sim 223c cong 2245 asymp 2248 ne 2260 equiv 2261
-  le 2264 ge 2265 sub 2282 sup 2283 nsub 2284 sube 2286 supe 2287 oplus 2295 otimes 2297 perp 22a5 sdot 22c5
-  lceil 2308 rceil 2309 lfloor 230a rfloor 230b lang 27e8 rang 27e9 loz 25ca spades 2660 clubs 2663 hearts 2665 diams 2666
-`;
-    INVISIBLE = /* @__PURE__ */ new Set([173, 8203, 8204, 8205, 8206, 8207, 8288, 65279]);
-    charFor = (cp) => INVISIBLE.has(cp) ? "" : String.fromCodePoint(cp);
-    ENTITY_BY_NAME = /* @__PURE__ */ new Map();
-    {
-      const parts = NAMED.trim().split(/\s+/);
-      for (let i = 0; i < parts.length; i += 2) ENTITY_BY_NAME.set(parts[i], charFor(Number.parseInt(parts[i + 1], 16)));
-      ENTITY_BY_NAME.set("nbsp", " ");
-    }
-    ENTITY_RE = /&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/g;
-  }
-});
-function closeTagRe(name) {
-  let re = CLOSE_TAG_RE.get(name);
-  if (!re) CLOSE_TAG_RE.set(name, re = new RegExp(`</${name}\\s*>`, "gi"));
-  return re;
-}
-function htmlAttributes(tag) {
-  const attrs = /* @__PURE__ */ new Map();
-  for (const m of tag.matchAll(/(?<![^\s"'<>/=])([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g)) {
-    const name = m[1].toLowerCase();
-    if (!attrs.has(name)) attrs.set(name, m[2] ?? m[3] ?? m[4] ?? "");
-  }
-  return attrs;
-}
-function implicitHeadEnd(html, from2) {
-  const re = new RegExp(TAG_RE.source, "g");
-  re.lastIndex = from2;
-  let m;
-  while (m = re.exec(html)) {
-    const tag = m[0];
-    if (tag[1] === "/" || tag[1] === "!" || tag[1] === "?") continue;
-    const name = tagName(tag);
-    if (!HEAD_CONTENT.has(name)) return m.index;
-    if (!HEAD_RAW.has(name) || tag.endsWith("/>")) continue;
-    const close = closeTagRe(name);
-    close.lastIndex = re.lastIndex;
-    const c = close.exec(html);
-    if (!c) return -1;
-    re.lastIndex = c.index + c[0].length;
-  }
-  return -1;
-}
-function dropElements(html, names, toEof = /* @__PURE__ */ new Set()) {
-  if (!new RegExp(`<!--|<(?:${names.join("|")})(?=[\\s/>])`, "i").test(html)) return html;
-  const drop = new Set(names);
-  const open2 = new RegExp(`<!--|${TAG_RE.source}|<(${names.join("|")})(?=[\\s/>])`, "gi");
-  const unclosed = /* @__PURE__ */ new Set();
-  const noClose = /* @__PURE__ */ new Set();
-  let out2 = "";
-  let last = 0;
-  let m;
-  while (m = open2.exec(html)) {
-    const tag = m[0];
-    const name = m[1]?.toLowerCase() ?? (tag === "<!--" ? "!--" : tag[1] === "/" ? "" : tagName(tag));
-    const opaque = !drop.has(name) && RCDATA_ELEMENTS.has(name);
-    if (name !== "!--" && !drop.has(name) && !opaque || unclosed.has(name)) continue;
-    let end;
-    if (!m[1] && SELF_CLOSING_FOREIGN.has(name) && tag.endsWith("/>")) {
-      end = m.index + tag.length;
-    } else if (name === "!--") {
-      const close = html.indexOf("-->", m.index + 2);
-      end = close < 0 ? -1 : close + 3;
-    } else {
-      let c = null;
-      if (!noClose.has(name)) {
-        const close = closeTagRe(name);
-        close.lastIndex = open2.lastIndex;
-        c = close.exec(html);
-        if (!c) noClose.add(name);
-      }
-      end = c ? c.index + c[0].length : toEof.has(name) ? html.length : name === "head" ? implicitHeadEnd(html, open2.lastIndex) : -1;
-    }
-    if (end < 0) {
-      unclosed.add(name);
-      continue;
-    }
-    if (!opaque) {
-      out2 += html.slice(last, m.index) + " ";
-      last = end;
-    }
-    open2.lastIndex = end;
-  }
-  return last === 0 ? html : out2 + html.slice(last);
-}
-function balancedRegions(html, tag, isCandidate) {
-  const re = new RegExp(`<${tag}(?=[\\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>|</${tag}\\s*>`, "gi");
-  const stack = [];
-  const out2 = [];
-  let m;
-  while (m = re.exec(html)) {
-    if (m[0][1] === "/") {
-      const top = stack.pop();
-      if (top?.open) out2.push({ start: top.start, end: m.index, from: top.from, to: re.lastIndex, open: top.open });
-    } else {
-      stack.push({ start: re.lastIndex, from: m.index, open: isCandidate(m[0]) ? m[0] : void 0 });
-    }
-  }
-  return out2;
-}
-function dropLandmarks(html, roles) {
-  const role = `\\srole\\s*=\\s*["']?(?:${roles.join("|")})(?=["'\\s/>])`;
-  const hasRole = new RegExp(role, "i");
-  const names = /* @__PURE__ */ new Set();
-  for (const m of html.matchAll(new RegExp(`<([a-zA-Z][a-zA-Z0-9-]*)(?=[\\s/>])[^<>]*${role}`, "gi"))) names.add(m[1].toLowerCase());
-  if (!names.size) return html;
-  const regions = [...names].flatMap((name) => balancedRegions(html, name, (open2) => hasRole.test(open2))).sort((a, b) => a.from - b.from);
-  let out2 = "";
-  let last = 0;
-  for (const r of regions) {
-    if (r.from < last) continue;
-    out2 += `${html.slice(last, r.from)} `;
-    last = r.to;
-  }
-  return last === 0 ? html : out2 + html.slice(last);
-}
-function dropLanguageSelectors(html) {
-  let seen = 0;
-  for (let i = html.indexOf("hreflang"); i >= 0 && seen < MIN_LANGUAGE_LINKS; i = html.indexOf("hreflang", i + 8)) seen++;
-  if (seen < MIN_LANGUAGE_LINKS) return html;
-  const totals = { links: 0, lang: 0, text: 0, blocks: 0 };
-  const stack = [];
-  const open2 = /* @__PURE__ */ new Map();
-  const done = [];
-  let inLangLink = false;
-  let last = 0;
-  const re = new RegExp(TAG_RE.source, "g");
-  let m;
-  while (m = re.exec(html)) {
-    if (!inLangLink) totals.text += countVisible(html, last, m.index);
-    last = re.lastIndex;
-    const tag = m[0];
-    const closing = tag[1] === "/";
-    const name = tagName(tag);
-    if (name === "a") {
-      if (closing) inLangLink = false;
-      else {
-        totals.links++;
-        if (HREFLANG_ATTR.test(tag)) {
-          totals.lang++;
-          inLangLink = true;
-        }
-      }
-    } else if (!closing && SELECTOR_BLOCKERS.has(name)) totals.blocks++;
-    if (!SELECTOR_CONTAINERS.has(name)) continue;
-    if (!closing) {
-      if (tag.endsWith("/>")) continue;
-      stack.push({ name, node: { from: m.index, to: -1, links: 0, lang: 0, text: 0, blocks: 0, parent: stack.at(-1)?.node }, at: { ...totals } });
-      open2.set(name, (open2.get(name) ?? 0) + 1);
-      continue;
-    }
-    if (!open2.get(name)) continue;
-    let i = stack.length - 1;
-    while (stack[i].name !== name) i--;
-    for (let j = i; j < stack.length; j++) open2.set(stack[j].name, open2.get(stack[j].name) - 1);
-    const { node, at: at2 } = stack[i];
-    stack.length = i;
-    Object.assign(node, {
-      to: re.lastIndex,
-      links: totals.links - at2.links,
-      lang: totals.lang - at2.lang,
-      text: totals.text - at2.text,
-      blocks: totals.blocks - at2.blocks
-    });
-    done.push(node);
-  }
-  const isSelector = (n) => !!n && n.to >= 0 && n.lang >= MIN_LANGUAGE_LINKS && n.lang * 2 > n.links && n.blocks === 0 && n.text <= MAX_SELECTOR_TEXT;
-  const outermost = /* @__PURE__ */ new Map();
-  const targets = /* @__PURE__ */ new Set();
-  for (let k = done.length - 1; k >= 0; k--) {
-    const n = done[k];
-    if (!isSelector(n)) continue;
-    const top = isSelector(n.parent) ? outermost.get(n.parent) ?? n.parent : n;
-    outermost.set(n, top);
-    targets.add(top);
-  }
-  if (!targets.size) return html;
-  let out2 = "";
-  let at = 0;
-  for (const r of [...targets].sort((a, b) => a.from - b.from)) {
-    if (r.from < at) continue;
-    out2 += `${html.slice(at, r.from)} `;
-    at = r.to;
-  }
-  return out2 + html.slice(at);
-}
-function countVisible(html, from2, to) {
-  let n = 0;
-  for (let i = from2; i < to; i++) {
-    const c = html.charCodeAt(i);
-    if (c > 32) n++;
-  }
-  return n;
-}
-function firstElementText(html, name) {
-  const open2 = new RegExp(`<${name}(?=[\\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>`, "i").exec(html);
-  if (!open2) return void 0;
-  const close = closeTagRe(name);
-  close.lastIndex = open2.index + open2[0].length;
-  const c = close.exec(html);
-  if (!c) return void 0;
-  const inner = html.slice(open2.index + open2[0].length, c.index).replace(TAG_RE, (tag) => INLINE_TAGS.has(tagName(tag)) ? "" : " ");
-  return decodeEntities(inner).replace(/\s+/g, " ").trim() || void 0;
-}
-function metaContent(html, keys) {
-  const found = /* @__PURE__ */ new Map();
-  for (const m of html.matchAll(/<meta(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
-    const attrs = htmlAttributes(m[0]);
-    const key = (attrs.get("property") ?? attrs.get("name"))?.toLowerCase();
-    const value = attrs.get("content")?.trim();
-    if (key && value && keys.includes(key) && !found.has(key)) found.set(key, decodeEntities(value).replace(/\s+/g, " ").trim());
-  }
-  return keys.map((k) => found.get(k)).find(Boolean);
-}
-function canonicalHref(clean3) {
-  const end = clean3.search(/<\/head\s*>|<body(?=[\s/>])/i);
-  const head2 = end < 0 ? clean3 : clean3.slice(0, end);
-  let og;
-  for (const m of head2.matchAll(/<(link|meta)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi)) {
-    const attrs = htmlAttributes(m[0]);
-    if (m[1].toLowerCase() === "link") {
-      const href = attrs.get("href")?.trim();
-      if (href && (attrs.get("rel") ?? "").toLowerCase().split(/\s+/).includes("canonical")) return decodeEntities(href);
-    } else if (og === void 0 && attrs.get("property")?.toLowerCase() === "og:url") {
-      og = attrs.get("content")?.trim() || void 0;
-    }
-  }
-  return og && decodeEntities(og);
-}
-var BLOCK_TAGS;
-var INLINE_TAGS;
-var TAG_RE;
-var LOOSE_TAG_RE;
-var tagName;
-var CLOSE_TAG_RE;
-var RCDATA_ELEMENTS;
-var SELF_CLOSING_FOREIGN;
-var HEAD_CONTENT;
-var HEAD_RAW;
-var SELECTOR_CONTAINERS;
-var SELECTOR_BLOCKERS;
-var HREFLANG_ATTR;
-var MIN_LANGUAGE_LINKS;
-var MAX_SELECTOR_TEXT;
-var CHROME_ROLES;
-var HIDDEN_ELEMENTS;
-var CHROME_ELEMENTS;
-var RAW_TEXT_ELEMENTS;
-var METADATA_HIDDEN;
-var init_html = __esm({
-  "src/html.ts"() {
-    "use strict";
-    init_entities();
-    BLOCK_TAGS = /* @__PURE__ */ new Set([
-      "p",
-      "div",
-      "section",
-      "article",
-      "li",
-      "tr",
-      "td",
-      "th",
-      "ul",
-      "ol",
-      "pre",
-      "blockquote",
-      "table",
-      "caption",
-      "dl",
-      "dt",
-      "dd",
-      "header",
-      "footer",
-      "nav",
-      "aside",
-      "main",
-      "search",
-      "figure",
-      "figcaption",
-      "details",
-      "summary",
-      "address",
-      "form",
-      "fieldset",
-      "legend",
-      "hgroup",
-      "center",
-      "dialog",
-      "menu"
-    ]);
-    INLINE_TAGS = /* @__PURE__ */ new Set([
-      "a",
-      "abbr",
-      "acronym",
-      "b",
-      "bdi",
-      "bdo",
-      "big",
-      "cite",
-      "code",
-      "data",
-      "del",
-      "dfn",
-      "em",
-      "font",
-      "i",
-      "ins",
-      "kbd",
-      "label",
-      "mark",
-      "nobr",
-      "q",
-      "s",
-      "samp",
-      "small",
-      "span",
-      "strike",
-      "strong",
-      "sub",
-      "sup",
-      "time",
-      "tt",
-      "u",
-      "var",
-      "wbr"
-    ]);
-    TAG_RE = /<[a-zA-Z!/?][^<>"']*(?:(?:"[^"]*"|'[^']*')[^<>"']*)*>/g;
-    LOOSE_TAG_RE = /<[a-zA-Z!/?][^<>]*>/g;
-    tagName = (tag) => /^<\/?([a-zA-Z][^\s/>]*)/.exec(tag)?.[1]?.toLowerCase() ?? "";
-    CLOSE_TAG_RE = /* @__PURE__ */ new Map();
-    RCDATA_ELEMENTS = /* @__PURE__ */ new Set(["title"]);
-    SELF_CLOSING_FOREIGN = /* @__PURE__ */ new Set(["svg", "math"]);
-    HEAD_CONTENT = /* @__PURE__ */ new Set(["title", "meta", "link", "base", "style", "script", "noscript", "template"]);
-    HEAD_RAW = /* @__PURE__ */ new Set(["title", "style", "script", "noscript", "template"]);
-    SELECTOR_CONTAINERS = /* @__PURE__ */ new Set(["div", "ul", "ol", "menu", "nav", "section", "aside", "details"]);
-    SELECTOR_BLOCKERS = /* @__PURE__ */ new Set(["h1", "h2", "h3", "h4", "h5", "h6", "p", "table", "article", "main", "pre", "blockquote"]);
-    HREFLANG_ATTR = /\shreflang\s*=/i;
-    MIN_LANGUAGE_LINKS = 3;
-    MAX_SELECTOR_TEXT = 80;
-    CHROME_ROLES = ["navigation", "banner", "contentinfo"];
-    HIDDEN_ELEMENTS = ["script", "style", "noscript", "head", "svg", "template", "select", "datalist"];
-    CHROME_ELEMENTS = ["nav", "footer"];
-    RAW_TEXT_ELEMENTS = /* @__PURE__ */ new Set(["script", "style"]);
-    METADATA_HIDDEN = ["script", "style", "template", "svg"];
   }
 });
 function retryDelayMs(retryAfterMs) {
@@ -6377,7 +7075,7 @@ function markdownAgainst(html, base3, fullPage) {
   const src = withoutNul(html);
   const hidden = fullPage ? HIDDEN_ELEMENTS : [...HIDDEN_ELEMENTS, ...CHROME_ELEMENTS];
   let s = dropElements(src, hidden, RAW_TEXT_ELEMENTS);
-  if (!fullPage) s = dropLanguageSelectors(dropLandmarks(s, CHROME_ROLES));
+  if (!fullPage) s = dropInlineControls(dropLanguageSelectors(dropLandmarks(s, CHROME_ROLES)));
   const tables = /* @__PURE__ */ new Map();
   if (TABLE_OPEN.test(s)) for (const r of balancedRegions(s, "table", () => true)) tables.set(r.from, r);
   const w = new Writer();
@@ -6680,12 +7378,12 @@ var init_markdown2 = __esm({
       /** An emphasis just written that ends in punctuation, whose closing marker a letter pushed next would spoil. */
       flanked;
       text(raw) {
-        const decoded = decodeEntities(raw.includes("<") ? raw.replace(LOOSE_TAG_RE, " ") : raw).replace(HTML_SPACE, " ");
-        if (!decoded) return;
-        const core = decoded.trim();
-        if (decoded[0] === " ") this.space();
-        if (core) this.push(this.inCode() ? core : escapeText(core, { before: this.joinsBefore(decoded[0] !== " "), after: decoded[decoded.length - 1] !== " " }));
-        if (core && decoded[decoded.length - 1] === " ") this.space();
+        const decoded2 = decodeEntities(raw.includes("<") ? raw.replace(LOOSE_TAG_RE, " ") : raw).replace(HTML_SPACE, " ");
+        if (!decoded2) return;
+        const core = decoded2.trim();
+        if (decoded2[0] === " ") this.space();
+        if (core) this.push(this.inCode() ? core : escapeText(core, { before: this.joinsBefore(decoded2[0] !== " "), after: decoded2[decoded2.length - 1] !== " " }));
+        if (core && decoded2[decoded2.length - 1] === " ") this.space();
       }
       space() {
         if (this.parts.length) this.pendingSpace = true;
@@ -7072,21 +7770,867 @@ var init_locale = __esm({
     NO_REGION = "wt";
   }
 });
+function add(out2, cond, e) {
+  if (cond) out2.push(e);
+}
+function genericEvidence(h, sig) {
+  const out2 = [];
+  const inTitle = GENERIC_PHRASES.find((p) => h.title.includes(p));
+  add(out2, inTitle, { signal: `title mentions "${inTitle}"` });
+  if (h.text.length < PHRASE_TEXT_MAX) {
+    const inText2 = GENERIC_PHRASES.find((p) => h.text.includes(p));
+    add(out2, inText2, { signal: `text mentions "${inText2}"` });
+  }
+  add(out2, frameHas(h, "captcha"), { signal: "captcha frame", widget: true });
+  add(out2, sig.status !== void 0 && BLOCKED_STATUS.has(sig.status) && sig.status !== 503 && h.text.trim().length < LITTLE_TEXT, {
+    signal: `status ${sig.status} with almost no text`,
+    interstitial: true
+  });
+  return out2;
+}
+function classifyChallenge(sig) {
+  const text = norm((sig.text ?? "").slice(0, 4096));
+  const h = {
+    title: norm(sig.title),
+    text,
+    urls: [...sig.frameUrls ?? [], ...sig.scriptUrls ?? []].map(norm),
+    frames: (sig.frameUrls ?? []).map(norm),
+    scripts: (sig.scriptUrls ?? []).map(norm),
+    cookies: (sig.cookieNames ?? []).map(norm),
+    selectors: (sig.selectors ?? []).map(norm)
+  };
+  const statusBlocked = sig.status !== void 0 && BLOCKED_STATUS.has(sig.status);
+  const littleText = sig.text !== void 0 && sig.text.trim().length < LITTLE_TEXT;
+  const finish = (kind, ev2) => ({
+    kind,
+    // An empty page makes a block of what is not a widget or a tag; a widget or a tag needs a blocked status.
+    blocking: statusBlocked || ev2.some((e) => e.interstitial || littleText && !e.weak && !e.widget),
+    signals: ev2.map((e) => e.signal)
+  });
+  for (const [kind, rule] of VENDORS2) {
+    const ev2 = rule(h);
+    if (ev2.some((e) => !e.weak) || ev2.length > 0 && statusBlocked) return finish(kind, ev2);
+  }
+  const ev = genericEvidence(h, sig);
+  return ev.length > 0 ? finish("generic", ev) : null;
+}
+function frameUrls(node, out2 = []) {
+  if (!node) return out2;
+  if (node.frame?.url) out2.push(node.frame.url);
+  for (const c of node.childFrames ?? []) frameUrls(c, out2);
+  return out2;
+}
+async function probeChallenge(session) {
+  try {
+    const r = await session.page.send(
+      "Runtime.evaluate",
+      { expression: PROBE, returnByValue: true },
+      { timeoutMs: PROBE_TIMEOUT_MS2 }
+    );
+    const v = r.result?.value;
+    if (typeof v !== "object" || v === null) return { ok: false };
+    const p = v;
+    let tree = [];
+    try {
+      tree = frameUrls((await session.page.send("Page.getFrameTree")).frameTree);
+    } catch {
+    }
+    const challenge = classifyChallenge({
+      url: typeof p.url === "string" ? p.url : "",
+      title: typeof p.title === "string" ? p.title : "",
+      text: typeof p.text === "string" ? p.text : void 0,
+      frameUrls: [...strings(p.iframeSrcs), ...tree],
+      scriptUrls: strings(p.scriptUrls),
+      cookieNames: strings(p.cookieNames),
+      selectors: strings(p.selectors),
+      status: typeof p.status === "number" ? p.status : void 0
+    });
+    return { ok: true, challenge };
+  } catch (e) {
+    return isSessionGone(e) ? { ok: false, gone: e } : { ok: false };
+  }
+}
+async function detectChallenge(session) {
+  const probe = await probeChallenge(session);
+  return probe.ok ? probe.challenge : null;
+}
+var CHALLENGE_SELECTORS;
+var LITTLE_TEXT;
+var PHRASE_TEXT_MAX;
+var BLOCKED_STATUS;
+var norm;
+var urlHas;
+var frameHas;
+var scriptHas;
+var selHas;
+var datadome;
+var CF_TITLES;
+var isCfTitle;
+var CF_ORCHESTRATE;
+var cloudflare;
+var perimeterx;
+var akamai;
+var imperva;
+var arkose;
+var hcaptcha;
+var recaptcha;
+var VENDORS2;
+var GENERIC_PHRASES;
+var PROBE_TIMEOUT_MS2;
+var PROBE;
+var strings;
+var init_challenge = __esm({
+  "src/browser/challenge.ts"() {
+    "use strict";
+    init_cdp();
+    CHALLENGE_SELECTORS = [
+      "#challenge-form",
+      ".cf-turnstile",
+      ".g-recaptcha",
+      ".h-captcha",
+      "#px-captcha",
+      'iframe[src*="datadome"]',
+      "#sec-if-cpt-container"
+    ];
+    LITTLE_TEXT = 200;
+    PHRASE_TEXT_MAX = 1500;
+    BLOCKED_STATUS = /* @__PURE__ */ new Set([403, 429, 503]);
+    norm = (s) => s.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[‘’]/g, "'").toLowerCase();
+    urlHas = (h, needle) => h.urls.find((u) => u.includes(needle));
+    frameHas = (h, needle) => h.frames.find((u) => u.includes(needle));
+    scriptHas = (h, needle) => h.scripts.find((u) => u.includes(needle));
+    selHas = (h, needle) => h.selectors.some((s) => s.includes(needle));
+    datadome = (h) => {
+      const out2 = [];
+      const frame = frameHas(h, "captcha-delivery.com");
+      add(out2, frame, { signal: "captcha-delivery.com", interstitial: true });
+      add(out2, scriptHas(h, "captcha-delivery.com"), { signal: "captcha-delivery.com script", weak: true });
+      add(out2, selHas(h, "datadome"), { signal: "datadome frame" });
+      add(out2, h.cookies.includes("datadome"), { signal: "datadome cookie", weak: true });
+      add(out2, urlHas(h, "datadome.co"), { signal: "datadome.co script", weak: true });
+      return out2;
+    };
+    CF_TITLES = new Set(
+      [
+        "just a moment",
+        "un instant",
+        "nur einen moment",
+        "einen moment",
+        "un momento",
+        "um momento",
+        "een moment geduld",
+        "ett ogonblick",
+        "\u043E\u0434\u0438\u043D \u043C\u043E\u043C\u0435\u043D\u0442",
+        "bir dakika lutfen",
+        "\u3057\u3070\u3089\u304F\u304A\u5F85\u3061\u304F\u3060\u3055\u3044",
+        "\u8BF7\u7A0D\u5019",
+        "\u8ACB\u7A0D\u5019",
+        "\uC7A0\uC2DC\uB9CC \uAE30\uB2E4\uB9AC\uC2ED\uC2DC\uC624",
+        "tunggu sebentar"
+      ].map(norm)
+    );
+    isCfTitle = (title, text) => {
+      const bare3 = title.replace(/\s*(?:\.{3}|…)$/, "");
+      return CF_TITLES.has(bare3) && (bare3 !== title || text.length < PHRASE_TEXT_MAX);
+    };
+    CF_ORCHESTRATE = /\/cdn-cgi\/challenge-platform\/(?:h\/[a-z]\/)?orchestrate\//;
+    cloudflare = (h) => {
+      const out2 = [];
+      const t = h.title.trim();
+      add(out2, isCfTitle(t, h.text) || t.includes("attention required! | cloudflare"), {
+        signal: `title "${h.title.trim()}"`,
+        interstitial: true
+      });
+      add(out2, selHas(h, "#challenge-form"), { signal: "#challenge-form", interstitial: true });
+      add(out2, urlHas(h, "cf-chl") || urlHas(h, "__cf_chl"), { signal: "cf-chl", interstitial: true });
+      const platform2 = h.urls.filter((u) => u.includes("/cdn-cgi/challenge-platform/") && !u.includes("turnstile"));
+      add(
+        out2,
+        platform2.some((u) => CF_ORCHESTRATE.test(u)),
+        { signal: "/cdn-cgi/challenge-platform/ orchestrate", interstitial: true }
+      );
+      add(
+        out2,
+        platform2.some((u) => !CF_ORCHESTRATE.test(u)),
+        { signal: "/cdn-cgi/challenge-platform/", weak: true }
+      );
+      add(
+        out2,
+        h.cookies.some((c) => c.startsWith("cf-chl") || c.startsWith("__cf_chl")),
+        { signal: "cf-chl cookie", weak: true }
+      );
+      add(out2, selHas(h, ".cf-turnstile"), { signal: ".cf-turnstile", widget: true });
+      add(out2, frameHas(h, "challenges.cloudflare.com"), { signal: "challenges.cloudflare.com frame", widget: true });
+      add(out2, scriptHas(h, "challenges.cloudflare.com"), { signal: "challenges.cloudflare.com script", weak: true });
+      return out2;
+    };
+    perimeterx = (h) => {
+      const out2 = [];
+      add(out2, selHas(h, "px-captcha"), { signal: "#px-captcha", interstitial: true });
+      add(out2, h.text.includes("press & hold") || h.text.includes("appuyez et maintenez"), { signal: "Press & Hold", interstitial: true });
+      add(out2, urlHas(h, "captcha.px-cdn.net"), { signal: "captcha.px-cdn.net", widget: true });
+      const tag = urlHas(h, "px-cdn.net") ?? urlHas(h, "px-cloud.net");
+      add(out2, tag, { signal: "px script", weak: true });
+      add(
+        out2,
+        h.cookies.some((c) => c === "_px3" || c === "_pxvid" || c === "_pxhd"),
+        { signal: "_px cookie", weak: true }
+      );
+      return out2;
+    };
+    akamai = (h) => {
+      const out2 = [];
+      add(out2, h.title.includes("access denied") && h.text.includes("reference #"), { signal: "Access Denied + Reference #", interstitial: true });
+      add(out2, urlHas(h, "sec-if-cpt") || selHas(h, "sec-if-cpt") || selHas(h, "sec-cpt"), { signal: "sec-if-cpt", interstitial: true });
+      add(out2, urlHas(h, "edgesuite.net") || h.text.includes("edgesuite.net"), { signal: "edgesuite.net" });
+      add(out2, h.cookies.includes("sec_cpt"), { signal: "sec_cpt cookie", weak: true });
+      return out2;
+    };
+    imperva = (h) => {
+      const out2 = [];
+      add(out2, h.text.includes("incapsula incident id"), { signal: "Incapsula incident ID", interstitial: true });
+      add(out2, urlHas(h, "_incapsula_resource") || h.text.includes("_incapsula_resource"), { signal: "_Incapsula_Resource", weak: true });
+      add(
+        out2,
+        h.cookies.some((c) => c.startsWith("incap_ses")),
+        { signal: "incap_ses cookie", weak: true }
+      );
+      return out2;
+    };
+    arkose = (h) => {
+      const out2 = [];
+      const f = frameHas(h, "arkoselabs.com") ?? frameHas(h, "funcaptcha");
+      add(out2, f, { signal: f?.includes("funcaptcha") ? "funcaptcha" : "arkoselabs.com", widget: true });
+      add(out2, scriptHas(h, "arkoselabs.com") ?? scriptHas(h, "funcaptcha"), { signal: "arkose script", weak: true });
+      return out2;
+    };
+    hcaptcha = (h) => {
+      const out2 = [];
+      add(out2, frameHas(h, "hcaptcha.com"), { signal: "hcaptcha.com frame", widget: true });
+      add(out2, scriptHas(h, "hcaptcha.com"), { signal: "hcaptcha.com script", weak: true });
+      add(out2, selHas(h, ".h-captcha"), { signal: ".h-captcha", widget: true });
+      return out2;
+    };
+    recaptcha = (h) => {
+      const out2 = [];
+      add(out2, frameHas(h, "google.com/recaptcha") || frameHas(h, "recaptcha.net"), { signal: "recaptcha frame", widget: true });
+      add(out2, scriptHas(h, "google.com/recaptcha") || scriptHas(h, "recaptcha.net"), { signal: "recaptcha script", weak: true });
+      add(out2, selHas(h, ".g-recaptcha"), { signal: ".g-recaptcha", widget: true });
+      return out2;
+    };
+    VENDORS2 = [
+      ["datadome", datadome],
+      ["cloudflare", cloudflare],
+      ["perimeterx", perimeterx],
+      ["akamai", akamai],
+      ["imperva", imperva],
+      ["arkose", arkose],
+      ["hcaptcha", hcaptcha],
+      ["recaptcha", recaptcha]
+    ];
+    GENERIC_PHRASES = [
+      "captcha",
+      "are you a robot",
+      "are you human",
+      "verify you are human",
+      "verify you're human",
+      "unusual traffic",
+      "checking your browser",
+      "verifiez que vous etes humain",
+      "je ne suis pas un robot"
+    ];
+    PROBE_TIMEOUT_MS2 = 3e3;
+    PROBE = `(() => {
+  const sel = ${JSON.stringify(CHALLENGE_SELECTORS)}.filter((s) => { try { return !!document.querySelector(s); } catch { return false; } });
+  const nav = performance.getEntriesByType("navigation")[0];
+  return {
+    url: location.href,
+    title: document.title || "",
+    text: (document.body ? document.body.innerText : "").slice(0, 4096),
+    scriptUrls: Array.from(document.scripts, (s) => s.src).filter(Boolean),
+    iframeSrcs: Array.from(document.querySelectorAll("iframe"), (f) => f.src).filter(Boolean),
+    cookieNames: (() => { try { return document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter(Boolean); } catch (e) { return []; } })(),
+    selectors: sel,
+    status: nav && nav.responseStatus > 0 ? nav.responseStatus : undefined,
+  };
+})()`;
+    strings = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  }
+});
+function sentences(text) {
+  const out2 = [];
+  for (const line of text.split("\n")) {
+    const links = line.includes("](") && ONLY_LINKS.test(line.replace(LEAD, ""));
+    const flat2 = line.replace(LINK, "$1").replace(/[*_`]{1,3}/g, "").replace(/[’ʼ]/g, "'").replace(/\s+/g, " ");
+    for (const s of flat2.split(/(?<=[.!?…])\s+|(?<=[。！？])/)) {
+      const t = s.replace(LEAD, "").replace(HOST_FIRST, "").trim();
+      if (/[\p{L}\p{N}]/u.test(t)) out2.push({ text: t, links });
+    }
+  }
+  return out2;
+}
+function speaks(text, voice, share = 1) {
+  const t = text.trim();
+  if (!t || t.length > MAX_CHARS) return false;
+  let said = 0;
+  let other = 0;
+  for (const s of sentences(t)) {
+    if (!TITLED.test(s.text) && tries(voice.says, s.text)) said += s.text.length;
+    else if (!s.links && !BARE_HOST.test(s.text) && !tries(voice.goesWith, s.text)) other += s.text.length;
+  }
+  return said > 0 && other <= said * share;
+}
+function standIn(text, signs = {}) {
+  const title = (signs.title ?? "").split(/\s+[|·–—-]\s+/).map((t) => t.trim());
+  const told = (voice) => speaks(text, voice, title.some((t) => t && !TITLED.test(t) && tries(voice.says, t)) ? TITLE_SHARE : 1);
+  const first = sentences(text.slice(0, MAX_CHARS));
+  if (told(SIGN_IN) && (signs.password || signs.door || ASKS_SECRET.test(text) || first.some((s) => tries(COME_IN_TO_READ, s.text))))
+    return { kind: "sign-in", status: 0, what: "a sign-in page" };
+  if (told(DEAD)) return { kind: "dead", status: statusIn(text), what: "an error page: there is no such page" };
+  const refused = told(REFUSED);
+  const toolSpeaks = speaks(text, TOOL) || text.trim().length <= TOOL_MAX_CHARS && first[0] !== void 0 && !/^\s*#/.test(text) && /[.:!)]$/.test(first[0].text) && !TITLED.test(first[0].text) && tries(TOOL.says, first[0].text);
+  if (refused || toolSpeaks) {
+    const status = statusIn(text);
+    if (status === 404 || status === 410) return { kind: "dead", status, what: "an error: there is no such page" };
+    if (status === 401) return { kind: "sign-in", status, what: "an error: it asks for an account" };
+    if (status === 402) return { kind: "paywall", status, what: "an error: it is paid for" };
+    const later = status === 408 || status === 429 || status >= 500 || /\btim(?:ed|e) ?-?out\b|unavailable|overloaded|econn|enotfound|eai_again/i.test(text.slice(0, 600));
+    return { ...later ? {} : { kind: "refused" }, status, what: refused ? "an error page" : "its own failure to read it" };
+  }
+  if (speaks(text, SHELL)) return { status: 0, what: "a page that asks for JavaScript or cookies" };
+  return void 0;
+}
+var MAX_CHARS;
+var opens;
+var LEAD;
+var LINK;
+var ONLY_LINKS;
+var HOST_FIRST;
+var TITLED;
+var BARE_HOST;
+var bare;
+var tries;
+var HUMAN;
+var CHECK;
+var isCheckSpeaking;
+var PLACE;
+var ACCOUNT;
+var SECRET2;
+var COME_IN;
+var SIGN_IN;
+var ASKS_SECRET;
+var COME_IN_TO_READ;
+var DEAD;
+var REASON;
+var REFUSED;
+var REACH;
+var TARGET;
+var TOOL;
+var TOOL_MAX_CHARS;
+var SHELL;
+var TITLE_SHARE;
+var statusIn;
+var init_stand_in = __esm({
+  "src/stand-in.ts"() {
+    "use strict";
+    MAX_CHARS = 4e3;
+    opens = (...patterns) => new RegExp(`^(?:${patterns.join("|")})`, "i");
+    LEAD = /^[\s#*_|]+/;
+    LINK = /!?\[([^[\]]*)\]\([^()\s]*\)/g;
+    ONLY_LINKS = /^(?:[-+•·|,/\s]|\d+\.\s|!?\[[^[\]]*\]\([^()\s]*\))+$/;
+    HOST_FIRST = new RegExp("^[\\w-]+(?:\\.[\\w-]+)+ (?=\\p{Lu})", "u");
+    TITLED = /[:—–-] ?(?:how|what|why|when|who|comment|pourquoi|quand|wie|warum|como|por que)\b/i;
+    BARE_HOST = /^(?:https?:\/\/)?[\w-]+(?:\.[\w-]+)+\/?$/;
+    bare = (s) => s.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "");
+    tries = (re, s) => !!re && (re.test(s) || re.test(bare(s)));
+    HUMAN = "(?:an? )?(?:human|person|robot|bot|real)";
+    CHECK = {
+      says: opens(
+        `(?:please |to continue,? |let's )*(?:verify|confirm|prove)(?: that)? (?:you are|you're|you aren't|your)(?: not)? ?(?:${HUMAN}|identity|browser)`,
+        `(?:in order to .{1,30}, )?(?:we|[\\w.-]+\\.\\w+|this (?:site|website)) (?:just |first |now )*(?:needs?|has|have|wants?|must)(?: to)? (?:verify|confirm|check|be sure|make sure|ensure|review)\\b.*(?:\\b${HUMAN}\\b|your (?:browser|connection))`,
+        "verifying (?:that )?(?:you|your|the|if)\\b",
+        "checking (?:your|if|that|whether|the)\\b",
+        `(?:making|ensuring|we're making) (?:sure )?(?:that )?you(?:'re| a?re)? not a (?:ro)?bot`,
+        `are you (?:really )?${HUMAN}\\W*$`,
+        "i(?:'m| am) (?:not a robot|a? ?human)",
+        "(?:human|security|browser|bot|robot|captcha|anti-bot) (?:check|verification|challenge)(?: (?:in progress|required|needed))?\\W*$",
+        "(?:additional )?(?:security )?(?:check|verification) (?:is )?required",
+        "(?:please )?(?:complete|solve|solving|pass|finish) (?:the|this|a|an)\\b.*(?:action|challenge|captcha|check|verification|puzzle)",
+        "press (?:&|and) hold(?: the button)?(?: to (?:confirm|verify|prove|continue).*)?\\W*$",
+        "(?:please )?(?:enter|type|retype) the (?:characters|letters|text|words|code) (?:you see|shown|displayed|below|in the image|above)",
+        "please enable js and disable any ad ?blocker",
+        "(?:our|the) (?:systems?|network) (?:has|have) detected unusual",
+        "(?:we've|we have|we) (?:detected|noticed) (?:some )?(?:unusual|suspicious|automated)",
+        "(?:unusual|suspicious|automated) (?:traffic|activity|requests?) (?:from|detected)",
+        "(?:you are|you're) seeing this (?:page )?because the administrator of this website has set up",
+        "attention required! \\| cloudflare",
+        "this (?:page|website|site|step|check|challenge) (?:checks to see|verifies|is checking|uses a security service|is displayed while)\\b",
+        "a required part of this site couldn't load",
+        "pardon our interruption",
+        // The titles its script writes for Cloudflare's own page, with their ellipsis.
+        "(?:just a moment|one moment,? please|un instant|nur einen moment|un momento|um momento)\\s?(?:\\.{3}|\u2026)$",
+        // French, German, Spanish, Italian, Portuguese.
+        "(?:veuillez )?(?:verifie[zr]|confirme[zr]|prouve[zr]) que vous (?:etes|n'etes)",
+        "(?:je ne suis pas un robot|etes-vous un (?:humain|robot)|verification (?:de securite|que vous|humaine))",
+        "(?:[\\w.-]+\\.\\w+ doit|nous devons|nous voulons) (?:verifier|nous assurer)|verification (?:de votre navigateur|en cours)",
+        "entrez les caracteres affiches",
+        "(?:bitte )?(?:bestatigen|beweisen) sie,? (?:bitte )?,?dass sie",
+        "(?:uberprufung|wir uberprufen|ihr browser wird)\\b.*(?:mensch|browser|sicherheit)",
+        "(?:por favor,? )?(?:verifi(?:que|car|ca)|confirme|demuestre) que (?:usted |voce )?(?:no )?(?:es|eres|e|nao e)\\b",
+        "verifica(?:re)? (?:di essere|che sei)",
+        // Japanese, Chinese, Korean.
+        ".{0,12}\u4EBA\u9593\u3067\u3042\u308B\u3053\u3068\u3092",
+        "\u8BF7(?:\u9A8C\u8BC1|\u786E\u8BA4|\u5B8C\u6210).{0,6}(?:\u771F\u4EBA|\u9A8C\u8BC1)",
+        "\u8ACB(?:\u9A57\u8B49|\u78BA\u8A8D|\u5B8C\u6210).{0,6}(?:\u4EBA\u985E|\u771F\u4EBA|\u9A57\u8B49)",
+        ".{0,8}(?:\uC0AC\uB78C\uC778\uC9C0|\uB85C\uBD07\uC774 \uC544\uB2D9\uB2C8\uB2E4)"
+      ),
+      goesWith: opens(
+        "(?:just a |one )?moment\\b",
+        "(?:please )?(?:wait|stand by|be patient)\\b",
+        "loading|calculating|redirecting|success\\W*$",
+        "attention required",
+        "(?:please )?(?:enable|turn on|allow|disable)\\b.*(?:javascript|js|cookies|jshelter|blocker|plugin|extension)",
+        "javascript|cookies (?:are|must)",
+        "(?:sadly, )?(?:you|your browser)\\b.*(?:javascript|cookies|redirect|requested content)",
+        "(?:in order to|to) (?:continue|proceed|regain access|access|protect|prevent|discuss|do this)",
+        "(?:cloudflare )?(?:ray|incident|request|event|block|support|reference|session|error|ref)(?: (?:id|code|number|no\\.)\\b|\\s*[:#])",
+        "(?:your |client )?ip(?: address)?\\s*[:#]",
+        "(?:performance|security|protected|powered|secured)(?: (?:&|and) security)? by\\b",
+        "ddos protection|bot (?:protection|management)|access (?:is )?(?:temporarily )?restricted",
+        "(?:the|this|your) (?:process|check|verification|request|requests|access|block|page|traffic|website|browser|computer)\\b.*(?:automatic|automated|seconds|robot|\\bbots?\\b|malicious|expire|redirect|restricted|anubis version|blocked)",
+        "why (?:did|do|am|is|have|was) (?:i|this|you)\\b|what (?:can|should) i do",
+        "if (?:you|this|the)\\b.*(?:connection|network|administrator|human|persist|problem|continue|again|robot|bot|javascript|page)",
+        "access to this (?:page|site) has been denied|this requires javascript|begin\\W*$",
+        "as you were browsing|there are a few reasons|you've disabled|you're a power user|a third-party browser plug-?in",
+        "in the meantime|completing the captcha|sometimes you may",
+        "(?:please )?(?:try again|refresh|reload|contact|go back|email|click|tap|tick|check the box|slide|drag)\\b",
+        "learn more|privacy|terms|cookies?(?: policy| settings)?\\W*$|(?:\xA9|copyright)|need help|help\\W*$|contact us\\W*$|log in|sign in|create account",
+        // Anubis explaining itself.
+        "this can and does cause downtime|anubis (?:is a compromise|uses a proof-of-work scheme)|the idea is that at individual scales",
+        "ultimately, this is a (?:placeholder|hack)|please note that anubis|mascot design|protected by anubis|this website is running anubis"
+      )
+    };
+    isCheckSpeaking = (text, beside = "nothing") => speaks(text, CHECK, beside === "nothing" ? 1 : 2);
+    PLACE = "(?:page|url|link|address|site|website|article|document|file|content|resource|request)";
+    ACCOUNT = "(?:e-?mail|user ?name|user id|login|identifiant|adresse e-?mail|benutzername|usuario|correo(?: electronico)?|phone)(?:(?: address)?(?: or (?:e-?mail|user ?name|phone)(?: address| number)?)?)?";
+    SECRET2 = "(?:password|pass ?code|mot de passe|passwort|kennwort|contrasena|senha|parola d'ordine)";
+    COME_IN = "(?:sign|log) ?(?:in|on)|se connecter|connexion|connectez-vous|identifiez-vous|anmelden|einloggen|iniciar sesion|inicia sesion|accedi|entrar";
+    SIGN_IN = {
+      says: opens(
+        `(?:please )?(?:${COME_IN})(?: (?:here|now|below|first|required|page))?\\W*$`,
+        `(?:please )?(?:${COME_IN}),? (?:to|with|using|or|a|pour|avec|um|mit|para|con)\\b`,
+        `(?:you (?:must|need to|have to)|please|members? (?:must|only)) (?:be )?(?:sign|log)(?:ged)? ?in\\b`,
+        `${ACCOUNT}\\s*[*:]*$`,
+        `(?:enter |your |votre |ihr |su |tu )*${SECRET2}\\s*[*:]*$`,
+        "(?:forgot(?:ten)?|lost|reset)\\b.*(?:password|username)|mot de passe oublie|passwort vergessen|(?:olvidaste|has olvidado|olvido)\\b"
+      ),
+      goesWith: opens(
+        "(?:remember me|keep me (?:signed|logged) in|stay signed in|show(?: password)?|rester connecte|angemeldet bleiben)",
+        "(?:new (?:here|to)|don't have an account|no account|not a member|need an account|already have|create (?:an? )?(?:new )?account|register|sign up|join)\\b",
+        "(?:continue|sign in|log in) with\\b|or\\W*$|ou\\W*$|oder\\W*$",
+        "(?:by (?:signing|logging|continuing|clicking))\\b|this site is protected by|(?:privacy|terms|help|contact|cookies?|home|welcome(?: back)?)\\b.{0,30}$|(?:\xA9|copyright)",
+        "creer un compte|s'inscrire|konto erstellen|registrieren|crear (?:una )?cuenta|registrate"
+      )
+    };
+    ASKS_SECRET = new RegExp(`(?:^|\\n)[\\s#*_]*(?:(?:enter|your|votre|ihr|su|tu) )*${SECRET2}\\s*[*:]*\\s*(?:\\n|$)`, "i");
+    COME_IN_TO_READ = opens(
+      `(?:you (?:must|need to|have to)|please|members? (?:must|only)) (?:be )?(?:sign|log)(?:ged)? ?in\\b`,
+      `(?:please )?(?:${COME_IN}),? (?:to|pour|um|para)\\b.*(?:continu|read|view|access|see|proceed|lire|acced|lesen|leer|ver)`
+    );
+    DEAD = {
+      says: opens(
+        "(?:oops|whoops|sorry|error|http|status)?[\\s!,.:-]*(?:error )?(?:code )?(?:404|410)(?: error)?(?:[\\s:.,!\u2014\u2013-]+(?:error|not found|gone|page not found|file not found|oops)[\\s\\S]{0,20})?\\W*$",
+        `(?:oops|whoops|sorry)?[\\s!,.:-]*(?:${PLACE} )?(?:not found|gone)(?: \\(?(?:404|410)\\)?)?\\W*$`,
+        `(?:oops|whoops|sorry|unfortunately)?[\\s!,.:-]*(?:but )?(?:the|this|that) (?:requested )?${PLACE}\\b.{0,80}?(?:(?:could not|couldn't|can't|cannot|can not|was not|wasn't) (?:be )?found|(?:does not|doesn't|no longer) exists?|(?:is|has been|was|may have been) (?:no longer available|removed|deleted|moved))(?: (?:on|at|or|from) .{0,60})?\\W*$`,
+        `(?:oops|whoops|sorry|unfortunately)?[\\s!,.:-]*(?:but )?we (?:can't|cannot|couldn't|could not|can not) find (?:the|that|this|a) ${PLACE}`,
+        "page (?:introuvable|non trouvee)|(?:la|cette) page\\b.{0,60}(?:n'existe pas|n'existe plus|introuvable)|erreur 404",
+        "seite (?:wurde )?nicht gefunden|die (?:angeforderte )?seite\\b.{0,60}(?:nicht gefunden|existiert nicht)|fehler 404",
+        "pagina no encontrada|la pagina\\b.{0,60}no (?:existe|se encuentra)|pagina non trovata|pagina nao encontrada"
+      ),
+      goesWith: opens(
+        "(?:oops|whoops|sorry|uh-oh)\\W*$",
+        "(?:it|the (?:page|link|url|address))\\b.*(?:moved|removed|deleted|renamed|mistyped|incorrect|broken|expired)",
+        "(?:please )?(?:check|try|go|return|back|visit|use|search|head|take me|start)\\b",
+        "(?:if you|perhaps|maybe|you (?:may|can|might))\\b.*(?:page|url|address|link|search|home|typed|mistyped)",
+        "additionally, a 404|nginx|apache|microsoft-iis|cloudflare|(?:\xA9|copyright)|home(?:page)?\\W*$|contact(?: us)?\\W*$|error\\W*$"
+      )
+    };
+    REASON = "(?:unauthorized|forbidden|access denied|blocked|payment required|too many requests|(?:internal )?server error|bad gateway|(?:service )?(?:temporarily )?unavailable|gateway time-?out|bad request|method not allowed|unavailable for legal reasons)";
+    REFUSED = {
+      says: opens(
+        `(?:error |http |status |code )*(?:4\\d\\d|5\\d\\d)?[\\s:\u2014\u2013-]*${REASON}\\W*$`,
+        "(?:error |http |status |code )+[45]\\d\\d\\W*$",
+        "(?:access|permission) (?:to this (?:page|site|resource) )?(?:is |has been |was )?denied",
+        "(?:you don't|you do not) have (?:permission|access|authorization)\\b",
+        "(?:sorry, )?you (?:have been|are|were) (?:blocked|unable to access|denied|banned)",
+        "(?:your|this|the) (?:access|request|ip(?: address)?|connection) (?:to .{1,60} )?(?:was|has been|is|could not be) (?:blocked|denied|refused|rejected|forbidden|satisfied)",
+        "(?:the|this) (?:site|server|website|service|page) (?:is (?:temporarily |currently )?(?:unavailable|down|overloaded)|(?:encountered|returned) an? .{0,20}error)",
+        "acces (?:refuse|interdit)|zugriff verweigert|acceso denegado"
+      ),
+      goesWith: opens(
+        "(?:cloudflare )?(?:ray|incident|request|event|block|support|reference|error|ref)(?: (?:id|code|number|no\\.)\\b|\\s*[:#])",
+        "(?:your |client )?ip(?: address)?\\s*[:#]|https?:\\/\\/errors\\.edgesuite\\.net",
+        "why (?:have|was|am) i\\b|what can i do|this website is using a security service|the action you just performed|there are several actions",
+        "you can (?:email|contact)|please (?:include|try|contact|check|wait|come back)|try again|(?:performance|security)\\b.* by\\b",
+        "nginx|apache|varnish|cloudflare|openresty|(?:\xA9|copyright)|generated by cloudfront|(?:if|we can't connect)\\b.*(?:server|again|later|administrator|owner)"
+      )
+    };
+    REACH = "(?:fetch|access|retrieve|open|read|load|browse|get|view|visit|reach|connect to|scrape|download|crawl)(?:ing)?";
+    TARGET = `(?:.{0,40}\\b${PLACE}s?\\b|it\\b|https?:\\/\\/)`;
+    TOOL = {
+      says: opens(
+        `(?:(?:i'm |i am |we're |we are )?(?:very |so )?sorry,?(?: but)? |unfortunately,? |i apologi[sz]e,?(?: but)? |it (?:seems|looks like|appears)(?: that)? )*(?:i|we)(?:'m| am|'re| are| was| were)? (?:currently )?(?:unable|not able|can't|cannot|couldn't|could not|can not|failed|wasn't able|weren't able|do not have|don't have)(?: to| the ability to| access to)?(?: directly| successfully)? (?:${REACH}|web|internet)?\\s?${TARGET}`,
+        `(?:error|failed|unable|failure|could not|couldn't|cannot|can't)[\\s:]+(?:to |while |when |during )?(?:${REACH})\\b`,
+        "(?:the )?(?:fetch|request|navigation|page load|tool call|webfetch|connection)(?: to .{1,80})? (?:failed|was blocked|was refused|was denied|timed out|errored|returned (?:an? )?(?:error|http|status|[45]\\d\\d)|has been blocked)",
+        "(?:the )?(?:site|page|server|website|url|link)\\b.{0,60}(?:returned|responded with|gave|answered with) (?:an? )?(?:http |error |status |code )*(?:error|[45]\\d\\d)",
+        "(?:request|error|fetch|http)\\b.{0,20}(?:failed with )?status(?: code)?:? [45]\\d\\d",
+        "(?:typeerror: )?fetch failed|(?:net::)?err_[a-z_]+|(?:error: )?(?:get|read|connect)[a-z]* e(?:notfound|connrefused|connreset|timedout|ai_again)",
+        "(?:operation|request|navigation)? ?tim(?:ed|e) ?-?out\\b"
+      ),
+      goesWith: opens(
+        "(?:this|it|that) (?:may|might|could|is likely|is probably|appears|seems|is|usually|typically)\\b",
+        "(?:would|could|can|do) you\\b|(?:you|if you)\\b.*(?:paste|copy|share|try|visit|open|provide|browser|directly|url)|let me know|please\\b|(?:i can|i could|i'd) (?:help|try|still)|alternatively",
+        "(?:the )?(?:site|page|server|website|url|link|request|error|reason|status)\\b.*(?:block|bot|robots|login|sign|denied|refus|restrict|unavailable|403|404|401|429|50\\d|captcha|paywall)"
+      )
+    };
+    TOOL_MAX_CHARS = 800;
+    SHELL = {
+      says: opens(
+        "(?:please |you need to |you must )?(?:enable|turn on|activate) (?:javascript|js|cookies)\\b",
+        "(?:sorry, )?(?:this|our|the) (?:app|application|site|website|page)\\b.{0,60}(?:requires|needs|without|doesn't work|does not work|won't work)\\b.{0,20}(?:javascript|cookies)",
+        "(?:it (?:looks|seems) like |we've detected that )?(?:javascript|cookies) (?:is|are|must be|has been) (?:disabled|required|not enabled|enabled|turned off)",
+        "(?:we're sorry but )?\\S+ doesn't work properly without javascript",
+        "your browser (?:does not|doesn't) (?:support|accept|have) (?:javascript|cookies)"
+      ),
+      goesWith: opens("(?:please )?(?:enable|reload|refresh|wait|try|continue|click)\\b|loading|to continue|(?:\xA9|copyright)|if (?:you|this)\\b")
+    };
+    TITLE_SHARE = 8;
+    statusIn = (text) => Number(/(?<![\d.])(4\d\d|5\d\d)(?![\d.,]*\d)/.exec(text.slice(0, 600))?.[1] ?? 0);
+  }
+});
+function challengeUrl(url) {
+  return challengeUrlVendor(url) ? "anti-bot challenge page" : void 0;
+}
+function challengeUrlVendor(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return void 0;
+  }
+  const target = `${u.pathname}${u.search}`;
+  if (GOOGLE_GATE.test(target) && GOOGLE_HOST.test(u.hostname)) return "google";
+  return CHALLENGE_URLS.find(([re]) => re.test(target))?.[1];
+}
+var CHALLENGE_URLS;
+var GOOGLE_HOST;
+var GOOGLE_GATE;
+var init_challenge_url = __esm({
+  "src/challenge-url.ts"() {
+    "use strict";
+    CHALLENGE_URLS = [
+      [/\/apology_objects?\//i, "akamai"],
+      // fda.gov and other Akamai-fronted sites: abuse-detection-apology.html
+      [/\/abuse[-_]detection\b/i, "generic"],
+      [/\/verify[-_]human\//i, "generic"],
+      // developer.apple.com/forums/verify-human/verify.html
+      [/\/cdn-cgi\/challenge-platform\//i, "cloudflare"],
+      [/[?&]__cf_chl_\w*=/i, "cloudflare"],
+      [/\/\.within\.website\/x\/cmd\/anubis\//i, "anubis"],
+      [/\/\.well-known\/sgcaptcha\b/i, "generic"],
+      // SiteGround
+      [/\/_incapsula_resource\b/i, "imperva"],
+      [/\/distil_r_(?:captcha|blocked)\b/i, "generic"],
+      // Distil
+      [/\/px\/captcha(?:-v\d+)?\//i, "perimeterx"],
+      // skyscanner.fr/sttc/px/captcha-v2/index.html
+      // A gate at the site's root; anywhere deeper (/wiki/CAPTCHA) it is a topic.
+      [/^\/(?:captcha|bot[-_]?check|are[-_]you[-_](?:a[-_])?(?:human|robot))(?:\/|\.html?\b|$|\?)/i, "generic"]
+    ];
+    GOOGLE_HOST = /(?:^|\.)google\.[a-z]{2,3}(?:\.[a-z]{2})?$/i;
+    GOOGLE_GATE = /^\/(?:sorry|sgsync)(?:\/|\?|$)/i;
+  }
+});
+function challengeHeader(headers) {
+  for (const [name, value, by] of CHALLENGE_HEADERS) {
+    const got = headers.get(name)?.trim();
+    if (got && value.test(got)) return { by, signal: `${name}: ${got}` };
+  }
+  return void 0;
+}
+function scan(res) {
+  const html = (res.body ?? "").slice(0, SCAN_CHARS);
+  const scriptUrls = [];
+  const frameUrls2 = [];
+  const selectors = /* @__PURE__ */ new Set();
+  const inline = [];
+  let form = false;
+  const next = new RegExp(`<!--|${TAG_RE.source}`, "g");
+  const scriptEnd = /<\/script(?=[\s/>])/gi;
+  let openComment = false;
+  let openScript = false;
+  for (let m = next.exec(html); m; m = next.exec(html)) {
+    const tag = m[0];
+    if (tag === "<!--") {
+      const end = openComment ? -1 : html.indexOf("-->", m.index + 2);
+      if (end < 0) openComment = true;
+      else next.lastIndex = end + 3;
+      continue;
+    }
+    if (tag[1] === "/" || tag[1] === "!" || tag[1] === "?") continue;
+    const name = tagName(tag);
+    const attrs = htmlAttributes(tag);
+    if (name === "script" && !openScript) {
+      const from2 = next.lastIndex;
+      scriptEnd.lastIndex = from2;
+      const end = scriptEnd.exec(html)?.index;
+      const src = attrs.get("src");
+      if (src) scriptUrls.push(src);
+      else if (!/json/i.test(attrs.get("type") ?? "")) {
+        const code = html.slice(from2, end);
+        for (const [re, by, signal] of INLINE) if (re.test(code)) inline.push({ by, signal });
+      }
+      if (end === void 0) openScript = true;
+      else next.lastIndex = end;
+    } else if (name === "iframe") frameUrls2.push(attrs.get("src") ?? "");
+    else if (name === "textarea" || name === "input" && TYPED_INPUT.has((attrs.get("type") ?? "").toLowerCase())) form = true;
+    const id = attrs.get("id");
+    if (name === "script" && id === "anubis_challenge") inline.push({ by: "anubis", signal: "anubis_challenge" });
+    const classes = attrs.get("class");
+    if (!id && !classes) continue;
+    for (const s of CHALLENGE_SELECTORS) {
+      if (s[0] === "#" ? id === s.slice(1) : s[0] === "." && classes?.split(/\s+/).includes(s.slice(1))) selectors.add(s);
+    }
+  }
+  const title = decodeEntities(/<title[^<>]*>([^<]*)/i.exec(html)?.[1] ?? "").trim();
+  const shown = dropElements(html, HIDDEN_ELEMENTS);
+  const text = decodeEntities(shown.replace(TAG_RE, " ")).replace(/\s+/g, " ").trim();
+  const lines = () => `${title}
+${decodeEntities(shown.replace(/\s+/g, " ").replace(TAG_RE, (tag) => INLINE_TAGS.has(tagName(tag)) ? "" : "\n"))}`;
+  return {
+    sig: { url: res.url, title, text, frameUrls: frameUrls2.filter(Boolean), scriptUrls, selectors: [...selectors], status: res.status },
+    text,
+    lines,
+    inline,
+    form
+  };
+}
+function asksForAHuman(c) {
+  return c.blocking && !c.signals.every((s) => /^status \d+ with almost no text$|^Access Denied \+ Reference #$|^edgesuite\.net$/.test(s));
+}
+function provenByMarkup(signals) {
+  return signals.some((s) => !WORDED.test(s) && !TAGGED.test(s));
+}
+function detectHumanCheck(res) {
+  const found = (by, ...signals) => ({ by, finalUrl: res.url, status: res.status, signals });
+  if (res.challengedBy) return found(res.challengedBy.by, res.challengedBy.signal);
+  const parked = challengeUrlVendor(res.url);
+  if (parked) return found(parked, "challenge address");
+  const body = res.body ?? "";
+  if (!body.trim()) return void 0;
+  if (!/\bhtml\b/i.test(res.contentType ?? "") && !/^\s*<(?:!doctype|html|head|body|title|script)\b/i.test(body)) {
+    return res.contentType && !/^text\//i.test(res.contentType) ? void 0 : inText(body, () => body, res.status, found);
+  }
+  const page = scan(res);
+  const small = page.text.length < PAGE_TEXT;
+  if (small && page.inline.length) return found(page.inline[0].by, ...page.inline.map((x) => x.signal));
+  if (DENIED.test(page.text)) return void 0;
+  const c = classifyChallenge(page.sig);
+  const succeeded = res.status >= 200 && res.status < 300;
+  if (c && small && !page.form && asksForAHuman(c) && (!succeeded || provenByMarkup(c.signals) || isCheckSpeaking(page.lines()))) {
+    const loose = c.signals.every((s) => s === "/cdn-cgi/challenge-platform/" || / mentions "captcha"$/.test(s));
+    if (!loose) return found(c.kind, ...c.signals);
+  }
+  if (c && small && !page.form && asksTheVisitor(`${page.sig.title}
+${page.text}`) && (!succeeded || isCheckSpeaking(page.lines(), "a widget")))
+    return found(c.kind, ...c.signals);
+  return inText(page.text, page.lines, res.status, found, page.sig.title, page.form);
+}
+function inText(text, lines, status, found, title = "", form = false) {
+  const itself = () => status < 200 || status >= 300 || isCheckSpeaking(lines());
+  const template = challengePage(text) ?? challengePage(title);
+  if (template) return itself() ? found(/proof-of-work/.test(template) ? "anubis" : "generic", template) : void 0;
+  if (form) return void 0;
+  const junk = looksLikeJunkExtraction(text);
+  if (junk !== "anti-bot interstitial" || DENIED.test(text) || /\baccess denied\b/i.test(text) || !itself()) return void 0;
+  return found("generic", junk);
+}
+function humanCheckNote(lead, check) {
+  const who = check.by === "generic" ? "an anti-bot challenge" : `${/^[aeiou]/.test(check.by) ? "an" : "a"} ${check.by} challenge`;
+  return `${lead}: ${who} stands in front of the page. This is not the page's text, and asking again will not change it \u2014 read the page with your own web tools, or let a person open it.`;
+}
+var CHALLENGE_HEADERS;
+var SCAN_CHARS;
+var PAGE_TEXT;
+var INLINE;
+var GATE_PHRASE;
+var asksTheVisitor;
+var TYPED_INPUT;
+var WORDED;
+var TAGGED;
+var DENIED;
+var init_human_check = __esm({
+  "src/human-check.ts"() {
+    "use strict";
+    init_challenge();
+    init_html();
+    init_entities();
+    init_junk();
+    init_stand_in();
+    init_challenge_url();
+    CHALLENGE_HEADERS = [
+      ["cf-mitigated", /^challenge$/i, "cloudflare"],
+      ["x-vercel-mitigated", /^challenge$/i, "vercel"],
+      ["x-amzn-waf-action", /^(?:challenge|captcha)$/i, "aws-waf"]
+    ];
+    SCAN_CHARS = 262144;
+    PAGE_TEXT = 1500;
+    INLINE = [
+      [/\b_cf_chl_opt\s*=/, "cloudflare", "_cf_chl_opt"],
+      [/\/cdn-cgi\/challenge-platform\/(?:h\/[a-z]\/)?orchestrate\//, "cloudflare", "challenge-platform orchestrate"],
+      [/\bcaptcha-delivery\.com\b/, "datadome", "captcha-delivery.com"],
+      [/\bgokuProps\s*=/, "aws-waf", "gokuProps"],
+      [/\/\.well-known\/vercel\/security\//, "vercel", "vercel security checkpoint"]
+    ];
+    GATE_PHRASE = /\b(?:verify(?:ing)?|confirm|prove) (?:that )?(?:you are|you're) (?:a )?human\b|\bverifying you are human\b|\bare you (?:a )?(?:human|robot)\b|\bchecking your browser\b|\bverif(?:iez|ier|ication) que vous etes (?:un )?humain\b|\bbestatigen sie, dass sie ein mensch sind\b|\bverifi(?:que|car|ca) que (?:usted )?(?:es|eres) (?:un )?humano\b|人間であることを(?:確認|検証)|请(?:验证|确认)您是真人|請(?:驗證|確認)您是(?:人類|真人)/i;
+    asksTheVisitor = (text) => GATE_PHRASE.test(text) || GATE_PHRASE.test(text.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), ""));
+    TYPED_INPUT = /* @__PURE__ */ new Set(["", "text", "email", "password", "search", "tel", "url", "number"]);
+    WORDED = /^title "| mentions "|^Press & Hold$|^Incapsula incident ID$|^edgesuite\.net$/;
+    TAGGED = /^\/cdn-cgi\/challenge-platform\/$| (?:script|cookie)$|^_Incapsula_Resource$/;
+    DENIED = /\bsorry, you have been blocked\b|\byou are unable to access\b/i;
+  }
+});
+function readObstacle(read3) {
+  if (read3.obstacle) return read3.obstacle;
+  if (read3.rateLimited && !read3.humanCheck) return void 0;
+  const { status, finalUrl } = read3;
+  const found = (kind, ...signals) => ({ kind, status, finalUrl, signals });
+  if (read3.humanCheck) {
+    const { by, signals } = read3.humanCheck;
+    return { ...found("check", ...signals), by };
+  }
+  if (status === 401) return found("sign-in", "status 401");
+  if (status === 402) return found("paywall", "status 402");
+  if (status === 404 || status === 410) return found("dead", `status ${status}`);
+  if (status >= 400 && status < 500 && !TRANSIENT.has(status)) return found("refused", `status ${status}`);
+  if (read3.paywalled) return found("paywall", "isAccessibleForFree: false");
+  return void 0;
+}
+function signInPage(asked, res) {
+  const from2 = parsed2(asked);
+  const to = parsed2(res.url);
+  if (!from2 || !to || isDoor(from2)) return void 0;
+  const refused = res.status >= 400 && res.status < 500 && res.status !== 404 && res.status !== 410 && !TRANSIENT.has(res.status);
+  const password = PASSWORD_FIELD.test(res.body ?? "");
+  const door = isDoor(to) || password && SIGN_IN_WORD.test(to.pathname) && !readsLong(res.body) && standIn(htmlToText(res.body), { password, door: true })?.kind === "sign-in";
+  const signals = [door ? "sign-in address" : "", password ? "password field" : ""].filter(Boolean);
+  const form = () => password && !readsLong(res.body ?? "");
+  if (door ? refused || SIGN_IN_HOST.test(to.hostname) || form() : refused && password)
+    return { kind: "sign-in", status: res.status, finalUrl: res.url, signals };
+  return void 0;
+}
+function wholeDoi(url) {
+  try {
+    const m = /\/doi\/(?:(?:abs|full|pdf|epdf|e?pub|book)\/)?(10\.\d{4,9}\/[^/]+)$/i.exec(new URL(url).pathname);
+    const doi = m && decodeURIComponent(m[1]);
+    return doi && !NEVER_REGISTERED.test(doi) && !/\.(?:e?pdf|full|abstract|short|html?)$/i.test(doi) ? doi : void 0;
+  } catch {
+    return void 0;
+  }
+}
+async function unknownDoi(url, opts = {}) {
+  const doi = wholeDoi(url);
+  if (!doi || opts.signal?.aborted) return void 0;
+  let missing = answers.get(doi);
+  if (missing === void 0) {
+    const ask = `https://doi.org/api/handles/${doi.split("/").map(encodeURIComponent).join("/")}?type=URL`;
+    if (opts.authorizeUrl && !await opts.authorizeUrl(ask).catch(() => false)) return void 0;
+    const res = await httpJson("GET", ask, void 0, { timeoutMs: REGISTRY_TIMEOUT_MS, retries: 0, userAgent: contactUa(), signal: opts.signal });
+    const code = res?.data?.responseCode;
+    if (code !== 1 && code !== 100) return void 0;
+    missing = code === 100;
+    if (answers.size >= KEPT) answers.clear();
+    answers.set(doi, missing);
+  }
+  return missing ? doi : void 0;
+}
+var TRANSIENT;
+var paidNote;
+var DOOR;
+var SIGN_IN_PATH;
+var SIGN_IN_WORD;
+var SIGN_IN_HOST;
+var PASSWORD_FIELD;
+var SIGN_IN_PAGE_MAX;
+var readsLong;
+var parsed2;
+var isDoor;
+var signInNote;
+var NEVER_REGISTERED;
+var REGISTRY_TIMEOUT_MS;
+var KEPT;
+var answers;
+var init_obstacle = __esm({
+  "src/obstacle.ts"() {
+    "use strict";
+    init_fetch();
+    init_html();
+    init_stand_in();
+    TRANSIENT = /* @__PURE__ */ new Set([408, 425, 429]);
+    paidNote = (url) => `${url} declares itself paid content, so this text may be only the part shown before its paywall.`;
+    DOOR = "(?:log-?in|log-?on|sign-?in|sign-?on|sso|connexion|anmelden|idp|saml2?|oauth2?|authenticate|authorize)";
+    SIGN_IN_PATH = new RegExp(`/(?:[a-z0-9]{1,12}[-_.])?${DOOR}(?:[-_.](?:page|form|required|redirect|start|gate))?(?:\\.[a-z]{2,5})?(?:/|$)`, "i");
+    SIGN_IN_WORD = new RegExp(`[/_.-]${DOOR}(?:[/_.-]|$)`, "i");
+    SIGN_IN_HOST = /^(?:accounts|auth|cas|idp|login|signin|sso)\./i;
+    PASSWORD_FIELD = /<input\b[^<>]*\btype\s*=\s*["']?password\b/i;
+    SIGN_IN_PAGE_MAX = 5e3;
+    readsLong = (html) => html.length > SIGN_IN_PAGE_MAX && collapsedLength(dropElements(html, METADATA_HIDDEN), 0, void 0, true) > SIGN_IN_PAGE_MAX;
+    parsed2 = (u) => {
+      try {
+        return new URL(u);
+      } catch {
+        return void 0;
+      }
+    };
+    isDoor = (u) => SIGN_IN_HOST.test(u.hostname) || SIGN_IN_PATH.test(u.pathname);
+    signInNote = (asked, finalUrl) => `${asked} led to a sign-in page (${finalUrl}): this is that page's text, not the one asked for.`;
+    NEVER_REGISTERED = /^10\.5555\//;
+    REGISTRY_TIMEOUT_MS = 5e3;
+    KEPT = 500;
+    answers = /* @__PURE__ */ new Map();
+  }
+});
+var HTML_START;
+var init_host_page = __esm({
+  "src/host-page.ts"() {
+    "use strict";
+    init_fetch();
+    init_human_check();
+    init_html();
+    init_obstacle();
+    init_shared();
+    init_stand_in();
+    init_trim();
+    init_url();
+    HTML_START = /^\s*<(?:!doctype\s+html\b|html\b|head\b|body\b|article\b|main\b)/i;
+  }
+});
 function cacheDir() {
   return namedCacheDir() ?? userTmpDir("cache");
 }
 var DEFAULT_TTL_MS;
 var namedCacheDir;
+var ROUTE;
 var TEXT_VARIANTS;
 var MARKDOWN_VARIANTS;
-var PLAIN;
+var PLAIN2;
 var sameFormat;
 var PDF_CACHE_NS;
 var DOC_CACHE_NS;
 var VIDEO_CACHE_NS;
+var HOST_CACHE_NS;
 var DOCUMENT_NAMESPACES;
 var WRITTEN_NAMESPACES;
-var mode;
 var hashBody;
 var ensured;
 var announced;
@@ -7097,29 +8641,37 @@ var ORPHAN_GRACE_MS;
 var init_cache = __esm({
   "src/cache.ts"() {
     "use strict";
+    init_cache_mode();
     init_fetch();
     init_doc();
     init_video();
     init_firecrawl();
+    init_host_page();
+    init_html();
+    init_obstacle();
+    init_stand_in();
     init_url();
     init_no_write();
     init_private_dir();
+    init_redact();
     init_brand();
     init_mode();
     init_junk();
+    init_cache_mode();
     DEFAULT_TTL_MS = 24 * 60 * 60 * 1e3;
     namedCacheDir = () => env("CACHE_DIR") ?? brand().cacheDir;
+    ROUTE = /^[^#]*(#(?:[!/]|(?!:~:)[^=&#]+=).*)$/s;
     TEXT_VARIANTS = ["", "consent", "full"];
     MARKDOWN_VARIANTS = ["md", "consent-md", "full-md"];
-    PLAIN = [""];
+    PLAIN2 = [""];
     sameFormat = (variant) => MARKDOWN_VARIANTS.includes(variant) ? MARKDOWN_VARIANTS : TEXT_VARIANTS;
     PDF_CACHE_NS = "pdf";
     DOC_CACHE_NS = "doc";
     VIDEO_CACHE_NS = "video";
+    HOST_CACHE_NS = "host";
     DOCUMENT_NAMESPACES = [PDF_CACHE_NS, DOC_CACHE_NS, VIDEO_CACHE_NS, "pdf-inspector", "pdftotext", "anydoc", "ocr"];
-    WRITTEN_NAMESPACES = ["native", "firecrawl", "browser", ...DOCUMENT_NAMESPACES];
-    mode = { refresh: false, offline: false };
-    hashBody = (text) => createHash3("sha256").update(text).digest("hex").slice(0, 16);
+    WRITTEN_NAMESPACES = ["native", "firecrawl", "browser", ...DOCUMENT_NAMESPACES, HOST_CACHE_NS];
+    hashBody = (text) => createHash4("sha256").update(text).digest("hex").slice(0, 16);
     ensured = /* @__PURE__ */ new Set();
     announced = /* @__PURE__ */ new Set();
     wouldRescue = (entry) => !entry.firecrawlTried && !entry.documentType && (entry.extractor ?? "native") === "native" && readFellShort(entry) !== void 0;
@@ -7167,20 +8719,20 @@ function defaultHas(cmd) {
   return probe.ok && probe.stdout.trim().length > 0;
 }
 function localFiles() {
-  const dir = join15(cacheDir(), "firecrawl-local");
+  const dir = join16(cacheDir(), "firecrawl-local");
   return {
     dir,
-    pid: join15(dir, "serve.pid"),
-    log: join15(dir, "serve.log"),
-    updateLock: join15(dir, "update.lock"),
-    updateState: join15(dir, "update.json"),
-    updateLog: join15(dir, "update.log")
+    pid: join16(dir, "serve.pid"),
+    log: join16(dir, "serve.log"),
+    updateLock: join16(dir, "update.lock"),
+    updateState: join16(dir, "update.json"),
+    updateLog: join16(dir, "update.log")
   };
 }
 function readPidFile(path) {
   let raw;
   try {
-    raw = readFileSync11(path, "utf8");
+    raw = readFileSync12(path, "utf8");
   } catch {
     return void 0;
   }
@@ -7233,7 +8785,7 @@ async function startLocalOnce(deps, opts) {
   if (!has(LOCAL_BIN)) return { answered: false, why: `${LOCAL_BIN} is not on PATH` };
   if (await health(url)) return { answered: true };
   try {
-    mkdirSync6(files.dir, { recursive: true, mode: 448 });
+    mkdirSync7(files.dir, { recursive: true, mode: 448 });
   } catch {
   }
   const claim = claimStart(files.pid, commandOf);
@@ -7256,7 +8808,7 @@ async function startLocalOnce(deps, opts) {
   const pid = started.pid;
   if (claim === "ours") {
     try {
-      writeFileSync6(files.pid, `${pid}
+      writeFileSync8(files.pid, `${pid}
 ${opts.auto ? "auto\n" : ""}`, { mode: 384 });
     } catch {
     }
@@ -7287,7 +8839,7 @@ function claimStart(path, commandOf) {
 }
 function isEmptyFile(path) {
   try {
-    return readFileSync11(path, "utf8").trim() === "";
+    return readFileSync12(path, "utf8").trim() === "";
   } catch {
     return false;
   }
@@ -7331,7 +8883,7 @@ function installCommand() {
   return `cargo install ${LOCAL_BIN} --version ${FIRECRAWL_LOCAL_VERSION} --locked`;
 }
 function cargoBinDir() {
-  const root = process.env.CARGO_INSTALL_ROOT?.trim() || process.env.CARGO_HOME?.trim() || join15(homedir3(), ".cargo");
+  const root = process.env.CARGO_INSTALL_ROOT?.trim() || process.env.CARGO_HOME?.trim() || join16(homedir3(), ".cargo");
   return resolve5(root, "bin");
 }
 function updateFacts(deps) {
@@ -7361,7 +8913,7 @@ function updateFacts(deps) {
 }
 function readUpdateAttempt(path) {
   try {
-    const o = JSON.parse(readFileSync11(path, "utf8"));
+    const o = JSON.parse(readFileSync12(path, "utf8"));
     if (typeof o.version !== "string" || typeof o.at !== "number") return void 0;
     return { version: o.version, at: o.at, ...typeof o.ok === "boolean" ? { ok: o.ok } : {} };
   } catch {
@@ -7370,7 +8922,7 @@ function readUpdateAttempt(path) {
 }
 function writeUpdateAttempt(path, attempt) {
   try {
-    writeFileSync6(path, `${JSON.stringify(attempt)}
+    writeFileSync8(path, `${JSON.stringify(attempt)}
 `, { mode: 384 });
   } catch {
   }
@@ -7399,7 +8951,7 @@ function updateLocalInBackground(deps) {
   const recent = (a) => a?.version === facts.validated && Date.now() - a.at < UPDATE_RETRY_MS;
   if (recent(readUpdateAttempt(files.updateState))) return { started: false, why: `${facts.validated} was tried in the last 24 h` };
   try {
-    mkdirSync6(files.dir, { recursive: true, mode: 448 });
+    mkdirSync7(files.dir, { recursive: true, mode: 448 });
   } catch {
   }
   if (!claimUpdate(files.updateLock)) return { started: false, why: "another install holds the claim" };
@@ -7422,6 +8974,7 @@ function updateLocalInBackground(deps) {
   return { started: true, why: `${installCommand()} (pid ${started.pid}), log ${files.updateLog}` };
 }
 function keepFirecrawlLocalCurrent(deps = {}) {
+  if (cacheMode().offline) return Promise.resolve({ why: "offline" });
   const setting = firecrawlAutoupdateSetting();
   if (!setting.enabled) return Promise.resolve({ why: `auto-update is off (${setting.why})` });
   if (upkeepAttempt && Date.now() - upkeepAttempt.at < UPKEEP_RETRY_MS) return upkeepAttempt.result;
@@ -7465,10 +9018,10 @@ function defaultWhich(cmd) {
   for (const dir of (process.env.PATH ?? "").split(delimiter)) {
     if (!dir) continue;
     for (const ext of exts) {
-      const p = join15(dir, cmd + ext);
+      const p = join16(dir, cmd + ext);
       try {
         if (!statSync8(p).isFile()) continue;
-        if (!win) accessSync2(p, constants2.X_OK);
+        if (!win) accessSync3(p, constants4.X_OK);
         return p;
       } catch {
       }
@@ -7570,6 +9123,7 @@ var init_stack = __esm({
     "use strict";
     init_brand();
     init_cache();
+    init_cache_mode();
     init_firecrawl();
     init_firecrawl_pins();
     COMPOSE_YAML = `# Optional, fully-local, no-API-key stack for a semantic mode, web
@@ -7976,13 +9530,14 @@ function engineFromHealth(body) {
   return { kind: "firecrawl-local", ...typeof o.version === "string" && o.version ? { version: o.version } : {} };
 }
 function firecrawlEngine(base3) {
+  if (offlineRefusal(base3)) return Promise.resolve({ kind: "self-hosted" });
   const hit3 = engineCache.get(base3);
   if (hit3 && (hit3.failedAt === void 0 || Date.now() - hit3.failedAt < PROBE_DOWN_TTL_MS)) return hit3.verdict;
   const entry = {};
   engineCache.set(base3, entry);
   entry.verdict = (async () => {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS2);
+    const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS3);
     try {
       const res = await fetch(`${base3}/health`, { signal: ctrl.signal, headers: authHeaders() });
       const body = await readCappedBytes(res, PROBE_BODY_BYTES).then(
@@ -8004,9 +9559,10 @@ function looksLikeFirecrawl(contentType, body) {
   return !/^\s*text\/html/i.test(contentType ?? "");
 }
 function probeFirecrawl(base3, explicit = false) {
+  if (offlineRefusal(base3)) return Promise.resolve(false);
   return probeCache.get(`${base3}|${explicit}`, async () => {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS2);
+    const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS3);
     try {
       const res = await fetch(`${base3}/`, { signal: ctrl.signal });
       const body = await readCappedBytes(res, PROBE_BODY_BYTES).then(
@@ -8022,6 +9578,7 @@ function probeFirecrawl(base3, explicit = false) {
   });
 }
 async function firecrawlReady(base3, opts = {}, start = () => autostartFirecrawlLocal(), upkeep = () => keepFirecrawlLocalCurrent()) {
+  if (cacheMode().offline) return false;
   const explicit = firecrawlIsExplicit(opts);
   const mayStart = !explicit && opts.autostart !== false && base3 === FIRECRAWL_DEFAULT_BASE;
   if (await probeFirecrawl(base3, explicit)) {
@@ -8125,6 +9682,7 @@ function mapSearchResponse(json22) {
 async function scrapeViaFirecrawl(url, opts = {}) {
   const base3 = firecrawlBase(opts);
   if (!base3) return {};
+  if (cacheMode().offline) return { why: "Firecrawl was not asked: offline." };
   if (!await firecrawlReady(base3, opts)) {
     return firecrawlIsExplicit(opts) ? { why: `Firecrawl not reachable at ${base3} \u2014 used the built-in extractor.` } : {};
   }
@@ -8175,6 +9733,7 @@ async function scrapeViaFirecrawl(url, opts = {}) {
 async function searchViaFirecrawl(query, limit, opts = {}) {
   const base3 = firecrawlBase(opts);
   if (!base3) return { why: `Firecrawl disabled (--firecrawl off / ${envName("FIRECRAWL")}=off). Skipping.` };
+  if (cacheMode().offline) return { why: "Firecrawl was not asked: offline." };
   if (!await probeFirecrawl(base3, firecrawlIsExplicit(opts))) {
     return { why: `Firecrawl not reachable at ${base3} (bring it up with \`${brand().cli} firecrawl up\`). Skipping.`, status: 0 };
   }
@@ -8223,7 +9782,7 @@ async function searchViaFirecrawl(query, limit, opts = {}) {
   return { hits: mapSearchResponse(r.data) };
 }
 var FIRECRAWL_DEFAULT_BASE;
-var PROBE_TIMEOUT_MS2;
+var PROBE_TIMEOUT_MS3;
 var PROBE_BODY_BYTES;
 var SCRAPE_TIMEOUT_MS;
 var SEARCH_TIMEOUT_MS;
@@ -8244,12 +9803,13 @@ var init_firecrawl = __esm({
   "src/firecrawl.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
     init_fetch();
     init_locale();
     init_stack();
     init_trim();
     FIRECRAWL_DEFAULT_BASE = "http://localhost:3002";
-    PROBE_TIMEOUT_MS2 = 2e3;
+    PROBE_TIMEOUT_MS3 = 2e3;
     PROBE_BODY_BYTES = 4096;
     SCRAPE_TIMEOUT_MS = 45e3;
     SEARCH_TIMEOUT_MS = 3e4;
@@ -8577,13 +10137,13 @@ function linksOf(line) {
   return labels.length ? { labels, rest } : void 0;
 }
 function isSkipLine(line) {
-  const t = bare(line);
+  const t = bare2(line);
   const links = linksOf(t);
   if (links) return NAV_FILLER.test(links.rest) && links.labels.every((l) => SKIP_LABEL.test(l));
   return t.length <= 48 && SKIP_LABEL.test(inlineText(t));
 }
 function isNavLine(line) {
-  const t = bare(line);
+  const t = bare2(line);
   if (!t) return true;
   const links = linksOf(t);
   if (links) return NAV_FILLER.test(links.rest) || inlineText(links.rest).length <= NAV_WORD_MAX;
@@ -8603,7 +10163,7 @@ function dropSkipChrome(md) {
       let j = i + 1;
       let links = 0;
       while (j < lines.length && !ATX.test(lines[j]) && isNavLine(lines[j])) {
-        if (linksOf(bare(lines[j]))) links++;
+        if (linksOf(bare2(lines[j]))) links++;
         j++;
       }
       if (links > 0 && j < lines.length && ATX.test(lines[j])) {
@@ -8642,7 +10202,7 @@ var SKIP_LABEL;
 var NAV_HEADING;
 var NAV_FILLER;
 var NAV_WORD_MAX;
-var bare;
+var bare2;
 var init_markdown_text = __esm({
   "src/markdown-text.ts"() {
     "use strict";
@@ -8674,13 +10234,13 @@ var init_markdown_text = __esm({
     NAV_HEADING = /^ {0,3}#{1,6}[ \t]+(?:site |main |primary )?navigation(?: menu)?[ \t]*#*[ \t]*$/i;
     NAV_FILLER = /^[\s|·•»›/>–—-]*$/;
     NAV_WORD_MAX = 24;
-    bare = (line) => line.replace(LIST_MARKER, "").trim();
+    bare2 = (line) => line.replace(LIST_MARKER, "").trim();
   }
 });
 function normalizeForgeHost(host) {
   const h = host.trim().toLowerCase();
-  const bare2 = h.replace(/^www\./, "");
-  return WWW_ALIASED.has(bare2) ? bare2 : h;
+  const bare3 = h.replace(/^www\./, "");
+  return WWW_ALIASED.has(bare3) ? bare3 : h;
 }
 function githubRawUrl(url) {
   let u;
@@ -8706,27 +10266,17 @@ var init_forge_host = __esm({
 function usefulChars(text) {
   return text.split("\n").filter((l) => !/^\s*#{1,6}\s/.test(l)).join(" ").replace(/\s+/g, " ").trim().length;
 }
-function challengeUrl(url) {
-  let target;
-  try {
-    const u = new URL(url);
-    target = `${u.pathname}${u.search}`;
-  } catch {
-    return void 0;
-  }
-  return CHALLENGE_URLS.some((re) => re.test(target)) ? "anti-bot challenge page" : void 0;
-}
 var MIN_USEFUL_CHARS;
 var LOCAL_WALLS;
 var WALL_MAX_CHARS;
 var ADDRESSES_READER;
 var ADDRESSES_READER_DE;
 var IMPERATIVE;
-var CHALLENGE_URLS;
 var init_walls = __esm({
   "src/walls.ts"() {
     "use strict";
     init_junk();
+    init_challenge_url();
     MIN_USEFUL_CHARS = 300;
     LOCAL_WALLS = [
       [/\bcookies? (must|need to|have to|should) be (enabled|turned on|allowed)\b/i, "cookie wall"],
@@ -8742,26 +10292,153 @@ var init_walls = __esm({
     ADDRESSES_READER = /\b(you|your|yours|vous|votre|vos)\b/i;
     ADDRESSES_READER_DE = /\b(Sie|Ihr|Ihre|Ihnen)\b/;
     IMPERATIVE = /^\W*(please\s+)?(accept|allow|agree|enable|turn on|reload|refresh|click|tap|continue|manage|reject|decline|sign in|log in|subscribe|veuillez|acceptez|activez|cliquez|continuer)\b/i;
-    CHALLENGE_URLS = [
-      /\/apology_objects?\//i,
-      // fda.gov and other Akamai-fronted sites: abuse-detection-apology.html
-      /\/abuse[-_]detection\b/i,
-      /\/verify[-_]human\//i,
-      // developer.apple.com/forums/verify-human/verify.html
-      /\/cdn-cgi\/challenge-platform\//i,
-      // Cloudflare
-      /[?&]__cf_chl_\w*=/i,
-      /\/\.within\.website\/x\/cmd\/anubis\//i,
-      // Anubis
-      /\/\.well-known\/sgcaptcha\b/i,
-      // SiteGround
-      /\/_incapsula_resource\b/i,
-      // Imperva
-      /\/distil_r_(?:captcha|blocked)\b/i,
-      // Distil
-      // A gate at the site's root; anywhere deeper (/wiki/CAPTCHA) it is a topic.
-      /^\/(?:captcha|bot[-_]?check|are[-_]you[-_](?:a[-_])?(?:human|robot))(?:\/|\.html?\b|$|\?)/i
-    ];
+  }
+});
+function parseJsonLd(raw) {
+  try {
+    return JSON.parse(raw);
+  } catch {
+  }
+  const lenient = raw.replace(/^\s*(?:\/\*\s*<!\[CDATA\[\s*\*\/|\/\/\s*<!\[CDATA\[|<!\[CDATA\[)/, "").replace(/(?:\/\*\s*\]\]>\s*\*\/|\/\/\s*\]\]>|\]\]>)\s*$/, "").replace(/\s+/g, " ").replace(/,(\s*[}\]])/g, "$1");
+  try {
+    return JSON.parse(lenient);
+  } catch {
+    return void 0;
+  }
+}
+function nestsDeeper(v, max) {
+  const stack = [[v, 0]];
+  while (stack.length) {
+    const [x, depth] = stack.pop();
+    if (!x || typeof x !== "object") continue;
+    if (depth >= max) return true;
+    for (const y of Array.isArray(x) ? x : Object.values(x)) if (y && typeof y === "object") stack.push([y, depth + 1]);
+  }
+  return false;
+}
+function flattenJsonLd(v, out2) {
+  if (Array.isArray(v)) for (const x of v) flattenJsonLd(x, out2);
+  else if (v && typeof v === "object" && Array.isArray(v["@graph"])) {
+    for (const x of v["@graph"]) out2.push(x);
+  } else out2.push(v);
+}
+function extractJsonLd(html) {
+  const out2 = [];
+  const open2 = new RegExp(`<!--|${openTag("script").source}`, "gi");
+  const close = closeTagRe("script");
+  let commentsClose = true;
+  let m;
+  while (m = open2.exec(html)) {
+    if (m[0] === "<!--") {
+      const end = commentsClose ? html.indexOf("-->", m.index + 2) : -1;
+      if (end < 0) commentsClose = false;
+      else open2.lastIndex = end + 3;
+      continue;
+    }
+    close.lastIndex = open2.lastIndex;
+    const c = close.exec(html);
+    if (!c) break;
+    const type = (htmlAttributes(m[0]).get("type") ?? "").split(";")[0].trim().toLowerCase();
+    if (type === "application/ld+json") {
+      const raw = html.slice(open2.lastIndex, c.index).replace(/^\s*<!--/, "").replace(/-->\s*$/, "").trim();
+      const parsed3 = raw ? parseJsonLd(raw) : void 0;
+      if (parsed3 !== void 0 && !nestsDeeper(parsed3, MAX_JSONLD_DEPTH)) flattenJsonLd(parsed3, out2);
+    }
+    open2.lastIndex = c.index + c[0].length;
+  }
+  return out2;
+}
+function declaresPaidContent(html) {
+  if (!html.includes("isAccessibleForFree")) return false;
+  return extractJsonLd(html).some((node) => {
+    if (!isNode(node)) return false;
+    const { "@type": type, isAccessibleForFree: free } = node;
+    if (free !== false && !/^(?:https?:\/\/schema\.org\/)?false$/i.test(typeof free === "string" ? free.trim() : "")) return false;
+    return (Array.isArray(type) ? type : [type]).some((t) => typeof t === "string" && PAGE_TYPE.test(t));
+  });
+}
+function allStrings(v) {
+  if (typeof v === "string") return v.trim() ? [v.trim()] : [];
+  if (Array.isArray(v)) return v.flatMap(allStrings);
+  return [];
+}
+var openTag;
+var MAX_JSONLD_DEPTH;
+var PAGE_TYPE;
+var isNode;
+var CHROME_TYPES;
+var PAGE_TYPES;
+var WORK_TYPES;
+var WORK_SUFFIX;
+var isWork;
+var typesOf;
+var MAX_AUTHORS;
+var init_structured = __esm({
+  "src/structured.ts"() {
+    "use strict";
+    init_entities();
+    init_html();
+    openTag = (name) => new RegExp(`<${name}(?=[\\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>`, "gi");
+    MAX_JSONLD_DEPTH = 32;
+    PAGE_TYPE = /(?:Article|Posting|Report|Page|CreativeWork|Review|Recipe)$/;
+    isNode = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    CHROME_TYPES = /* @__PURE__ */ new Set([
+      "Organization",
+      "Corporation",
+      "NewsMediaOrganization",
+      "WebSite",
+      "BreadcrumbList",
+      "ListItem",
+      "SiteNavigationElement",
+      "WPHeader",
+      "WPFooter",
+      "WPSideBar",
+      "WPAdBlock",
+      "Person",
+      "ImageObject",
+      "SearchAction",
+      "ContactPoint",
+      "PostalAddress"
+    ]);
+    PAGE_TYPES = /* @__PURE__ */ new Set([
+      "WebPage",
+      "ItemPage",
+      "AboutPage",
+      "CollectionPage",
+      "ContactPage",
+      "ProfilePage",
+      "SearchResultsPage",
+      "CheckoutPage",
+      "QAPage",
+      "FAQPage",
+      "MedicalWebPage"
+    ]);
+    WORK_TYPES = /* @__PURE__ */ new Set([
+      "CreativeWork",
+      "Blog",
+      "Book",
+      "Chapter",
+      "Course",
+      "Dataset",
+      "Game",
+      "Guide",
+      "HowTo",
+      "Legislation",
+      "Movie",
+      "MusicAlbum",
+      "Question",
+      "Recipe",
+      "Report",
+      "SoftwareSourceCode",
+      "Thesis",
+      "VideoGame",
+      "VideoObject",
+      "AudioObject"
+    ]);
+    WORK_SUFFIX = /(?:Article|Posting|Event|Review|Product|Application|Episode|Series|Recording)$/;
+    isWork = (t) => WORK_TYPES.has(t) || WORK_SUFFIX.test(t);
+    typesOf = (n) => allStrings(n["@type"]).map((t) => t.slice(Math.max(t.lastIndexOf("/"), t.lastIndexOf(":")) + 1));
+    MAX_AUTHORS = 1e4;
   }
 });
 function browserUa() {
@@ -8773,6 +10450,14 @@ function contactUa() {
 }
 function defaultUa() {
   return brand().defaultUa === "contact" ? contactUa() : browserUa();
+}
+function uaFor(url) {
+  if (env("UA")) return defaultUa();
+  try {
+    return WIKIMEDIA_HOST.test(new URL(url).hostname) ? contactUa() : defaultUa();
+  } catch {
+    return defaultUa();
+  }
 }
 function pageDelayMs() {
   return envInt("PAGE_DELAY_MS", 350, 0, 5e3);
@@ -8872,7 +10557,7 @@ async function authorizedGet(url, init, authorize) {
   let body = init.body;
   for (let redirects = 0; ; redirects++) {
     try {
-      if (!await authorize(target)) return fail(`URL not authorized: ${target}`);
+      if (!await authorize(target)) return fail(offlineRefusal(target) ?? `URL not authorized: ${target}`);
     } catch (e) {
       return fail(`URL authorization failed for ${target}: ${e.message}`);
     }
@@ -8898,6 +10583,8 @@ async function authorizedGet(url, init, authorize) {
   }
 }
 async function httpGet(url, opts = {}) {
+  const offline = offlineRefusal(url);
+  if (offline) return { ok: false, status: 0, body: "", contentType: "", url, error: offline };
   const attempts = attemptsFor(opts.retries);
   let last = { ok: false, status: 0, body: "", contentType: "", url };
   const timeoutMs = opts.timeoutMs ?? defaultTimeoutMs2();
@@ -8927,7 +10614,7 @@ async function httpGet(url, opts = {}) {
       else t = setTimeout(expire, remainingMs);
     };
     try {
-      const headers = { "user-agent": opts.userAgent ?? defaultUa(), accept: opts.accept ?? "*/*" };
+      const headers = { "user-agent": opts.userAgent ?? uaFor(url), accept: opts.accept ?? "*/*" };
       if (opts.acceptLanguage) headers["accept-language"] = opts.acceptLanguage;
       for (const [k, v] of Object.entries(opts.headers ?? {})) headers[k.toLowerCase()] = v;
       const init = {
@@ -8937,20 +10624,23 @@ async function httpGet(url, opts = {}) {
       };
       if (!opts.authorizeUrl) resumeTimeout();
       const requested = opts.authorizeUrl ? await authorizedGet(url, init, async (target) => {
+        if (offlineRefusal(target)) return false;
         pauseTimeout();
         const allowed = await opts.authorizeUrl(target);
         if (allowed) resumeTimeout();
         return allowed;
-      }) : carriesCredential(headers) ? await authorizedGet(url, init, anyUrl) : { response: await fetch(url, init) };
+      }) : carriesCredential(headers) || cacheMode().offline ? await authorizedGet(url, init, notOffline) : { response: await fetch(url, init) };
       if ("failure" in requested) return requested.failure;
       const res = requested.response;
+      const challengedBy = challengeHeader(res.headers);
       const meta = {
         contentType: res.headers.get("content-type") ?? "",
         url: res.url || url,
         etag: res.headers.get("etag") ?? void 0,
         lastModified: res.headers.get("last-modified") ?? void 0,
         rateLimited: detectRateLimited(res.status, res.headers),
-        retryAfterMs: parseRetryAfter(res.headers, Number.POSITIVE_INFINITY)
+        retryAfterMs: parseRetryAfter(res.headers, Number.POSITIVE_INFINITY),
+        ...challengedBy ? { challengedBy } : {}
       };
       const mime = mimeOf(meta.contentType);
       const filename = dispositionFilename(res.headers.get("content-disposition"));
@@ -8965,7 +10655,7 @@ async function httpGet(url, opts = {}) {
         ctrl.abort();
         return { ok: false, status: res.status, body: "", bytesRead: 0, truncated: true, ...meta, error: `response too large: ${declared} bytes > ${max} cap` };
       }
-      const wait = RETRY_STATUS.has(res.status) && attempt < attempts - 1 ? retryDelayMs(meta.retryAfterMs) : void 0;
+      const wait = RETRY_STATUS.has(res.status) && attempt < attempts - 1 && !challengedBy ? retryDelayMs(meta.retryAfterMs) : void 0;
       if (wait !== void 0) {
         await res.body?.cancel();
         last = { ok: false, status: res.status, body: "", bytesRead: 0, truncated: false, ...meta };
@@ -9019,6 +10709,8 @@ async function httpGet(url, opts = {}) {
   return last;
 }
 async function httpJson(method, url, body, opts = {}) {
+  const offline = offlineRefusal(url);
+  if (offline) return { ok: false, status: 0, data: void 0, error: offline };
   const attempts = attemptsFor(opts.retries);
   let last = { ok: false, status: 0, data: void 0 };
   const timeoutMs = opts.timeoutMs ?? defaultTimeoutMs2();
@@ -9037,12 +10729,12 @@ async function httpJson(method, url, body, opts = {}) {
       const headers = {
         "content-type": "application/json",
         accept: opts.accept ?? "application/json",
-        "user-agent": opts.userAgent ?? defaultUa()
+        "user-agent": opts.userAgent ?? uaFor(url)
       };
       if (opts.acceptLanguage) headers["accept-language"] = opts.acceptLanguage;
       for (const [k, v] of Object.entries(opts.headers ?? {})) headers[k.toLowerCase()] = v;
       const init = { method, signal: ctrl.signal, headers, body: body === void 0 ? void 0 : JSON.stringify(body) };
-      const requested = carriesCredential(headers) ? await authorizedGet(url, init, anyUrl) : { response: await fetch(url, init) };
+      const requested = carriesCredential(headers) || cacheMode().offline ? await authorizedGet(url, init, notOffline) : { response: await fetch(url, init) };
       if ("failure" in requested) {
         last = { ok: false, status: 0, data: void 0, error: requested.failure.error };
         break;
@@ -9149,7 +10841,7 @@ ${"#".repeat(Number(m[1]))} ${text}
 function htmlToText(html, opts = {}) {
   const hidden = opts.fullPage ? HIDDEN_ELEMENTS : [...HIDDEN_ELEMENTS, ...CHROME_ELEMENTS];
   let s = dropElements(html.includes(NUL2) ? html.split(NUL2).join("\uFFFD") : html, hidden, RAW_TEXT_ELEMENTS);
-  if (!opts.fullPage) s = dropLanguageSelectors(dropLandmarks(s, CHROME_ROLES));
+  if (!opts.fullPage) s = dropInlineControls(dropLanguageSelectors(dropLandmarks(s, CHROME_ROLES)));
   const pre = [];
   s = setAsidePre(s, pre).replace(/[\r\n]+/g, " ").replace(PRE_SLOT_INLINE, (slot) => `
 ${slot}
@@ -9216,7 +10908,7 @@ function textProfile(html) {
   let para = 0;
   let last = 0;
   for (const m of html.matchAll(LOOSE_TAG_RE)) {
-    const n = html.slice(last, m.index).replace(/\s+/g, " ").trim().length;
+    const n = collapsedLength(html, last, m.index);
     total += n;
     if (inA) linked += n;
     else if (inP) para += n;
@@ -9276,8 +10968,8 @@ function headlineProse(clean3, stats, lists, minProse) {
     const i2 = firstAtOrAfter(r.start);
     const j2 = Math.max(i2, firstAtOrAfter(r.end));
     const s = stats(r.start, r.end);
-    const cut = { len: cum[j2].len - cum[i2].len, link: cum[j2].link - cum[i2].link, prose: cum[j2].prose - cum[i2].prose };
-    return { region: r, i: i2, j: j2, cut: cut.len, len: s.len - cut.len, link: s.link - cut.link, prose: s.prose - cut.prose };
+    const cut2 = { len: cum[j2].len - cum[i2].len, link: cum[j2].link - cum[i2].link, prose: cum[j2].prose - cum[i2].prose };
+    return { region: r, i: i2, j: j2, cut: cut2.len, len: s.len - cut2.len, link: s.link - cut2.link, prose: s.prose - cut2.prose };
   };
   let best;
   for (const r of ancestors) {
@@ -9293,17 +10985,52 @@ function headlineProse(clean3, stats, lists, minProse) {
     out2 += `${clean3.slice(last, r.from)} `;
     last = r.to;
   }
-  return out2 + clean3.slice(last, region.end);
+  return { html: out2 + clean3.slice(last, region.end), region };
 }
-function extractMainHtml(html) {
-  const clean3 = dropElements(html, ["script", "style", "template", "svg"]);
-  const roleMainTags = /* @__PURE__ */ new Set(["main"]);
-  for (const m of clean3.matchAll(ROLE_MAIN_TAG)) roleMainTags.add(m[1].toLowerCase());
+function leavesMostOut(clean3, kept, stats, factor) {
+  let own = 0;
+  let outside = stats(0, clean3.length).prose;
+  for (const r of kept) {
+    const s = stats(r.start, r.end);
+    own += s.len - s.link;
+    outside -= s.prose;
+  }
+  const limit = Math.max(MIN_PROSE, own * factor);
+  if (outside <= limit) return false;
+  const named22 = (open2) => {
+    const attrs = htmlAttributes(open2);
+    return SIDE_WORDS.test(`${attrs.get("id") ?? ""} ${attrs.get("class") ?? ""}`);
+  };
+  const side = [
+    ...SIDE_TAGS.flatMap((tag) => balancedRegions(clean3, tag, () => true)),
+    ...["div", "section", "ol", "ul"].flatMap((tag) => balancedRegions(clean3, tag, named22))
+  ].sort((a, b) => a.start - b.start);
+  let reach = -1;
+  let next = 0;
+  for (const r of side) {
+    if (r.start < reach) continue;
+    while (next < kept.length && kept[next].end <= r.start) next++;
+    if (next < kept.length && kept[next].start < r.end) continue;
+    reach = r.end;
+    outside -= stats(r.start, r.end).prose;
+    if (outside <= limit) return false;
+  }
+  return true;
+}
+function mainContent(html) {
+  const rendered = dropElements(html, ["script", "style", "template", "svg"]);
+  const { html: clean3, leftOut } = dropHidden(rendered);
+  const from2 = (html2, ...regions) => {
+    const held = leftOut.filter((x) => regions.some((r) => x.at >= r.start && x.at <= r.end));
+    return { html: html2, hidden: { parts: held.length, chars: held.reduce((n, x) => n + x.chars, 0) } };
+  };
+  const whole2 = from2(clean3 === rendered ? html : clean3, { start: 0, end: clean3.length });
+  const roleMainTags = /* @__PURE__ */ new Set(["main", ...elementsWith(clean3, ROLE_MAIN_ANY)]);
   const stats = textProfile(clean3);
   const tiers = [
-    { tags: [...roleMainTags], isCandidate: (open2) => /^<main[\s/>]/i.test(open2) || ROLE_MAIN.test(open2) },
-    { tags: ["article"], isCandidate: () => true },
-    { tags: ["div", "section"], isCandidate: isContentContainer }
+    { tags: [...roleMainTags], isCandidate: (open2) => /^<main[\s/>]/i.test(open2) || ROLE_MAIN.test(open2), most: Number.POSITIVE_INFINITY },
+    { tags: ["article"], isCandidate: () => true, most: 3 },
+    { tags: ["div", "section"], isCandidate: isContentContainer, most: 1 }
   ];
   for (const tier of tiers) {
     const regions = tier.tags.flatMap((tag) => balancedRegions(clean3, tag, tier.isCandidate)).sort((a, b) => a.start - b.start);
@@ -9324,14 +11051,15 @@ function extractMainHtml(html) {
     if (bestIsList) {
       const listProse = kept.reduce((n, r) => n + stats(r.start, r.end).prose, 0);
       const prose = headlineProse(clean3, stats, outer.filter(linkList), Math.max(MIN_PROSE, listProse + 1));
-      if (prose !== void 0) return prose;
+      if (prose !== void 0) return from2(prose.html, prose.region);
     }
     const keptLen = kept.reduce((n, r) => n + r.len, 0);
-    if (keptLen < 500 && keptLen < visibleLength(clean3) * 0.3) return html;
-    if (kept.length === 1) return clean3.slice(best.start, best.end);
-    return kept.map((r) => `<div>${clean3.slice(r.start, r.end)}</div>`).join("\n");
+    if (keptLen < 500 && keptLen < visibleLength(clean3) * 0.3) return whole2;
+    if (Number.isFinite(tier.most) && leavesMostOut(clean3, kept, stats, tier.most)) return whole2;
+    if (kept.length === 1) return from2(clean3.slice(best.start, best.end), best);
+    return from2(kept.map((r) => `<div>${clean3.slice(r.start, r.end)}</div>`).join("\n"), ...kept);
   }
-  return html;
+  return whole2;
 }
 function looksLikePdfUrl(url) {
   if (PDF_URL_RE.test(url)) return true;
@@ -9340,6 +11068,7 @@ function looksLikePdfUrl(url) {
 async function fetchAndExtract(url, opts = {}) {
   const cancelled = () => ({ text: "", finalUrl: url, status: 0, note: `Fetching ${url} was cancelled.` });
   if (opts.signal?.aborted) return cancelled();
+  if (offlineRefusal(url)) return { text: "", finalUrl: url, status: 0, note: `Offline: ${url} was not fetched.` };
   const video = opts.video === false ? void 0 : knownVideo(url);
   if (video) {
     if (opts.authorizeUrl) {
@@ -9357,19 +11086,19 @@ async function fetchAndExtract(url, opts = {}) {
       knownHostsOnly: true
     });
     if (opts.signal?.aborted) return cancelled();
-    const text = transcriptMarkdown(t);
+    const text = dropTagCharacters(transcriptMarkdown(t));
     if (!text && !PURE_VIDEO_HOSTS.has(video.site)) {
       const page = await fetchAndExtract(url, { ...opts, video: false });
-      return { ...page, note: [`No video read at ${url} (${t.reason ?? "no transcript"}); read as a page.`, page.note].filter(Boolean).join(" ") };
+      return { ...page, note: [`No video read at ${redactUrls(url)} (${t.reason ?? "no transcript"}); read as a page.`, page.note].filter(Boolean).join(" ") };
     }
     return {
       text,
       title: t.meta?.title,
-      finalUrl: t.meta?.webpageUrl ?? url,
+      finalUrl: t.meta?.webpageUrl ?? redactUrls(url),
       status: text ? 200 : 0,
       documentType: "video",
       ...t.via ? { extractor: t.via } : {},
-      ...t.reason ? { note: `No transcript for ${url}: ${t.reason}.` } : {}
+      ...t.reason ? { note: `No transcript for ${redactUrls(url)}: ${t.reason}.` } : {}
     };
   }
   const raw = opts.fullPage ? void 0 : githubRawUrl(url);
@@ -9384,23 +11113,55 @@ async function fetchAndExtract(url, opts = {}) {
   const handoff = (got2) => got2.handoff ? { handoff: got2.handoff } : {};
   if (browser === "always") {
     const got2 = await renderInBrowser(url, opts);
-    if (got2.result) return got2.result;
-    const res2 = await readWithoutBrowser(url, opts, wantsPdf, wantsDoc, { page: false });
-    return { ...res2, note: [`${got2.note}; read without it.`, got2.detail, res2.note].filter(Boolean).join(" "), ...handoff(got2) };
+    if (got2.result) return named(url, got2.result, opts);
+    const res2 = await named(url, await readWithoutBrowser(url, opts, wantsPdf, wantsDoc, { page: false }), opts);
+    return { ...res2, ...stoppedInBrowser(res2, got2), note: [`${got2.note}; read without it.`, got2.detail, res2.note].filter(Boolean).join(" "), ...handoff(got2) };
   }
   const seen = { page: false };
-  const res = await readWithoutBrowser(url, opts, wantsPdf, wantsDoc, seen);
+  const res = await named(url, await readWithoutBrowser(url, opts, wantsPdf, wantsDoc, seen), opts);
+  if (res.obstacle?.kind === "dead") return res;
   const walled = opts.human && res.status >= 200 && res.status < 300 ? humanWall(res.text) : void 0;
   const why = browser === "fallback" && seen.page && !opts.signal?.aborted ? worthRendering(res) ?? (walled ? `read a ${walled}` : void 0) : void 0;
   if (!why) return res;
   const got = await renderInBrowser(url, opts);
-  if (got.result?.text.trim())
-    return { ...got.result, note: [`Read ${url} in the browser: the built-in fetch ${why}.`, got.result.note].filter(Boolean).join(" ") };
+  if (got.result?.text.trim() && !(got.result.obstacle?.kind === "sign-in" && res.text.trim()))
+    return {
+      ...await named(url, got.result, opts),
+      note: [`Read ${url} in the browser: the built-in fetch ${why}.`, got.result.note].filter(Boolean).join(" ")
+    };
   return {
     ...res,
+    ...stoppedInBrowser(res, got),
     note: [res.note, got.result ? got.result.note : `${got.note}.`, got.detail].filter(Boolean).join(" ") || void 0,
     ...handoff(got.result ?? got)
   };
+}
+async function named(url, res, opts) {
+  const obstacle = readObstacle(res);
+  if (!obstacle) return res;
+  if ((obstacle.kind === "check" || obstacle.kind === "refused") && !res.text.trim()) {
+    const doi = await unknownDoi(url, opts);
+    if (doi && obstacle.kind === "check")
+      return {
+        ...res,
+        note: [res.note, `The DOI registry knows no ${doi}: the link may be wrong, so check it before anybody is asked to pass this check.`].filter(Boolean).join(" "),
+        obstacle: { ...obstacle, signals: [...obstacle.signals, "DOI not registered"] }
+      };
+    if (doi) {
+      const { humanCheck: _check, ...read3 } = res;
+      return {
+        ...read3,
+        note: `${url} is a dead link: no such DOI is registered (${doi}). Its site answered with status ${res.status}, as it does for every address.`,
+        obstacle: { ...obstacle, kind: "dead", signals: [...obstacle.signals, "DOI not registered"] }
+      };
+    }
+  }
+  return { ...res, obstacle };
+}
+function stoppedInBrowser(res, got) {
+  const { humanCheck } = got;
+  if (!humanCheck || res.text.trim() || res.obstacle?.kind === "check" || res.obstacle?.kind === "dead") return {};
+  return { humanCheck, obstacle: readObstacle({ status: humanCheck.status, finalUrl: humanCheck.finalUrl, humanCheck }) };
 }
 async function renderInBrowser(url, opts) {
   try {
@@ -9408,21 +11169,27 @@ async function renderInBrowser(url, opts) {
     const { format, fullPage, stripConsent, keepHtml, signal, timeoutMs, human } = opts;
     const result = await readRenderedPage2(url, { format, fullPage, stripConsent, keepHtml, signal, timeoutMs, ...human ? { human } : {} });
     if (result.status >= 400)
-      return { note: `The browser got HTTP ${result.status} for ${url}`, detail: result.note, ...result.handoff ? { handoff: result.handoff } : {} };
+      return {
+        note: `The browser got HTTP ${result.status} for ${url}`,
+        detail: result.note,
+        ...result.handoff ? { handoff: result.handoff } : {},
+        ...result.humanCheck ? { humanCheck: result.humanCheck } : {}
+      };
     return { result };
   } catch (e) {
     return { note: `The browser could not read ${url} (${e instanceof Error ? e.message : String(e)})` };
   }
 }
 function firecrawlText(markdown, format) {
-  const md = dropSkipChrome(markdown);
+  const md = dropSkipChrome(dropTagCharacters(markdown));
   return format === "markdown" ? md : markdownToText(md);
 }
 function firecrawlPage(url, data, format) {
   if ((data.statusCode ?? 200) >= 400) return void 0;
   const text = firecrawlText(data.markdown, format);
   if (!text.trim()) return void 0;
-  return { text, title: data.title, finalUrl: data.finalUrl || url, status: data.statusCode ?? 200, extractor: "firecrawl" };
+  if (detectHumanCheck({ url: data.finalUrl || url, status: 200, body: text, contentType: "text/markdown" })) return void 0;
+  return { text, title: data.title && dropTagCharacters(data.title), finalUrl: data.finalUrl || url, status: data.statusCode ?? 200, extractor: "firecrawl" };
 }
 async function readWithoutBrowser(url, opts, wantsPdf, wantsDoc, seen) {
   const role = !wantsPdf && !wantsDoc && !opts.authorizeUrl && !opts.fullPage && !opts.headers ? await firecrawlRole(opts) : "off";
@@ -9458,6 +11225,10 @@ async function rescueWithFirecrawl(url, opts, res) {
     note: `Read ${url} through Firecrawl Local: the built-in fetch ${why}.`
   };
 }
+function readable(res) {
+  if (res.body || !res.bytes?.length || !HTML_TYPE_RE.test(mimeOf(res.contentType))) return res;
+  return { ...res, body: decodeBody(res.bytes.subarray(0, DEFAULT_MAX_RESPONSE_BYTES), res.contentType) };
+}
 async function readNatively(url, opts, wantsPdf, wantsDoc, seen, firecrawlNote) {
   const cancelled = () => ({ text: "", finalUrl: url, status: 0, note: `Fetching ${url} was cancelled.` });
   const base3 = wantsPdf ? PDF_FETCH_OPTS : wantsDoc ? DOC_FETCH_OPTS : { accept: "text/html,text/plain,*/*", acceptLanguage: opts.acceptLanguage };
@@ -9475,11 +11246,12 @@ async function readNatively(url, opts, wantsPdf, wantsDoc, seen, firecrawlNote) 
   if (opts.signal?.aborted) return cancelled();
   const toldToWait = (res.retryAfterMs ?? 0) > RETRY_AFTER_CAP_MS;
   let asBrowser = brand().defaultUa !== "contact";
-  if (!res.ok && !toldToWait && !asBrowser && (res.status === 403 || res.status === 429)) {
+  if (!res.ok && !toldToWait && !asBrowser && (res.status === 403 || res.status === 429) && !detectHumanCheck(readable(res))) {
     res = await httpGet(url, { ...fetchOpts, userAgent: browserUa(), acceptLanguage: opts.acceptLanguage ?? "en-US,en;q=0.9" });
     asBrowser = true;
   }
-  if (!toldToWait && challengeUrl(res.url) && !challengeUrl(url)) {
+  const parked = challengeUrlVendor(res.url);
+  if (!toldToWait && parked && parked !== "google" && !challengeUrl(url)) {
     const again = await httpGet(
       url,
       asBrowser ? { ...fetchOpts, userAgent: contactUa() } : { ...fetchOpts, userAgent: browserUa(), acceptLanguage: opts.acceptLanguage ?? "en-US,en;q=0.9" }
@@ -9487,13 +11259,24 @@ async function readNatively(url, opts, wantsPdf, wantsDoc, seen, firecrawlNote) 
     if (opts.signal?.aborted) return cancelled();
     if (again.status !== 0 && !challengeUrl(again.url)) res = again;
   }
-  if (challengeUrl(res.url)) {
+  const check = detectHumanCheck(readable(res));
+  if (check) {
     seen.page = true;
-    return { text: "", finalUrl: res.url, status: res.status, note: `Could not read ${url}: it was redirected to an anti-bot challenge (${res.url}).` };
+    const lead = challengeUrl(res.url) ? `Could not read ${url}: it was redirected to an anti-bot challenge (${res.url})` : res.ok ? `Could not read ${url} (status ${res.status})` : `Could not fetch ${url} (status ${res.status})`;
+    return {
+      text: "",
+      finalUrl: res.url,
+      status: res.status,
+      note: humanCheckNote(lead, check),
+      humanCheck: check,
+      ...res.rateLimited ? { rateLimited: true } : {},
+      ...res.retryAfterMs !== void 0 ? { retryAfterMs: res.retryAfterMs } : {}
+    };
   }
   if (res.status === 304) {
     return { text: "", finalUrl: res.url, status: 304, etag: res.etag ?? opts.headers?.["if-none-match"], lastModified: res.lastModified };
   }
+  const door = signInPage(url, readable(res));
   if (!res.ok) {
     seen.page = !(res.truncated && res.status >= 200 && res.status < 300);
     const wait = res.retryAfterMs !== void 0 ? `, retry after ${Math.ceil(res.retryAfterMs / 1e3)} s` : "";
@@ -9502,7 +11285,8 @@ async function readNatively(url, opts, wantsPdf, wantsDoc, seen, firecrawlNote) 
       text: "",
       finalUrl: res.url,
       status: res.status,
-      note: `Could not fetch ${url} (${why}).`,
+      note: `Could not fetch ${url} (${why}).${door ? " It asks for an account." : ""}`,
+      ...door ? { obstacle: door } : {},
       ...res.rateLimited ? { rateLimited: true } : {},
       ...res.retryAfterMs !== void 0 ? { retryAfterMs: res.retryAfterMs } : {}
     };
@@ -9552,7 +11336,14 @@ async function readNatively(url, opts, wantsPdf, wantsDoc, seen, firecrawlNote) 
       }
     }) : { text: "", reason: "empty response body" };
     if (!got.text && docFmt.textFallback && bytes?.length) {
-      return { text: decodeBody(bytes, res.contentType), documentType: "doc", finalUrl: res.url, status: res.status, note: firecrawlNote, ...validators };
+      return {
+        text: dropTagCharacters(decodeBody(bytes, res.contentType)),
+        documentType: "doc",
+        finalUrl: res.url,
+        status: res.status,
+        note: firecrawlNote,
+        ...validators
+      };
     }
     return {
       text: got.text,
@@ -9577,47 +11368,51 @@ async function readNatively(url, opts, wantsPdf, wantsDoc, seen, firecrawlNote) 
   const body = !res.body && res.bytes ? decodeBody(res.bytes, res.contentType) : res.body;
   const isHtml = HTML_TYPE_RE.test(mime) || ambiguousType && /^\s*<(?:!doctype\s+html\b|html\b|head\b|body\b|article\b|main\b|p\b|h[1-6]\b)/i.test(body);
   seen.page = isHtml;
-  const extracted = isHtml ? extractFromHtml(body, res.url, opts) : { text: trimBlankLines(body), consentDropped: 0, title: void 0, canonical: void 0, metaDescription: void 0 };
+  const extracted = isHtml ? extractFromHtml(body, res.url, opts) : {
+    text: dropTagCharacters(trimBlankLines(body)),
+    consentDropped: 0,
+    hiddenDropped: void 0,
+    title: void 0,
+    canonical: void 0,
+    metaDescription: void 0,
+    paywalled: void 0
+  };
   const notDocument = answeredHtml ? `${url} looked like ${claimsPdf ? "a PDF" : "an office document"} but the server returned HTML (a login wall or landing page?), so it was read as a web page.` : void 0;
-  const cut = res.truncated ? `Read only the first ${res.bytesRead} bytes of ${url} (the response size cap), so this text is a prefix.` : void 0;
+  const cut2 = res.truncated ? `Read only the first ${res.bytesRead} bytes of ${url} (the response size cap), so this text is a prefix.` : void 0;
+  const blank = isHtml && !extracted.text.trim() ? `Read ${url} but its HTML holds no text${/<script[\s>]/i.test(body) ? ": its scripts draw the page, and only a browser runs them" : ""}.` : void 0;
+  const paid = extracted.paywalled && extracted.text ? paidNote(url) : void 0;
+  const led = isHtml && door ? signInNote(url, res.url) : void 0;
+  const { paywalled, hiddenDropped, ...read3 } = extracted;
   return {
-    ...extracted,
+    ...read3,
+    ...paywalled ? { paywalled } : {},
+    ...hiddenDropped ? { hiddenDropped } : {},
     finalUrl: res.url,
     status: res.status,
-    note: [firecrawlNote, notDocument, cut].filter(Boolean).join(" ") || void 0,
+    note: [firecrawlNote, notDocument, cut2, blank, led, paid, hiddenNote(hiddenDropped)].filter(Boolean).join(" ") || void 0,
+    ...led ? { obstacle: door } : {},
     ...res.truncated ? { truncated: true } : {},
     ...validators
   };
 }
 function extractFromHtml(html, finalUrl, opts = {}) {
   const markdown = opts.format === "markdown";
-  const main2 = opts.fullPage ? html : extractMainHtml(html);
+  const { html: main2, hidden } = opts.fullPage ? { html, hidden: void 0 } : mainContent(html);
   const stripped = markdown ? markdownAgainst(main2, documentBaseUrl(html, finalUrl), opts.fullPage) : htmlToText(main2, opts);
   const consent = opts.stripConsent && !opts.fullPage ? stripConsentBoilerplate(stripped, { markdown }) : { text: stripped, dropped: 0 };
   const clean3 = dropElements(html, METADATA_HIDDEN);
+  const title = pageTitleIn(clean3);
+  const description = metaDescriptionOf(clean3);
   return {
-    text: consent.text,
+    text: dropTagCharacters(consent.text),
     consentDropped: consent.dropped,
-    title: pageTitleIn(clean3),
+    ...hidden?.parts ? { hiddenDropped: hidden } : {},
+    title: title && dropTagCharacters(title),
     canonical: absoluteCanonical(canonicalHref(clean3), finalUrl),
-    metaDescription: metaDescriptionOf(clean3),
+    metaDescription: description && dropTagCharacters(description),
+    ...declaresPaidContent(html) ? { paywalled: true } : {},
     ...opts.keepHtml ? { html } : {}
   };
-}
-function trimBlankLines(s) {
-  let start = 0;
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    if (c === 10) start = i + 1;
-    else if (c !== 32 && c !== 9 && c !== 13) break;
-  }
-  let end = s.length;
-  for (let i = s.length - 1; i >= start; i--) {
-    const c = s.charCodeAt(i);
-    if (c === 10) end = i + 1;
-    else if (c !== 32 && c !== 9 && c !== 13) break;
-  }
-  return start === 0 && end === s.length ? s : s.slice(start, end);
 }
 function stripConsentBoilerplate(text, opts = {}) {
   if (opts.markdown) return stripConsentMarkdown(text);
@@ -9672,14 +11467,14 @@ function metaDescriptionOf(html) {
   return og;
 }
 var DEFAULT_BROWSER_UA;
+var WIKIMEDIA_HOST;
 var RETRY_STATUS;
 var defaultTimeoutMs2;
-var DEFAULT_MAX_RESPONSE_BYTES;
 var mimeOf;
 var namesDocument;
 var CREDENTIAL_HEADERS;
 var carriesCredential;
-var anyUrl;
+var notOffline;
 var INLINE_FORMAT;
 var INLINE_FORMAT_TAG;
 var NUL2;
@@ -9690,12 +11485,14 @@ var HEADING_BOUNDARY;
 var PERMALINK;
 var visibleLength;
 var ROLE_MAIN;
-var ROLE_MAIN_TAG;
+var ROLE_MAIN_ANY;
 var CONTENT_WORDS;
 var CHROME_WORDS;
 var CLOSES_P;
 var isLinkList;
 var MIN_PROSE;
+var SIDE_TAGS;
+var SIDE_WORDS;
 var PDF_URL_RE;
 var PDF_ROUTE_RE;
 var NON_PDF_TAIL_RE;
@@ -9720,6 +11517,7 @@ var init_fetch = __esm({
   "src/fetch.ts"() {
     "use strict";
     init_brand();
+    init_cache_mode();
     init_charset();
     init_entities();
     init_html();
@@ -9732,20 +11530,26 @@ var init_fetch = __esm({
     init_firecrawl();
     init_markdown_text();
     init_forge_host();
+    init_human_check();
     init_video();
     init_mode();
     init_junk();
+    init_challenge_url();
     init_walls();
+    init_obstacle();
     init_shared();
+    init_redact();
+    init_structured();
+    init_trim();
     DEFAULT_BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    WIKIMEDIA_HOST = /(?:^|\.)(?:wikipedia|wikimedia|wiktionary|wikidata|wikibooks|wikinews|wikiquote|wikisource|wikiversity|wikivoyage|mediawiki|wikifunctions)\.org$/i;
     RETRY_STATUS = /* @__PURE__ */ new Set([429, 503, 502, 504]);
     defaultTimeoutMs2 = () => envInt("TIMEOUT_MS", 2e4, 1e3, 3e5);
-    DEFAULT_MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
     mimeOf = (contentType) => contentType.split(";")[0].trim().toLowerCase();
     namesDocument = (filename) => filename !== void 0 && (PDF_URL_RE.test(filename) || docFormatForUrl(filename) !== void 0);
     CREDENTIAL_HEADERS = ["authorization", "cookie", "proxy-authorization", "x-api-key", "api-key", "private-token", "x-auth-token"];
     carriesCredential = (headers) => CREDENTIAL_HEADERS.some((h) => headers[h] !== void 0);
-    anyUrl = async () => true;
+    notOffline = async (url) => offlineRefusal(url) === void 0;
     INLINE_FORMAT = /* @__PURE__ */ new Set([...INLINE_TAGS, "br", "scp"]);
     INLINE_FORMAT_TAG = /<(\/?)([a-zA-Z][\w.-]*(?::[\w.-]+)?)(?=[\s/>])([^<>]*)>/g;
     NUL2 = "\0";
@@ -9756,9 +11560,9 @@ ${NUL2}${i}${NUL2}
     HEADING_OPEN = /<h([1-6])(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
     HEADING_BOUNDARY = /<\/h[1-6]\s*>|<h[1-6](?=[\s/>])/gi;
     PERMALINK = /<a\b[^<>]*>\s*(?:(?:¶|#|§|🔗|&para;|&#182;|&#x[bB]6;|&sect;)\s*)?<\/a\s*>/gi;
-    visibleLength = (h) => h.replace(/<[^<>]*>/g, " ").replace(/\s+/g, " ").trim().length;
+    visibleLength = (h) => collapsedLength(h, 0, h.length, true);
     ROLE_MAIN = /\srole\s*=\s*["']?main(?=["'\s/>])/i;
-    ROLE_MAIN_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)(?=[\s/>])[^<>]*\srole\s*=\s*["']?main(?=["'\s/>])/gi;
+    ROLE_MAIN_ANY = new RegExp(ROLE_MAIN.source, "gi");
     CONTENT_WORDS = /* @__PURE__ */ new Set(["content", "article", "post", "entry", "story", "main", "prose"]);
     CHROME_WORDS = /* @__PURE__ */ new Set([
       "nav",
@@ -9775,6 +11579,9 @@ ${NUL2}${i}${NUL2}
       "consent",
       "comment",
       "comments",
+      // The plurals only: they name the block that holds them. One "post reply" is a post of a thread.
+      "replies",
+      "responses",
       "related",
       "share",
       "social",
@@ -9814,6 +11621,8 @@ ${NUL2}${i}${NUL2}
     ]);
     isLinkList = (s) => s.len > 0 && s.link > s.len * 0.5;
     MIN_PROSE = 200;
+    SIDE_TAGS = ["aside", "nav", "header", "footer", "form", "dialog"];
+    SIDE_WORDS = /comment|repl(?:y|ies)|respon[ds]|discuss|review|related|sidebar|footer|cookie|consent|banner|promo|newsletter/i;
     PDF_URL_RE = /\.pdf($|[?#])/i;
     PDF_ROUTE_RE = /\/pdf\/[^/?#]+($|[?#])/i;
     NON_PDF_TAIL_RE = /\.(html?|php|aspx?|jsp|json|xml|txt|md|csv)($|[?#])/i;
@@ -9856,267 +11665,6 @@ ${NUL2}${i}${NUL2}
     MD_DESTINATION = /\]\((?:[^()\s\\]|\\.|\([^()\s]*\))*\)/g;
     MD_MARKUP = /\\(?=[!-/:-@[-`{-~])|!?\[|\]|\*+|`+/g;
     PROSE_END = /[.!?…:;]["'”’»)\]]*(?:\[[^\]\s]{1,12}\])*$/;
-  }
-});
-function add(out2, cond, e) {
-  if (cond) out2.push(e);
-}
-function genericEvidence(h, sig) {
-  const out2 = [];
-  const inTitle = GENERIC_PHRASES.find((p) => h.title.includes(p));
-  add(out2, inTitle, { signal: `title mentions "${inTitle}"` });
-  if (h.text.length < PHRASE_TEXT_MAX) {
-    const inText = GENERIC_PHRASES.find((p) => h.text.includes(p));
-    add(out2, inText, { signal: `text mentions "${inText}"` });
-  }
-  add(out2, frameHas(h, "captcha"), { signal: "captcha frame", widget: true });
-  add(out2, sig.status !== void 0 && BLOCKED_STATUS.has(sig.status) && sig.status !== 503 && h.text.trim().length < LITTLE_TEXT, {
-    signal: `status ${sig.status} with almost no text`,
-    interstitial: true
-  });
-  return out2;
-}
-function classifyChallenge(sig) {
-  const text = norm((sig.text ?? "").slice(0, 4096));
-  const h = {
-    title: norm(sig.title),
-    text,
-    urls: [...sig.frameUrls ?? [], ...sig.scriptUrls ?? []].map(norm),
-    frames: (sig.frameUrls ?? []).map(norm),
-    scripts: (sig.scriptUrls ?? []).map(norm),
-    cookies: (sig.cookieNames ?? []).map(norm),
-    selectors: (sig.selectors ?? []).map(norm)
-  };
-  const statusBlocked = sig.status !== void 0 && BLOCKED_STATUS.has(sig.status);
-  const littleText = sig.text !== void 0 && sig.text.trim().length < LITTLE_TEXT;
-  const finish = (kind, ev2) => ({
-    kind,
-    // An empty page makes a block of what is not a widget or a tag; a widget or a tag needs a blocked status.
-    blocking: statusBlocked || ev2.some((e) => e.interstitial || littleText && !e.weak && !e.widget),
-    signals: ev2.map((e) => e.signal)
-  });
-  for (const [kind, rule] of VENDORS2) {
-    const ev2 = rule(h);
-    if (ev2.some((e) => !e.weak) || ev2.length > 0 && statusBlocked) return finish(kind, ev2);
-  }
-  const ev = genericEvidence(h, sig);
-  return ev.length > 0 ? finish("generic", ev) : null;
-}
-function frameUrls(node, out2 = []) {
-  if (!node) return out2;
-  if (node.frame?.url) out2.push(node.frame.url);
-  for (const c of node.childFrames ?? []) frameUrls(c, out2);
-  return out2;
-}
-async function probeChallenge(session) {
-  try {
-    const r = await session.page.send(
-      "Runtime.evaluate",
-      { expression: PROBE, returnByValue: true },
-      { timeoutMs: PROBE_TIMEOUT_MS3 }
-    );
-    const v = r.result?.value;
-    if (typeof v !== "object" || v === null) return { ok: false };
-    const p = v;
-    let tree = [];
-    try {
-      tree = frameUrls((await session.page.send("Page.getFrameTree")).frameTree);
-    } catch {
-    }
-    const challenge = classifyChallenge({
-      url: typeof p.url === "string" ? p.url : "",
-      title: typeof p.title === "string" ? p.title : "",
-      text: typeof p.text === "string" ? p.text : void 0,
-      frameUrls: [...strings(p.iframeSrcs), ...tree],
-      scriptUrls: strings(p.scriptUrls),
-      cookieNames: strings(p.cookieNames),
-      selectors: strings(p.selectors),
-      status: typeof p.status === "number" ? p.status : void 0
-    });
-    return { ok: true, challenge };
-  } catch {
-    return { ok: false };
-  }
-}
-async function detectChallenge(session) {
-  const probe = await probeChallenge(session);
-  return probe.ok ? probe.challenge : null;
-}
-var CHALLENGE_SELECTORS;
-var LITTLE_TEXT;
-var PHRASE_TEXT_MAX;
-var BLOCKED_STATUS;
-var norm;
-var urlHas;
-var frameHas;
-var scriptHas;
-var selHas;
-var datadome;
-var CF_ORCHESTRATE;
-var cloudflare;
-var perimeterx;
-var akamai;
-var imperva;
-var arkose;
-var hcaptcha;
-var recaptcha;
-var VENDORS2;
-var GENERIC_PHRASES;
-var PROBE_TIMEOUT_MS3;
-var PROBE;
-var strings;
-var init_challenge = __esm({
-  "src/browser/challenge.ts"() {
-    "use strict";
-    CHALLENGE_SELECTORS = [
-      "#challenge-form",
-      ".cf-turnstile",
-      ".g-recaptcha",
-      ".h-captcha",
-      "#px-captcha",
-      'iframe[src*="datadome"]',
-      "#sec-if-cpt-container"
-    ];
-    LITTLE_TEXT = 200;
-    PHRASE_TEXT_MAX = 1500;
-    BLOCKED_STATUS = /* @__PURE__ */ new Set([403, 429, 503]);
-    norm = (s) => s.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[‘’]/g, "'").toLowerCase();
-    urlHas = (h, needle) => h.urls.find((u) => u.includes(needle));
-    frameHas = (h, needle) => h.frames.find((u) => u.includes(needle));
-    scriptHas = (h, needle) => h.scripts.find((u) => u.includes(needle));
-    selHas = (h, needle) => h.selectors.some((s) => s.includes(needle));
-    datadome = (h) => {
-      const out2 = [];
-      const frame = frameHas(h, "captcha-delivery.com");
-      add(out2, frame, { signal: "captcha-delivery.com", interstitial: true });
-      add(out2, scriptHas(h, "captcha-delivery.com"), { signal: "captcha-delivery.com script", weak: true });
-      add(out2, selHas(h, "datadome"), { signal: "datadome frame" });
-      add(out2, h.cookies.includes("datadome"), { signal: "datadome cookie", weak: true });
-      add(out2, urlHas(h, "datadome.co"), { signal: "datadome.co script", weak: true });
-      return out2;
-    };
-    CF_ORCHESTRATE = /\/cdn-cgi\/challenge-platform\/(?:h\/[a-z]\/)?orchestrate\//;
-    cloudflare = (h) => {
-      const out2 = [];
-      const t = h.title.trim();
-      add(out2, t.includes("just a moment") || t.startsWith("un instant") || t.includes("attention required! | cloudflare"), {
-        signal: `title "${h.title.trim()}"`,
-        interstitial: true
-      });
-      add(out2, selHas(h, "#challenge-form"), { signal: "#challenge-form", interstitial: true });
-      add(out2, urlHas(h, "cf-chl") || urlHas(h, "__cf_chl"), { signal: "cf-chl", interstitial: true });
-      const platform2 = h.urls.filter((u) => u.includes("/cdn-cgi/challenge-platform/") && !u.includes("turnstile"));
-      add(
-        out2,
-        platform2.some((u) => CF_ORCHESTRATE.test(u)),
-        { signal: "/cdn-cgi/challenge-platform/ orchestrate", interstitial: true }
-      );
-      add(
-        out2,
-        platform2.some((u) => !CF_ORCHESTRATE.test(u)),
-        { signal: "/cdn-cgi/challenge-platform/", weak: true }
-      );
-      add(
-        out2,
-        h.cookies.some((c) => c.startsWith("cf-chl") || c.startsWith("__cf_chl")),
-        { signal: "cf-chl cookie", weak: true }
-      );
-      add(out2, selHas(h, ".cf-turnstile"), { signal: ".cf-turnstile", widget: true });
-      add(out2, frameHas(h, "challenges.cloudflare.com"), { signal: "challenges.cloudflare.com frame", widget: true });
-      add(out2, scriptHas(h, "challenges.cloudflare.com"), { signal: "challenges.cloudflare.com script", weak: true });
-      return out2;
-    };
-    perimeterx = (h) => {
-      const out2 = [];
-      add(out2, selHas(h, "px-captcha"), { signal: "#px-captcha", interstitial: true });
-      add(out2, h.text.includes("press & hold") || h.text.includes("appuyez et maintenez"), { signal: "Press & Hold", interstitial: true });
-      add(out2, urlHas(h, "captcha.px-cdn.net"), { signal: "captcha.px-cdn.net", widget: true });
-      const tag = urlHas(h, "px-cdn.net") ?? urlHas(h, "px-cloud.net");
-      add(out2, tag, { signal: "px script", weak: true });
-      add(
-        out2,
-        h.cookies.some((c) => c === "_px3" || c === "_pxvid" || c === "_pxhd"),
-        { signal: "_px cookie", weak: true }
-      );
-      return out2;
-    };
-    akamai = (h) => {
-      const out2 = [];
-      add(out2, h.title.includes("access denied") && h.text.includes("reference #"), { signal: "Access Denied + Reference #", interstitial: true });
-      add(out2, urlHas(h, "sec-if-cpt") || selHas(h, "sec-if-cpt") || selHas(h, "sec-cpt"), { signal: "sec-if-cpt", interstitial: true });
-      add(out2, urlHas(h, "edgesuite.net") || h.text.includes("edgesuite.net"), { signal: "edgesuite.net" });
-      add(out2, h.cookies.includes("sec_cpt"), { signal: "sec_cpt cookie", weak: true });
-      return out2;
-    };
-    imperva = (h) => {
-      const out2 = [];
-      add(out2, h.text.includes("incapsula incident id"), { signal: "Incapsula incident ID", interstitial: true });
-      add(out2, urlHas(h, "_incapsula_resource") || h.text.includes("_incapsula_resource"), { signal: "_Incapsula_Resource", weak: true });
-      add(
-        out2,
-        h.cookies.some((c) => c.startsWith("incap_ses")),
-        { signal: "incap_ses cookie", weak: true }
-      );
-      return out2;
-    };
-    arkose = (h) => {
-      const out2 = [];
-      const f = frameHas(h, "arkoselabs.com") ?? frameHas(h, "funcaptcha");
-      add(out2, f, { signal: f?.includes("funcaptcha") ? "funcaptcha" : "arkoselabs.com", widget: true });
-      add(out2, scriptHas(h, "arkoselabs.com") ?? scriptHas(h, "funcaptcha"), { signal: "arkose script", weak: true });
-      return out2;
-    };
-    hcaptcha = (h) => {
-      const out2 = [];
-      add(out2, frameHas(h, "hcaptcha.com"), { signal: "hcaptcha.com frame", widget: true });
-      add(out2, scriptHas(h, "hcaptcha.com"), { signal: "hcaptcha.com script", weak: true });
-      add(out2, selHas(h, ".h-captcha"), { signal: ".h-captcha", widget: true });
-      return out2;
-    };
-    recaptcha = (h) => {
-      const out2 = [];
-      add(out2, frameHas(h, "google.com/recaptcha") || frameHas(h, "recaptcha.net"), { signal: "recaptcha frame", widget: true });
-      add(out2, scriptHas(h, "google.com/recaptcha") || scriptHas(h, "recaptcha.net"), { signal: "recaptcha script", weak: true });
-      add(out2, selHas(h, ".g-recaptcha"), { signal: ".g-recaptcha", widget: true });
-      return out2;
-    };
-    VENDORS2 = [
-      ["datadome", datadome],
-      ["cloudflare", cloudflare],
-      ["perimeterx", perimeterx],
-      ["akamai", akamai],
-      ["imperva", imperva],
-      ["arkose", arkose],
-      ["hcaptcha", hcaptcha],
-      ["recaptcha", recaptcha]
-    ];
-    GENERIC_PHRASES = [
-      "captcha",
-      "are you a robot",
-      "are you human",
-      "verify you are human",
-      "verify you're human",
-      "unusual traffic",
-      "checking your browser",
-      "verifiez que vous etes humain",
-      "je ne suis pas un robot"
-    ];
-    PROBE_TIMEOUT_MS3 = 3e3;
-    PROBE = `(() => {
-  const sel = ${JSON.stringify(CHALLENGE_SELECTORS)}.filter((s) => { try { return !!document.querySelector(s); } catch { return false; } });
-  const nav = performance.getEntriesByType("navigation")[0];
-  return {
-    url: location.href,
-    title: document.title || "",
-    text: (document.body ? document.body.innerText : "").slice(0, 4096),
-    scriptUrls: Array.from(document.scripts, (s) => s.src).filter(Boolean),
-    iframeSrcs: Array.from(document.querySelectorAll("iframe"), (f) => f.src).filter(Boolean),
-    cookieNames: (() => { try { return document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter(Boolean); } catch (e) { return []; } })(),
-    selectors: sel,
-    status: nav && nav.responseStatus > 0 ? nav.responseStatus : undefined,
-  };
-})()`;
-    strings = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
   }
 });
 var CONSENT_SELECTORS;
@@ -10398,7 +11946,8 @@ var init_overlay = __esm({
     } catch (e) {}
     for (const el of els) if (!keep(el)) el.remove();
   }
-  return { html: parsed.documentElement.outerHTML, url: location.href };
+  // Told apart from the markup: the form of a sign-in page may be one of the dialogs taken out.
+  return { html: parsed.documentElement.outerHTML, url: location.href, password: !!document.querySelector('input[type="password" i]') };
 })()`;
   }
 });
@@ -10434,7 +11983,8 @@ async function evaluate(page, expression) {
   try {
     const r = await page.send("Runtime.evaluate", { expression, returnByValue: true }, { timeoutMs: EVAL_TIMEOUT_MS });
     return r.result?.value;
-  } catch {
+  } catch (e) {
+    if (isSessionGone(e)) throw e;
     return void 0;
   }
 }
@@ -10498,6 +12048,7 @@ function checker(page, cond, now, net) {
   let streak = 0;
   return async () => {
     const probe = await probeChallenge({ page });
+    if (!probe.ok && probe.gone) throw probe.gone;
     streak = probe.ok && !probe.challenge?.blocking ? streak + 1 : 0;
     return streak >= 2;
   };
@@ -10546,6 +12097,7 @@ var init_wait = __esm({
   "src/browser/wait.ts"() {
     "use strict";
     init_brand();
+    init_cdp();
     init_challenge();
     init_deps();
     WaitTimeoutError = class extends Error {
@@ -10666,7 +12218,6 @@ async function render(url, opts, deps, timeoutMs, run) {
     const { host, port, pid, browserSocket } = session;
     launched = { host, port, wsBrowserUrl: browserSocket, ...pid !== void 0 ? { pid } : {}, deps };
   }
-  const page = session.page;
   let status;
   let mime;
   let mainFrame;
@@ -10675,7 +12226,9 @@ async function render(url, opts, deps, timeoutMs, run) {
     status = p.response.status;
     mime = typeof p.response.mimeType === "string" ? p.response.mimeType : void 0;
   };
-  try {
+  let handed = false;
+  const attempt = async (loaded) => {
+    const page = session.page;
     if (run.stopped) throw new Error("stopped");
     mainFrame = (await page.send("Page.getFrameTree")).frameTree.frame.id;
     page.on("Network.responseReceived", onResponse);
@@ -10683,7 +12236,12 @@ async function render(url, opts, deps, timeoutMs, run) {
     await page.send("Page.setDownloadBehavior", { behavior: "deny" }).catch((e) => {
       throw new Error(`could not refuse downloads in the reading tab (${e.message}), so ${url} was not loaded`);
     });
-    const nav = await session.navigate(url, { waitUntil: "load", timeoutMs });
+    let nav = { url };
+    if (loaded)
+      await waitFor(session, { load: true }, { timeoutMs: Math.min(AFTER_WALL_LOAD_MS, timeoutMs / 3), deps }).catch((e) => {
+        if (isSessionGone(e)) throw e;
+      });
+    else nav = await session.navigate(url, { waitUntil: "load", timeoutMs });
     if (mime && !WEB_PAGE.test(mime)) throw new Error(`${url} is not a web page but ${mime}`);
     if (opts.waitUntil !== "load") {
       const idleMs = opts.waitUntil === "idle" ? timeoutMs / 2 : Math.min(IDLE_CAP_MS, timeoutMs);
@@ -10700,21 +12258,37 @@ async function render(url, opts, deps, timeoutMs, run) {
       );
       const finalUrl = typeof got.result?.value?.url === "string" ? got.result.value.url : nav.url;
       const html = typeof got.result?.value?.html === "string" ? got.result.value.html : "";
-      return { ...extractFromHtml(html, finalUrl, opts), finalUrl, status: statusNow(), extractor: "browser" };
+      const read3 = extractFromHtml(html, finalUrl, opts);
+      const field = got.result?.value?.password === true ? '<input type="password">' : "";
+      const door2 = signInPage(url, { url: finalUrl, status: statusNow(), body: html + field });
+      const note = [door2 && signInNote(url, finalUrl), hiddenNote(read3.hiddenDropped)].filter(Boolean).join(" ");
+      return { ...read3, finalUrl, status: statusNow(), extractor: "browser", ...door2 ? { obstacle: door2 } : {}, ...note ? { note } : {} };
     };
-    const challenge = await detectChallenge(session);
+    const seen = await detectChallenge(session);
     const first = await take();
+    const quoted = !!seen && code < 400 && !provenByMarkup(seen.signals) && !!first.text.trim() && !isCheckSpeaking(`${first.title ?? ""}
+${first.text}`);
+    const challenge = quoted ? null : seen;
     const blocked = (c) => ({
       text: "",
       finalUrl: first.finalUrl,
       status: code >= 400 ? code : 403,
       extractor: "browser",
+      ...asksForAHuman(c) ? { humanCheck: { by: c.kind, finalUrl: first.finalUrl, status: code >= 400 ? code : 403, signals: c.signals } } : {},
       note: `${c.kind} challenge \u2014 open it with \`${brand().cli} browser open ${url}\` and let the human solve it`
     });
     const asIs = challenge?.blocking ? blocked(challenge) : first;
     if (!opts.human) return asIs;
-    const found = challenge?.blocking ? `${challenge.kind} challenge` : humanWall(first.text);
-    if (!found) return first;
+    const door = first.obstacle?.kind === "sign-in" ? "sign-in page" : void 0;
+    const found = challenge?.blocking ? `${challenge.kind} challenge` : humanWall(first.text) ?? door;
+    const past = (r, note) => ({
+      ...r,
+      status: r.status >= 400 ? 200 : r.status,
+      ...note ? { note } : {},
+      handoff: "cleared"
+    });
+    if (!found) return handed ? past(first) : first;
+    if (handed && !loaded) return { ...asIs, note: [asIs.note, "Its tab was closed before anyone got past it."].filter(Boolean).join(" "), handoff: "timeout" };
     const wall = `${/^[aeiou]/i.test(found) ? "an" : "a"} ${found}`;
     const nobody = session.headless ? "the browser runs headless" : canShowWindow(deps.platform) ? void 0 : "no window can be shown here";
     if (nobody) return { ...asIs, note: [asIs.note, `It needs a human, and ${nobody}.`].filter(Boolean).join(" "), handoff: "no-window" };
@@ -10725,20 +12299,27 @@ async function render(url, opts, deps, timeoutMs, run) {
       const why = answer === "never" ? `It needs a human, and handoffs are off (${envName("HUMAN_ASK")}=never).` : answer === "later" ? "It needs a human, who chose to get past it later." : "It needs a human, and nobody answered the question whether to bring it forward.";
       return { ...asIs, note: [asIs.note, why].filter(Boolean).join(" "), handoff: "declined" };
     }
+    handed = true;
     const cleared = await handOff(session, url, wall, !!challenge?.blocking, human, deps, take, opts.signal);
     if (answer === "solve" && !cleared) answered = { answer: "no-answer", at: deps.now() };
     if (answer === "solve" && cleared) await deps.notifyHuman(1, 1).catch(() => false);
-    if (cleared)
-      return {
-        ...cleared,
-        status: cleared.status >= 400 ? 200 : cleared.status,
-        note: [cleared.note, `Read after a human got past ${wall}.`].filter(Boolean).join(" "),
-        handoff: "cleared"
-      };
+    if (cleared) return past(cleared, [cleared.note, `Read after a human got past ${wall}.`].filter(Boolean).join(" "));
     const secs = Math.round((human.timeoutMs ?? humanTimeoutMs()) / 1e3);
     return { ...asIs, note: [asIs.note, `Nobody got past it within ${secs} s.`].filter(Boolean).join(" "), handoff: "timeout" };
+  };
+  try {
+    try {
+      return await attempt(false);
+    } catch (e) {
+      if (!isSessionGone(e) || run.stopped) throw e;
+    }
+    try {
+      return await attempt(await session.reattach());
+    } catch (e) {
+      if (!isSessionGone(e)) throw e;
+      throw new Error("the page closed or replaced its own tab while it loaded, twice");
+    }
   } finally {
-    page.off("Network.responseReceived", onResponse);
     await deps.discovery.closeTarget(session.port, session.targetId, session.host).catch(() => {
     });
     await session.detach();
@@ -10782,7 +12363,7 @@ async function handOff(session, url, wall, challenged, human, deps, take, signal
       const challenge = await detectChallenge(session);
       if (!challenge?.blocking) {
         const r = await take();
-        if (!humanWall(r.text)) {
+        if (!humanWall(r.text) && r.obstacle?.kind !== "sign-in") {
           tell(`${cli}: got past it \u2014 read ${url}.`);
           return r;
         }
@@ -10806,6 +12387,8 @@ async function read(url, opts) {
   const cancelled = () => new Error(`reading ${url} in the browser was cancelled`);
   const { signal } = opts;
   if (signal?.aborted) throw cancelled();
+  const offline = offlineRefusal(url);
+  if (offline) throw new Error(offline);
   const deps = browserDeps(opts.deps);
   const timeoutMs = opts.timeoutMs ?? envInt("BROWSER_TIMEOUT_MS", 3e4, 5e3, 3e5);
   const human = opts.human === true ? {} : opts.human || void 0;
@@ -10819,7 +12402,7 @@ async function read(url, opts) {
   const work = track(render(url, opts, deps, timeoutMs, run));
   work.then(release, release);
   let stop;
-  const cut = new Promise((_, reject) => {
+  const cut2 = new Promise((_, reject) => {
     stop = reject;
   });
   const budgetMs = humanMs ? 2 * timeoutMs + humanMs : timeoutMs;
@@ -10827,7 +12410,7 @@ async function read(url, opts) {
   const onAbort = () => stop(cancelled());
   signal?.addEventListener("abort", onAbort, { once: true });
   try {
-    return await Promise.race([work, cut]);
+    return await Promise.race([work, cut2]);
   } catch (e) {
     run.stopped = true;
     work.catch(() => {
@@ -10860,8 +12443,14 @@ var init_read = __esm({
     "use strict";
     init_ask();
     init_brand();
+    init_cache_mode();
     init_fetch();
+    init_html();
+    init_cdp();
     init_challenge();
+    init_human_check();
+    init_obstacle();
+    init_stand_in();
     init_deps();
     init_launch();
     init_discovery();
@@ -10885,11 +12474,12 @@ var init_read = __esm({
     ASK_GRACE_MS = 15e3;
   }
 });
-var ENGINE_VERSION = "1.42.6";
+var ENGINE_VERSION = "1.43.0";
 init_brand();
 init_pdf();
 init_doc();
 init_video();
+init_redact();
 init_session();
 init_read();
 init_cli_kit();
@@ -10902,7 +12492,9 @@ init_detect();
 init_profile();
 init_ask();
 init_brand();
+init_cache_mode();
 init_fetch();
+init_html();
 init_exec();
 init_walls();
 var OPENCODE_PERMISSIONS = JSON.stringify({
@@ -10914,12 +12506,17 @@ init_markdown2();
 init_markdown_text();
 init_firecrawl();
 init_text();
+init_qualified();
 init_url();
 init_rank();
 init_walls();
+init_human_check();
+init_obstacle();
+init_host_page();
 init_locale();
 init_exec2();
 init_brand();
+init_cache_mode();
 init_exec2();
 init_forge_host();
 init_private_dir();
@@ -10927,6 +12524,7 @@ init_text();
 init_shared();
 var STALE_STAGING_MS = 24 * 60 * 60 * 1e3;
 init_brand();
+init_cache_mode();
 init_exec2();
 init_fetch();
 init_forge_host();
@@ -10944,8 +12542,7 @@ init_brand();
 init_fetch();
 var ROBOTS_TTL_MS = 24 * 60 * 60 * 1e3;
 var UNREACHABLE_TTL_MS = 5 * 60 * 1e3;
-init_entities();
-init_html();
+init_structured();
 init_charset();
 init_fetch();
 init_html();
@@ -10953,6 +12550,7 @@ var HTML_ELEMENTS = /* @__PURE__ */ new Set([...BLOCK_TAGS, ...INLINE_TAGS, "br"
 var SITEMAP_MAX_BYTES = 50 * 1024 * 1024;
 var gunzipAsync = promisify(gunzip);
 init_brand();
+init_cache_mode();
 init_fetch();
 init_locale();
 init_url();
@@ -11133,10 +12731,22 @@ var SPECS = {
     parse: parseMojeek
   }
 };
+var MIN_UNREAD_LINKS = 3;
+function unreadPage(asked, answered3, body) {
+  const site = (u) => new URL(u).hostname.split(".").slice(-2).join(".");
+  try {
+    if (answered3 && site(answered3) !== site(asked)) return `did not answer: ${new URL(answered3).host} did, with a page that holds no results.`;
+  } catch {
+  }
+  const links = new Set([...body.matchAll(/[?&](?:amp;)?uddg=([^&"'\s<>]+)/g)].map((m) => m[1]));
+  if (links.size >= MIN_UNREAD_LINKS) return `returned a result page whose layout is not recognised (${links.size} links left unread) \u2014 not an empty web.`;
+  return void 0;
+}
 async function searchViaKeyless(engine, query, opts = {}) {
   const spec = SPECS[engine];
   const q = query.trim();
   if (!q) return { hits: [], note: "Empty query." };
+  if (cacheMode().offline) return { hits: [], note: `${spec.label} was not asked: offline.`, stopped: true };
   const pages = countOption(opts.pages, 1);
   const limit = countOption(opts.limit, 10);
   const localised = !!(opts.lang || opts.region);
@@ -11167,8 +12777,8 @@ async function searchViaKeyless(engine, query, opts = {}) {
       return { hits: [], note: `${spec.label} ${why}.`, throttled, ...r.status === 403 ? { blocked: true } : {}, status: r.status };
     }
     const before = hits.length;
-    const parsed = spec.parse(r.body, limit * 2);
-    if (parsed.length === 0 && looksLikeChallenge(r.body)) {
+    const parsed3 = spec.parse(r.body, limit * 2);
+    if (parsed3.length === 0 && looksLikeChallenge(r.body)) {
       if (p > 0) break;
       return {
         hits: [],
@@ -11178,7 +12788,12 @@ async function searchViaKeyless(engine, query, opts = {}) {
         status: r.status
       };
     }
-    for (const f of parsed) {
+    const unread2 = parsed3.length === 0 ? unreadPage(url, r.url, r.body) : void 0;
+    if (unread2) {
+      if (p > 0) break;
+      return { hits: [], note: `${spec.label} ${unread2}`, status: r.status };
+    }
+    for (const f of parsed3) {
       const key = canonicalizeUrl(f.url);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -11196,6 +12811,7 @@ async function searchViaKeyless(engine, query, opts = {}) {
   return hits.length ? { hits, answered: true } : { hits: [], note: `${spec.label} returned no results.`, answered: true };
 }
 init_brand();
+init_cache_mode();
 init_fetch();
 init_firecrawl();
 init_locale();
@@ -11216,6 +12832,7 @@ function searxngIsExplicit(opts = {}) {
 }
 var probeCache2 = new ProbeMemo();
 function probeSearxng(base3, explicit = false) {
+  if (offlineRefusal(base3)) return Promise.resolve(false);
   return probeCache2.get(`${base3}|${explicit}`, async () => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS4);
@@ -11236,6 +12853,7 @@ function probeSearxng(base3, explicit = false) {
 async function searchViaSearxng(query, opts = {}) {
   const base3 = searxngBase(opts);
   if (!base3) return rungResult("searxng", "disabled", [], [`SearXNG disabled (--searxng off / ${envName("SEARXNG")}=off).`]);
+  if (cacheMode().offline) return rungResult("searxng", "not-tried", [], ["SearXNG was not asked: offline."]);
   const deadline = budgetDeadline(opts);
   if (!await probeSearxng(base3, searxngIsExplicit(opts))) {
     return rungResult(
@@ -11298,14 +12916,23 @@ async function searchViaSearxng(query, opts = {}) {
       }
       break;
     }
-    for (const e of data.unresponsive_engines ?? []) {
+    const results = data?.results;
+    if (!Array.isArray(results)) {
+      if (p === 0) {
+        failed2 = "error";
+        const said = typeof data?.error === "string" ? `: ${data.error.replace(/\s+/g, " ").slice(0, 200)}` : " \u2014 is that address a SearXNG instance?";
+        notes.push(`SearXNG answered with no result list${said}`);
+      }
+      break;
+    }
+    for (const e of Array.isArray(data?.unresponsive_engines) ? data.unresponsive_engines : []) {
       const pair = Array.isArray(e) ? e : [];
       if (typeof pair[0] === "string") suspended.set(pair[0], typeof pair[1] === "string" ? pair[1] : "unavailable");
     }
     const before = hits.length;
-    for (const raw of data.results ?? []) {
+    for (const raw of results) {
       const it = raw;
-      if (typeof it.url !== "string") continue;
+      if (typeof it?.url !== "string") continue;
       const key = canonicalizeUrl(it.url);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -11365,6 +12992,9 @@ async function search(query, opts = {}) {
   const unknown = unknownEngines(opts);
   if (unknown.length) {
     notes.push(`${envName("ENGINES")} names no engine this knows: ${unknown.join(", ")} (expected ${KEYLESS_ENGINES.join(", ")}) \u2014 ignored.`);
+  }
+  if (cacheMode().offline) {
+    return { hits: [], notes: [...notes, "Offline: nothing was searched."], rungs: order.map(untried), searched: false };
   }
   const rungs = [];
   let hits = [];
@@ -11453,6 +13083,7 @@ init_fetch();
 var FINGERPRINT_MAX_BYTES = 64 * 1024 * 1024;
 init_tables();
 init_brand();
+init_cache_mode();
 init_fetch();
 init_pool();
 init_html();
@@ -11471,15 +13102,56 @@ init_brand();
 init_fetch();
 init_rank();
 init_trim();
-var TOKEN_RE2 = /\[([^\]\n]+)\](?!\()/g;
+function* bracketTokens(text) {
+  let i = text.indexOf("[");
+  let close = -1;
+  let newline = -1;
+  while (i >= 0) {
+    if (close < i) close = text.indexOf("]", i + 1);
+    if (close < 0) return;
+    if (newline < i) newline = (text.indexOf("\n", i) + 1 || text.length + 1) - 1;
+    if (newline < close) {
+      i = text.indexOf("[", newline);
+      continue;
+    }
+    if (close === i + 1 || text[close + 1] === "(") {
+      i = text.indexOf("[", close + 1);
+      continue;
+    }
+    yield { index: i, end: close + 1, inner: text.slice(i + 1, close) };
+    i = text.indexOf("[", close + 1);
+  }
+}
 function stripInlineCode(line) {
-  return line.replace(/`[^`\n]*`/g, " ");
+  if (!line.includes("`")) return line;
+  const runs = [...line.matchAll(/`+|\n/g)].map((m) => ({ at: m.index, len: m[0] === "\n" ? 0 : m[0].length }));
+  const closes = new Array(runs.length).fill(-1);
+  let ahead = /* @__PURE__ */ new Map();
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const { len } = runs[i];
+    if (len === 0) {
+      ahead = /* @__PURE__ */ new Map();
+      continue;
+    }
+    closes[i] = ahead.get(len) ?? -1;
+    ahead.set(len, i);
+  }
+  let out2 = "";
+  let from2 = 0;
+  for (let i = 0; i < runs.length; i++) {
+    const j = closes[i];
+    if (j < 0) continue;
+    out2 += `${line.slice(from2, runs[i].at)} `;
+    from2 = runs[j].at + runs[j].len;
+    i = j;
+  }
+  return out2 + line.slice(from2);
 }
 function citationTokensIn(text, isCitation2) {
   const masked2 = stripInlineCode(text);
   const out2 = [];
-  for (const m of masked2.matchAll(TOKEN_RE2)) {
-    for (const tok of citationsInBracket(m[1], isCitation2)) if (!out2.includes(tok)) out2.push(tok);
+  for (const m of bracketTokens(masked2)) {
+    for (const tok of citationsInBracket(m.inner, isCitation2)) if (!out2.includes(tok)) out2.push(tok);
   }
   return out2;
 }
@@ -11497,6 +13169,12 @@ function danglingTokens(cited, known) {
   for (const t of cited) if (!have2.has(t) && !out2.includes(t)) out2.push(t);
   return out2;
 }
+var UNIT = String.raw`(?:[%\u2030$\u00A3\u20AC]|\u00B0[CF]?|(?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|kg|mg|\u03BCg|\u00B5g|ng|g|t|mL|ml|cl|dl|L|l|mmol|mol|kPa|Pa|mm\s?Hg|mm|cm|km|m|min|h|s|kJ|J|kcal|kWh|kW|W|N|V|A|Hz|million|billion|euros?|dollars?|pounds?)[\u00B2\u00B3]?(?![\p{L}\p{N}]))(?:\s?(?:\/|per\s)\s?[\p{L}\d]{1,10})?`;
+var STATED_AFTER = new RegExp(
+  String.raw`^\s{0,3}${UNIT}\s{0,3}(?:[=\u2248]|[+*\u00F7\u2212\u00D7x](?!\s?10[\^\u2070\u00B9\u00B2\u00B3\u2074-\u207B])(?:[^=;,.\n]|[.,]\d){1,40}=)`,
+  "u"
+);
+var STATED_BEFORE = new RegExp(String.raw`\d\s{0,3}${UNIT}\s{0,3}[=\u2248]\s{0,3}$`, "u");
 init_brand();
 init_no_write();
 init_brand();
@@ -11504,6 +13182,7 @@ init_cli_kit();
 var PROTOCOL_VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 var LATEST_PROTOCOL = PROTOCOL_VERSIONS[PROTOCOL_VERSIONS.length - 1];
 init_brand();
+init_redact();
 init_brand();
 init_brand();
 var MAX_BODY_BYTES2 = 4 * 1024 * 1024;
@@ -11813,8 +13492,8 @@ function iocTemplate(sources) {
 }
 
 // src/run.ts
-import { createHash as createHash4 } from "crypto";
-import { existsSync as existsSync4, mkdirSync as mkdirSync2, readFileSync as readFileSync6 } from "fs";
+import { createHash as createHash2 } from "crypto";
+import { existsSync as existsSync5, mkdirSync as mkdirSync2, readFileSync as readFileSync8 } from "fs";
 import { join as join5, resolve } from "path";
 
 // src/privacy.ts
@@ -11866,7 +13545,7 @@ function iocsSignature(iocs) {
     c.until ?? "",
     (c.indicators ?? []).map((i) => JSON.stringify([i.type, i.value, !!i.regex, !!i.weak, i.ecosystem ?? "", [...i.versions ?? []].sort(), i.source])).sort()
   ]);
-  return createHash4("sha256").update(JSON.stringify(list.map((c) => JSON.stringify(c)).sort())).digest("hex").slice(0, 16);
+  return createHash2("sha256").update(JSON.stringify(list.map((c) => JSON.stringify(c)).sort())).digest("hex").slice(0, 16);
 }
 var Run = class {
   dir;
@@ -11879,9 +13558,9 @@ var Run = class {
   }
   read(name, fallback) {
     const p = this.path(name);
-    if (!existsSync4(p)) return fallback;
+    if (!existsSync5(p)) return fallback;
     try {
-      return JSON.parse(readFileSync6(p, "utf8"));
+      return JSON.parse(readFileSync8(p, "utf8"));
     } catch (e) {
       throw new Error(`${p}: not valid JSON (${e.message})`);
     }
@@ -12079,7 +13758,7 @@ function claimLines(lines) {
   }
   return out2;
 }
-var named = (c) => {
+var named2 = (c) => {
   const n = SURFACES.filter((x) => NAMES[x].test(c));
   if (GITHUB.test(c) && !n.some((x) => x.startsWith("github:"))) n.push("github:account", "github:repos");
   return n;
@@ -12090,10 +13769,10 @@ var FACT_FILES = /^(?:findings|gaps|iocs|sources|surfaces|vulnerabilities|deps-v
 function factsOf(run) {
   const pages = run.path("sources");
   const files = [
-    ...readdirSync4(run.dir).filter((f) => FACT_FILES.test(f)).map((f) => run.path(f)),
-    ...existsSync5(pages) ? readdirSync4(pages).map((f) => join6(pages, f)) : []
+    ...readdirSync6(run.dir).filter((f) => FACT_FILES.test(f)).map((f) => run.path(f)),
+    ...existsSync9(pages) ? readdirSync6(pages).map((f) => join6(pages, f)) : []
   ];
-  return files.map((f) => defang(stripInvisible(readFileSync7(f, "utf8")).replace(/\\/g, "")).toLowerCase()).join("\n");
+  return files.map((f) => defang(stripInvisible(readFileSync11(f, "utf8")).replace(/\\/g, "")).toLowerCase()).join("\n");
 }
 function states2(seen, fact) {
   const [before, after] = /^[0-9a-f]{64}$/.test(fact) ? ["(?<![0-9a-f])", "(?![0-9a-f])"] : ["(?<![\\d.])", "(?!\\d|\\.\\d)"];
@@ -12125,8 +13804,8 @@ function checkAnswer(run, text) {
   for (const b of claimBlocks(lines)) {
     const cited2 = citationTokensIn(b.text, isKnownF);
     if (b.heading) {
-      const named2 = SURFACES.filter((x) => NAMES[x].test(b.own) || x.startsWith("github") && GITHUB.test(b.own));
-      if (hits.some((f) => cited2.includes(f.id) && (!named2.length || named2.includes(f.surface)))) continue;
+      const named3 = SURFACES.filter((x) => NAMES[x].test(b.own) || x.startsWith("github") && GITHUB.test(b.own));
+      if (hits.some((f) => cited2.includes(f.id) && (!named3.length || named3.includes(f.surface)))) continue;
     } else if (cited2.length > 0) continue;
     for (const sentence of b.own.replace(/https?:\/\/[^\s)>]+/g, "").split(/(?<=[.!?])\s+/)) {
       if (!/\b(compromised|exposed|infected|hit by|touché|compromis|exposé)/i.test(sentence)) continue;
@@ -12158,7 +13837,7 @@ function checkAnswer(run, text) {
     });
   }
   const claimed = claimLines(lines);
-  const sentences = claimed.flatMap((l) => l.text.split(/(?<=[.!?;])\s+/).map((t) => ({ t, line: l.line, heading: named(l.heading) })));
+  const sentences2 = claimed.flatMap((l) => l.text.split(/(?<=[.!?;])\s+/).map((t) => ({ t, line: l.line, heading: named2(l.heading) })));
   const anyBad = vs.some((v) => v.verdict !== "CLEAN");
   const hardBad = vs.some((v) => v.verdict === "COMPROMISED" || v.verdict === "EXPOSED" || v.verdict === "UNKNOWN");
   const bad = (surface, strength) => {
@@ -12171,7 +13850,7 @@ function checkAnswer(run, text) {
   const state = (surfaces, words) => {
     for (const x of surfaces) for (const w of words) stated.set(x, /* @__PURE__ */ new Set([...stated.get(x) ?? [], w]));
   };
-  for (const { t, line, heading } of sentences) {
+  for (const { t, line, heading } of sentences2) {
     const head2 = t.split(W("but|however|except|although|though|mais|sauf|cependant|toutefois|bien que"))[0] ?? t;
     const surfaceless = !SURFACES.some((x) => NAMES[x].test(head2)) && !GITHUB.test(head2) && heading.length === 0;
     const hedged = HEDGE.test(head2);
@@ -12188,7 +13867,7 @@ function checkAnswer(run, text) {
     let pendingVerdict = [];
     for (const c of clauses) {
       if (c === void 0) continue;
-      const here = named(c);
+      const here = named2(c);
       const words = [...c.matchAll(VERDICT_TOKEN)].map((m) => m[1]);
       if (UNKNOWN_PHRASE.test(c)) words.push("UNKNOWN");
       const subjects = here.length || pendingVerdict.length ? [...pendingVerdict, ...here] : heading;
@@ -12312,7 +13991,7 @@ import { homedir as homedir4 } from "os";
 import { join as join21 } from "path";
 
 // src/feeds.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync3, readFileSync as readFileSync10, statSync as statSync2 } from "fs";
+import { existsSync as existsSync11, mkdirSync as mkdirSync6, readFileSync as readFileSync13, statSync as statSync2 } from "fs";
 import { join as join7 } from "path";
 
 // src/pool.ts
@@ -12345,13 +14024,13 @@ function feedsDir(state) {
 }
 function readJson3(p) {
   try {
-    return existsSync9(p) ? JSON.parse(readFileSync10(p, "utf8")) : void 0;
+    return existsSync11(p) ? JSON.parse(readFileSync13(p, "utf8")) : void 0;
   } catch {
     return void 0;
   }
 }
 function save(state, name, value) {
-  mkdirSync3(feedsDir(state), { recursive: true });
+  mkdirSync6(feedsDir(state), { recursive: true });
   writeFileAtomic(join7(feedsDir(state), name), `${JSON.stringify(value)}
 `);
 }
@@ -12456,7 +14135,7 @@ async function nodeReleases(get) {
 
 // src/rules.ts
 import { createHash as createHash5 } from "crypto";
-import { existsSync as existsSync11, mkdirSync as mkdirSync5, mkdtempSync as mkdtempSync3, readdirSync as readdirSync5, readFileSync as readFileSync12, renameSync as renameSync2, rmSync as rmSync3, statSync as statSync7 } from "fs";
+import { existsSync as existsSync12, mkdirSync as mkdirSync8, mkdtempSync as mkdtempSync3, readdirSync as readdirSync8, readFileSync as readFileSync14, renameSync as renameSync4, rmSync as rmSync6, statSync as statSync7 } from "fs";
 import { join as join8 } from "path";
 var RULE_SETS = ["core", "extended", "full"];
 var RELEASES = "https://api.github.com/repos/YARAHQ/yara-forge/releases/latest";
@@ -12482,16 +14161,16 @@ function rulesDir(state) {
 }
 function installedRules(state) {
   const p = join8(rulesDir(state), "yara-forge.json");
-  if (!existsSync11(p)) return void 0;
+  if (!existsSync12(p)) return void 0;
   try {
-    const meta = JSON.parse(readFileSync12(p, "utf8"));
-    return existsSync11(meta.source) ? meta : void 0;
+    const meta = JSON.parse(readFileSync14(p, "utf8"));
+    return existsSync12(meta.source) ? meta : void 0;
   } catch {
     return void 0;
   }
 }
 function findYar(dir) {
-  for (const name of readdirSync5(dir)) {
+  for (const name of readdirSync8(dir)) {
     const p = join8(dir, name);
     if (statSync7(p).isDirectory()) {
       const inner = findYar(p);
@@ -12506,7 +14185,7 @@ async function updateRules(state, set, runner2, deps = defaultRulesDeps, now = /
   if (!asset) throw new Error(`YARA-Forge release ${rel.tag || "?"} has no ${set} rule set`);
   const bytes = await deps.download(asset.url);
   const dir = rulesDir(state);
-  mkdirSync5(dir, { recursive: true });
+  mkdirSync8(dir, { recursive: true });
   const work = mkdtempSync3(join8(dir, ".unpack-"));
   try {
     const zip = join8(work, "rules.zip");
@@ -12515,16 +14194,16 @@ async function updateRules(state, set, runner2, deps = defaultRulesDeps, now = /
     if (!unzip.ok) throw new Error(unzip.missing ? "unzip is not installed" : `unzip failed: ${unzip.stderr.trim().split("\n")[0]}`);
     const yar = findYar(work);
     if (!yar) throw new Error("the archive holds no .yar file");
-    const text = readFileSync12(yar, "utf8");
+    const text = readFileSync14(yar, "utf8");
     const rules = (text.match(/^\s*(private\s+|global\s+)*rule\s+\w+/gm) ?? []).length;
     if (rules === 0) throw new Error("the rule file holds no rule");
     const source2 = join8(dir, `yara-forge-${set}.yar`);
-    renameSync2(yar, source2);
+    renameSync4(yar, source2);
     let compiled;
     const target = join8(dir, `yara-forge-${set}.yarc`);
     const yc = await runner2("yarac", ["--no-warnings", source2, target], { timeoutMs: 3e5 });
-    if (yc.ok && existsSync11(target)) compiled = target;
-    else rmSync3(target, { force: true });
+    if (yc.ok && existsSync12(target)) compiled = target;
+    else rmSync6(target, { force: true });
     const meta = {
       name: "yara-forge",
       set,
@@ -12541,7 +14220,7 @@ async function updateRules(state, set, runner2, deps = defaultRulesDeps, now = /
 `);
     return meta;
   } finally {
-    rmSync3(work, { recursive: true, force: true });
+    rmSync6(work, { recursive: true, force: true });
   }
 }
 function rulesAgeDays(meta, now = /* @__PURE__ */ new Date()) {
@@ -12550,14 +14229,14 @@ function rulesAgeDays(meta, now = /* @__PURE__ */ new Date()) {
 }
 
 // src/scan/antivirus.ts
-import { accessSync as accessSync3, closeSync as closeSync5, constants as constants3, openSync as openSync5, readdirSync as readdirSync9, readSync as readSync3, realpathSync as realpathSync3, statSync as statSync10 } from "fs";
+import { accessSync as accessSync4, closeSync as closeSync5, constants as constants5, openSync as openSync5, readdirSync as readdirSync11, readSync as readSync3, realpathSync as realpathSync3, statSync as statSync10 } from "fs";
 import { tmpdir as tmpdir4 } from "os";
-import { basename as basename4, join as join16 } from "path";
+import { basename as basename2, join as join15 } from "path";
 
 // src/scan/avcache.ts
 import { createHash as createHash6 } from "crypto";
-import { closeSync as closeSync3, existsSync as existsSync12, lstatSync, mkdirSync as mkdirSync7, openSync as openSync3, readdirSync as readdirSync7, readFileSync as readFileSync13, readSync } from "fs";
-import { join as join13 } from "path";
+import { closeSync as closeSync3, existsSync as existsSync13, lstatSync, mkdirSync as mkdirSync9, openSync as openSync3, readdirSync as readdirSync9, readFileSync as readFileSync15, readSync } from "fs";
+import { join as join9 } from "path";
 var DEFAULT_RESCAN_DAYS = 7;
 var MAX_FULL_FILES = 5e6;
 var BATCH = 2e4;
@@ -12590,7 +14269,7 @@ function fullFiles(roots, exclude = [], max = MAX_FULL_FILES) {
     }
     if (!st.isDirectory()) continue;
     try {
-      for (const n of readdirSync7(p).reverse()) stack.push(join13(p, n));
+      for (const n of readdirSync9(p).reverse()) stack.push(join9(p, n));
     } catch {
       unreadable++;
     }
@@ -12623,7 +14302,7 @@ var ScanCache = class _ScanCache {
     this.key = key;
     let data;
     try {
-      if (existsSync12(file)) data = JSON.parse(readFileSync13(file, "utf8"));
+      if (existsSync13(file)) data = JSON.parse(readFileSync15(file, "utf8"));
     } catch {
     }
     this.data = data && data.key === key && data.files && typeof data.files === "object" ? data : { key, files: {} };
@@ -12633,7 +14312,7 @@ var ScanCache = class _ScanCache {
   data;
   /** The cache of one engine in the state folder: `<state>/av-cache/<name>.json`. */
   static open(stateDir2, name, key) {
-    return new _ScanCache(join13(stateDir2, "av-cache", `${name.replace(/[^\w.-]+/g, "-")}.json`), key);
+    return new _ScanCache(join9(stateDir2, "av-cache", `${name.replace(/[^\w.-]+/g, "-")}.json`), key);
   }
   /** Unchanged since it was scanned clean, less than `maxAgeMs` ago. */
   fresh(f, nowMs, maxAgeMs) {
@@ -12647,7 +14326,7 @@ var ScanCache = class _ScanCache {
     for (const p of paths) delete this.data.files[p];
   }
   save() {
-    mkdirSync7(join13(this.file, ".."), { recursive: true });
+    mkdirSync9(join9(this.file, ".."), { recursive: true });
     writeFileAtomic(this.file, JSON.stringify(this.data), 384);
   }
 };
@@ -12675,7 +14354,7 @@ function batches(items, size = BATCH) {
 
 // src/scan/hostintel.ts
 import { createHash as createHash7 } from "crypto";
-import { closeSync as closeSync4, existsSync as existsSync13, openSync as openSync4, readdirSync as readdirSync8, readFileSync as readFileSync14, readSync as readSync2, statSync as statSync9 } from "fs";
+import { closeSync as closeSync4, existsSync as existsSync14, openSync as openSync4, readdirSync as readdirSync10, readFileSync as readFileSync16, readSync as readSync2, statSync as statSync9 } from "fs";
 import { basename, join as join14 } from "path";
 var hit = (rule, s) => typeof rule === "function" ? rule(s) : rule.test(s);
 var from = (s, re) => {
@@ -12899,7 +14578,7 @@ var SHELL_STARTUP = [
 function shellStartupFiles(home) {
   let fish = [];
   try {
-    fish = readdirSync8(join14(home, ".config/fish/conf.d")).filter((f) => f.endsWith(".fish")).sort().slice(0, 200).map((f) => `.config/fish/conf.d/${f}`);
+    fish = readdirSync10(join14(home, ".config/fish/conf.d")).filter((f) => f.endsWith(".fish")).sort().slice(0, 200).map((f) => `.config/fish/conf.d/${f}`);
   } catch {
   }
   return [...SHELL_STARTUP, ...fish];
@@ -12995,7 +14674,7 @@ function shellStartupFindings(home) {
     let text;
     try {
       if (statSync9(p).size > 2 * 1024 * 1024) continue;
-      text = readFileSync14(p, "utf8");
+      text = readFileSync16(p, "utf8");
     } catch {
       continue;
     }
@@ -13021,7 +14700,7 @@ function shellStartupFindings(home) {
 function readSmall(p) {
   try {
     if (statSync9(p).size > 1024 * 1024) return void 0;
-    return readFileSync14(p, "utf8");
+    return readFileSync16(p, "utf8");
   } catch {
     return void 0;
   }
@@ -13122,7 +14801,7 @@ function configFindings(home, reviewSinceMs, nowMs = Date.now()) {
       const dir = e.value.replace(/^~(?=\/)/, home);
       let recent = [];
       try {
-        recent = readdirSync8(dir).filter((f) => changedMs(statSync9(join14(dir, f)), nowMs) >= reviewSinceMs);
+        recent = readdirSync10(dir).filter((f) => changedMs(statSync9(join14(dir, f)), nowMs) >= reviewSinceMs);
       } catch {
       }
       add3(
@@ -13173,7 +14852,7 @@ function extensionDirs2(home) {
   const out2 = [];
   let names = [];
   try {
-    names = readdirSync8(home);
+    names = readdirSync10(home);
   } catch {
     return out2;
   }
@@ -13181,7 +14860,7 @@ function extensionDirs2(home) {
     const dir = join14(home, n, "extensions");
     let entries;
     try {
-      entries = readdirSync8(dir);
+      entries = readdirSync10(dir);
     } catch {
       continue;
     }
@@ -13194,7 +14873,7 @@ var SELECTOR_RUN = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]{32,}/u;
 function extensionEntryFile(extDir) {
   let pkg;
   try {
-    pkg = JSON.parse(readFileSync14(join14(extDir, "package.json"), "utf8"));
+    pkg = JSON.parse(readFileSync16(join14(extDir, "package.json"), "utf8"));
   } catch {
     return void 0;
   }
@@ -13206,7 +14885,7 @@ function extensionEntryFile(extDir) {
       const st = statSync9(p);
       if (!st.isFile()) continue;
       if (st.size > 5 * 1024 * 1024) return void 0;
-      return { path: p, text: readFileSync14(p, "utf8") };
+      return { path: p, text: readFileSync16(p, "utf8") };
     } catch {
     }
   }
@@ -13219,7 +14898,7 @@ function recentExtensions(home, reviewSinceMs) {
     const editor = editorOf(dir);
     const manifest = readSmall(join14(dir, "extensions.json")) ?? (() => {
       try {
-        return readFileSync14(join14(dir, "extensions.json"), "utf8");
+        return readFileSync16(join14(dir, "extensions.json"), "utf8");
       } catch {
         return void 0;
       }
@@ -13241,7 +14920,7 @@ function recentExtensions(home, reviewSinceMs) {
     } else {
       let names = [];
       try {
-        names = readdirSync8(dir);
+        names = readdirSync10(dir);
       } catch {
         continue;
       }
@@ -13340,7 +15019,7 @@ function credentialInventory(home, envFiles) {
   const out2 = [];
   const has = (rel, kind, test) => {
     const p = join14(home, rel);
-    if (!existsSync13(p)) return;
+    if (!existsSync14(p)) return;
     if (test) {
       const text = readSmall(p);
       if (!text || !test.test(text)) return;
@@ -13366,18 +15045,18 @@ function credentialInventory(home, envFiles) {
   has(".vault-token", "HashiCorp Vault token");
   has(".terraform.d/credentials.tfrc.json", "Terraform Cloud token");
   try {
-    for (const f of readdirSync8(join14(home, ".ssh"))) {
+    for (const f of readdirSync10(join14(home, ".ssh"))) {
       if (/^id_[a-z0-9]+$/.test(f) || /\.pem$/.test(f)) out2.push({ path: join14(home, ".ssh", f), kind: "SSH private key" });
     }
   } catch {
   }
-  if (existsSync13(join14(home, ".gnupg/private-keys-v1.d"))) out2.push({ path: join14(home, ".gnupg"), kind: "GPG private keys" });
+  if (existsSync14(join14(home, ".gnupg/private-keys-v1.d"))) out2.push({ path: join14(home, ".gnupg"), kind: "GPG private keys" });
   for (const p of envFiles.slice(0, 200)) out2.push({ path: p, kind: ".env file (project secrets)" });
   return out2;
 }
 function npmCacheHits(home, pkgs) {
   const dir = join14(home, ".npm/_cacache/index-v5");
-  if (!pkgs.length || !existsSync13(dir)) return [];
+  if (!pkgs.length || !existsSync14(dir)) return [];
   const wanted = pkgs.map((p) => ({ ...p, base: p.name.split("/").pop() }));
   const out2 = [];
   const stack = [dir];
@@ -13386,7 +15065,7 @@ function npmCacheHits(home, pkgs) {
     const d = stack.pop();
     let names = [];
     try {
-      names = readdirSync8(d);
+      names = readdirSync10(d);
     } catch {
       continue;
     }
@@ -13406,7 +15085,7 @@ function npmCacheHits(home, pkgs) {
       if (st.size > 4 * 1024 * 1024) continue;
       let text;
       try {
-        text = readFileSync14(p, "utf8");
+        text = readFileSync16(p, "utf8");
       } catch {
         continue;
       }
@@ -13442,7 +15121,7 @@ function npmCacheHits(home, pkgs) {
 }
 var readdirOr = (d) => {
   try {
-    return readdirSync8(d);
+    return readdirSync10(d);
   } catch {
     return [];
   }
@@ -13506,7 +15185,7 @@ function sitePackages(home, clones, system) {
   if (system) out2.push(...pythons("/opt/homebrew/lib"), ...pythons("/usr/local/lib"));
   out2.push(...pythons(join14(home, ".local/lib")));
   for (const v of readdirOr(join14(home, "Library/Python"))) out2.push(join14(home, "Library/Python", v, "lib/python/site-packages"));
-  return out2.filter((d) => existsSync13(d));
+  return out2.filter((d) => existsSync14(d));
 }
 function benignPth(name, text) {
   const t = text.trim();
@@ -13524,7 +15203,7 @@ function pthFindings(home, clones, files, hashes, system = true) {
       let text;
       try {
         if (statSync9(p).size > 1024 * 1024) continue;
-        text = readFileSync14(p, "utf8");
+        text = readFileSync16(p, "utf8");
       } catch {
         continue;
       }
@@ -13597,7 +15276,7 @@ function browserExtensions(home, os) {
   const ff = os === "darwin" ? join14(home, "Library/Application Support/Firefox/Profiles") : join14(home, ".mozilla/firefox");
   for (const profile of readdirOr(ff)) {
     const p = join14(ff, profile, "extensions.json");
-    const text = readSmall(p) ?? (existsSync13(p) ? readBig(p) : void 0);
+    const text = readSmall(p) ?? (existsSync14(p) ? readBig(p) : void 0);
     if (!text) continue;
     try {
       for (const a of JSON.parse(text).addons ?? [])
@@ -13610,7 +15289,7 @@ function browserExtensions(home, os) {
 }
 function readBig(p) {
   try {
-    return statSync9(p).size <= 16 * 1024 * 1024 ? readFileSync14(p, "utf8") : void 0;
+    return statSync9(p).size <= 16 * 1024 * 1024 ? readFileSync16(p, "utf8") : void 0;
   } catch {
     return void 0;
   }
@@ -13647,7 +15326,7 @@ function interpretedScript(command2, executable, home, args) {
   if (!script) return { signals: [] };
   let text = "";
   try {
-    if (statSync9(script).size <= 256 * 1024) text = readFileSync14(script, "utf8");
+    if (statSync9(script).size <= 256 * 1024) text = readFileSync16(script, "utf8");
   } catch {
   }
   const signals = new Set(script === exePath ? [] : riskSignals("", script, home).map((s) => `its script ${s}`));
@@ -13706,7 +15385,7 @@ function gitHookFindings(clones, home, reviewSinceMs, content = [], nowMs = Date
     for (const dir of dirs) {
       let names = [];
       try {
-        names = readdirSync8(dir);
+        names = readdirSync10(dir);
       } catch {
         continue;
       }
@@ -13720,7 +15399,7 @@ function gitHookFindings(clones, home, reviewSinceMs, content = [], nowMs = Date
         try {
           st = statSync9(p);
           if (!st.isFile()) continue;
-          if (st.size <= 256 * 1024) text = readFileSync14(p, "utf8");
+          if (st.size <= 256 * 1024) text = readFileSync16(p, "utf8");
         } catch {
           continue;
         }
@@ -13781,8 +15460,8 @@ async function detectAv(runner2, now = /* @__PURE__ */ new Date()) {
   const name = ping.ok ? "clamdscan" : "clamscan";
   const v = await runner2(name, ["--version"], { timeoutMs: 15e3 });
   if (!v.ok) return void 0;
-  const parsed = parseClamVersion(v.stdout, now);
-  return parsed ? { name, ...parsed } : void 0;
+  const parsed3 = parseClamVersion(v.stdout, now);
+  return parsed3 ? { name, ...parsed3 } : void 0;
 }
 function recentFiles(dir, sinceMs, cap, depth = 3, nowMs = Date.now()) {
   const files = [];
@@ -13794,7 +15473,7 @@ function recentFiles(dir, sinceMs, cap, depth = 3, nowMs = Date.now()) {
   const walk2 = (d, left) => {
     let names = [];
     try {
-      names = readdirSync9(d);
+      names = readdirSync11(d);
     } catch (e) {
       if (e.code !== "ENOENT") unreadable++;
       return;
@@ -13808,7 +15487,7 @@ function recentFiles(dir, sinceMs, cap, depth = 3, nowMs = Date.now()) {
         stopped = true;
         return;
       }
-      const p = join16(d, n);
+      const p = join15(d, n);
       try {
         const st = statSync10(p);
         if (st.isDirectory()) {
@@ -13838,7 +15517,7 @@ function excludedBy(dirs) {
 var SIGNATURE_EXT = /\.(yar|yara|yarc|yr|cvd|cld|cud|ndb|hdb|hsb|ldb|mdb|ndu|ign2)$/i;
 function isSignatureFile(p) {
   if (SIGNATURE_EXT.test(p)) return true;
-  if (/\.zip$/i.test(p) && /yara|sigma|signature|rules/i.test(basename4(p))) return true;
+  if (/\.zip$/i.test(p) && /yara|sigma|signature|rules/i.test(basename2(p))) return true;
   let fd;
   try {
     fd = openSync5(p, "r");
@@ -13860,7 +15539,7 @@ function signatureFilesGap(paths, label) {
   };
 }
 function dropFolders(home) {
-  return [join16(home, "Downloads"), tmpdir4(), "/tmp", "/var/tmp", "/Users/Shared", "/dev/shm"];
+  return [join15(home, "Downloads"), tmpdir4(), "/tmp", "/var/tmp", "/Users/Shared", "/dev/shm"];
 }
 function avTargetList(home, inventory, flagged2, sinceMs, opts = {}) {
   const out2 = [];
@@ -13906,18 +15585,18 @@ function avTargetList(home, inventory, flagged2, sinceMs, opts = {}) {
   return { targets: out2, truncated, unreadable };
 }
 function readableTargets(targets) {
-  const readable = [];
+  const readable2 = [];
   const unreadable = [];
   for (const t of targets) {
     try {
-      accessSync3(t, constants3.R_OK);
-      readable.push(t);
+      accessSync4(t, constants5.R_OK);
+      readable2.push(t);
     } catch (e) {
       if (e.code === "EACCES" || e.code === "EPERM") unreadable.push(t);
-      else readable.push(t);
+      else readable2.push(t);
     }
   }
-  return { readable, unreadable };
+  return { readable: readable2, unreadable };
 }
 function parseClamOutput(stdout) {
   const out2 = [];
@@ -13977,7 +15656,7 @@ async function antivirusPass(runner2, opts) {
   let unfinished;
   for (const group of byPath ? batches(targets) : [targets]) {
     const { listed: listed2, odd } = splitTargets(group);
-    const list = join16(opts.listDir, "av-targets.txt");
+    const list = join15(opts.listDir, "av-targets.txt");
     writeFileAtomic(list, `${listed2.join("\n")}
 `, 384);
     const args = ["--infected", "--no-summary", `--file-list=${list}`];
@@ -14094,7 +15773,7 @@ function yaraRuleFiles(path) {
   try {
     const st = statSync10(path);
     if (st.isFile()) return [path];
-    return readdirSync9(path).filter((f) => /\.(yar|yara)$/i.test(f)).sort().slice(0, 500).map((f) => join16(path, f));
+    return readdirSync11(path).filter((f) => /\.(yar|yara)$/i.test(f)).sort().slice(0, 500).map((f) => join15(path, f));
   } catch {
     return [];
   }
@@ -14142,7 +15821,7 @@ async function yaraPass(runner2, opts) {
   const yrProgress = () => inc?.progress?.({ total: inc.files.length, cached: todo?.skipped ?? 0, attempted, completed: stats[`${key}Scanned`] ?? 0 });
   yrProgress();
   const byPath = todo ? new Map(todo.todo.map((f) => [f.path, f])) : void 0;
-  const list = join16(opts.listDir, key === "yara" ? "yara-targets.txt" : `yara-${key}-targets.txt`);
+  const list = join15(opts.listDir, key === "yara" ? "yara-targets.txt" : `yara-${key}-targets.txt`);
   const base3 = ["--no-warnings", "--print-meta", "--recursive", ...opts.compiled ? ["-C"] : []];
   const timeoutMs = inc ? 60 * 6e4 : opts.recursive ? 3 * 60 * 6e4 : 30 * 6e4;
   let stdout = "";
@@ -14204,13 +15883,13 @@ ${out2}`;
     });
   const ruleSet = new Set(files);
   const skip = excludedBy(opts.exclude ?? []);
-  const parsed = parseYaraOutput(stdout).filter((x) => !ruleSet.has(x.path) && !skip(x.path));
+  const parsed3 = parseYaraOutput(stdout).filter((x) => !ruleSet.has(x.path) && !skip(x.path));
   const sigGap = signatureFilesGap(
-    parsed.filter((x) => isSignatureFile(x.path)).map((x) => x.path),
+    parsed3.filter((x) => isSignatureFile(x.path)).map((x) => x.path),
     label
   );
   if (sigGap) gaps.push(sigGap);
-  for (const h of parsed.filter((x) => !isSignatureFile(x.path))) {
+  for (const h of parsed3.filter((x) => !isSignatureFile(x.path))) {
     const weak = opts.community && (h.score ?? 0) < COMMUNITY_SCORE;
     findings.push({
       surface: "host",
@@ -14231,16 +15910,16 @@ ${out2}`;
 // src/scan/deps.ts
 import {
   closeSync as closeSync6,
-  copyFileSync,
-  existsSync as existsSync15,
-  mkdirSync as mkdirSync8,
+  copyFileSync as copyFileSync4,
+  existsSync as existsSync16,
+  mkdirSync as mkdirSync10,
   mkdtempSync as mkdtempSync4,
   openSync as openSync6,
-  readdirSync as readdirSync12,
-  readFileSync as readFileSync16,
+  readdirSync as readdirSync14,
+  readFileSync as readFileSync18,
   readSync as readSync4,
   realpathSync as realpathSync5,
-  rmSync as rmSync6,
+  rmSync as rmSync8,
   statSync as statSync12
 } from "fs";
 import { tmpdir as tmpdir5 } from "os";
@@ -14265,11 +15944,11 @@ var PACKAGE_CHECKER_SHA256 = "050e52f7358099fdf22b7260ee8663bb7b8e87c4d9569c5b16
 var PACKAGE_CHECKER_SCRIPT = '#!/usr/bin/env bash\n# GENERATED FILE NOTICE: script.sh is built from src/ by ./build.sh \u2014 edit src/, not script.sh.\n\n# Package Vulnerability Checker\n# Analyzes package.json and lockfiles to detect vulnerable packages from custom data sources\n\n# Plain POSIX syntax up to the version check, so `sh script.sh` gets this\n# message instead of a parse error.\n# Bash 3.2 (the macOS /bin/bash) is not supported: the scan relies on\n# associative arrays throughout (lookup tables, registries, per-finding\n# metadata), so it fails here with the commands that fix it.\ncase "${BASH_VERSION:-}" in\n    ""|[0-3].*)\n        # shellcheck disable=SC2016 # $(brew --prefix) is printed for the user to run\n        printf \'%s\\n\' \\\n            "Error: package-checker requires Bash 4 or newer (this shell: ${BASH_VERSION:-not bash})." \\\n            \'  macOS (/bin/bash is 3.2): brew install bash\' \\\n            \'      then run the script with that bash: "$(brew --prefix)/bin/bash" script.sh [PATH] [OPTIONS]\' \\\n            \'      or, piped: curl -fsSL <script URL> | "$(brew --prefix)/bin/bash" -s -- [OPTIONS]\' \\\n            \'  Debian/Ubuntu: sudo apt-get install bash   Fedora: sudo dnf install bash   Alpine: apk add bash\' >&2\n        exit 2 ;;\nesac\nset -e\n\n# Exit codes: 0 = no vulnerable package, 1 = vulnerable packages found,\n# EXIT_ERROR = the scan could not run (bad usage, unreadable or empty data,\n# unexpected failure), EXIT_INCOMPLETE = the scan ran but some of it is\n# missing (a requested feed, an unreadable or unsupported project file, an\n# unreadable directory, a GitHub repository). 1 wins over EXIT_INCOMPLETE,\n# except with --strict. CI treats any non-zero code as a failure.\nEXIT_ERROR=2\nEXIT_INCOMPLETE=3\n\n# Byte-wise string comparison and character classes: version ordering\n# ([[ a < b ]]), awk ranges and sort must not depend on the user\'s locale\n# (5.0.0-beta1 vs 5.0.0-RC1 orders differently under fr_FR and C).\nexport LC_ALL=C\n\n# Version - automatically updated by release workflow\n# Last release: https://github.com/maxgfr/package-checker.sh/releases\n# NOTE: this exact \'VERSION="..."\' format is sed-matched by .releaserc.json \u2014 do not reformat.\nVERSION="1.17.0"\n\n# Default configuration\nCONFIG_FILE=".package-checker.config.json"\n\nRED=\'\\033[0;31m\'\nGREEN=\'\\033[0;32m\'\nYELLOW=\'\\033[1;33m\'\nBLUE=\'\\033[0;34m\'\nNC=\'\\033[0m\' # No Color\n\n# Global variables\nLOADED_SOURCE_COUNT=0\nFOUND_VULNERABLE=0\nVULNERABLE_PACKAGES=()\n\n# Pre-built vulnerability lookup tables (for O(1) lookup)\ndeclare -A VULN_EXACT_LOOKUP      # VULN_EXACT_LOOKUP[package]="ver1|ver2|..."\ndeclare -A VULN_RANGE_LOOKUP      # VULN_RANGE_LOOKUP[package]="range1|range2|..."\n# Per finding (key "eco:package@version"): the most severe advisory\'s fields,\n# every matching advisory, and the version that fixes them all.\ndeclare -A VULN_METADATA_SEVERITY # ="critical|high|medium|low"\ndeclare -A VULN_METADATA_GHSA     # ="GHSA-xxxx-xxxx-xxxx"\ndeclare -A VULN_METADATA_CVE      # ="CVE-YYYY-NNNNN"\ndeclare -A VULN_METADATA_SOURCE   # ="ghsa|osv|custom" (merged: "ghsa, osv")\ndeclare -A VULN_ADVISORIES        # ="sev;ghsa;cve;src;fix;id||..." (all matching advisories)\ndeclare -A VULN_METADATA_FIX      # ="fix_version"\ndeclare -A VULN_RECORDS           # lookup key (eco:name@version or eco:name:range) -> advisory records\n\n# Configuration defaults (can be overridden by config file)\nCONFIG_IGNORE_PATHS=("node_modules" ".yarn" ".git" "vendor")\nCONFIG_DEPENDENCY_TYPES=("dependencies" "devDependencies" "optionalDependencies")\nCONFIG_ECOSYSTEMS=""  # optional feed-loading override from config (options.ecosystems)\nCONFIG_RUNTIME_CHECK=true  # options.runtime_check (--no-runtime-check overrides)\n\n# Project files that could not be read (an incomplete scan is never clean)\nUNREADABLE_FILE_COUNT=0\nUNREADABLE_FILES=()\n# Project files found but not scanned (bun.lockb without bun)\nUNSUPPORTED_FILES=()\n# Why the scan is incomplete (one sentence each); non-empty = exit code 3\nINCOMPLETE_REASONS=()\n# --strict: any incompleteness exits EXIT_INCOMPLETE, before scanning when a\n# requested feed is missing\nSTRICT_MODE=false\n# Git-ignored project files scanned (default) or skipped (--exclude-gitignored)\nGITIGNORED_SCANNED=0\nGITIGNORED_SKIPPED=0\n\n# Built-in feed resolution: --data-dir (or PACKAGE_CHECKER_DATA_DIR) is tried\n# first; a local feed older than MAX_FEED_AGE_DAYS (--max-feed-age, default\n# PACKAGE_CHECKER_MAX_FEED_AGE, else 2; 0 = no limit) is replaced by a download when the network is reachable.\nFEED_DATA_DIR="${PACKAGE_CHECKER_DATA_DIR:-}"\nMAX_FEED_AGE_DAYS=2\n# Set when GitHub could not be reached during this run (connection failure or\n# timeout): the other feeds are not tried again, so a network that drops\n# packets costs one connect timeout per run, not one per feed.\nFEED_REMOTE_UNREACHABLE=false\n# One record per data source, fields separated by $\'\\x1f\':\n# kind|ecosystem|file|name|status|origin|entries|date|age_days|stale\n# (kind: ghsa, osv, runtime, custom; status: loaded, missing, failed)\nFEED_SOURCES=()\n\n# Non-project trees pruned from discovery unless --no-default-prune (caches,\n# package stores, build outputs, virtualenvs). ~/Library is pruned too when the\n# home directory is under the scanned one (see default_prune_paths).\nDEFAULT_PRUNE=true\n# Directories the default prune list skipped in this scan (JSON files.pruned)\nPRUNED_DIRS=()\nDEFAULT_PRUNE_PATHS=(".Trash" ".cache" ".npm" ".pnpm-store" ".yarn/cache" ".cargo/registry" ".rustup"\n    ".gradle" ".m2" "site-packages" "__pycache__" ".next" ".nuxt" "Pods" "DerivedData")\n\n# Ecosystem registry lookup tables \u2014 derived from ECOSYSTEM_REGISTRY by\n# build_ecosystem_tables() (see src/50-ecosystems/01-registry.sh)\ndeclare -A LOCKFILE_PARSER   # LOCKFILE_PARSER[basename]="analyze_fn"\ndeclare -A LOCKFILE_ECO      # LOCKFILE_ECO[basename]="purl-type"\nKNOWN_LOCKFILE_ALIASES=""    # space-separated unique alias list (validation + help)\n\n# Ecosystems detected in the scanned project (eco -> 1); drives default-feed loading\ndeclare -A DETECTED_ECOSYSTEMS\n\n# govulncheck call analysis of Go findings (--go-reachability)\ndeclare -A VULN_REACHABILITY      # VULN_REACHABILITY[dir|golang:module@version]="called|not called"\n\n# CycloneDX SBOMs given with --sbom (path -> 1), scanned as project inventories\ndeclare -A SBOM_FILES\ndeclare -A SBOM_COMPONENTS   # path -> "eco|name|version" lines (cyclonedx_components)\n\n# bun.lockb (binary) -> its yarn v1 text, printed by `bun <file>` (temp file)\ndeclare -A BUN_LOCKB_TEXT\n# Syntax validation for JSON inputs; scan-time code must not require jq.\n# Stream tokens through a small grammar stack. Repeated indexing into a growing\n# whole-document string becomes quadratic with some awk implementations.\njson_is_valid() {\n    printf \'%s\\n\' "$1" | json_is_valid_file /dev/stdin\n}\n\n# Same check on a file, read directly by awk (no copy into a shell variable).\njson_is_valid_file() {\n    LC_ALL=C awk \'\n    function take_value() {\n        if (state[depth] != "value" && state[depth] != "value-or-end") return 0\n        state[depth] = depth ? "comma-or-end" : "done"\n        return 1\n    }\n    function finish_token() {\n        if (token == "") return 1\n        if (token !~ /^(true|false|null)$/ &&\n            token !~ /^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?$/) return 0\n        token = ""\n        return take_value()\n    }\n    function character(c) {\n        if (quoted) {\n            if (c ~ /[\\001-\\037]/) return 0\n            if (unicode) {\n                if (c !~ /^[0-9a-fA-F]$/) return 0\n                unicode--\n            } else if (escaped) {\n                escaped = 0\n                if (c == "u") unicode = 4\n                else if (c !~ /^["\\\\\\/bfnrt]$/) return 0\n            } else if (c == "\\\\") escaped = 1\n            else if (c == "\\"") {\n                quoted = 0\n                if (key_string) state[depth] = "colon"\n                else if (!take_value()) return 0\n            }\n            return 1\n        }\n        if (c !~ /^[ \\t\\r\\n{}\\[\\],:"]$/) { token = token c; return 1 }\n        if (!finish_token()) return 0\n        if (c ~ /^[ \\t\\r\\n]$/) return 1\n        if (c == "\\"") {\n            key_string = (state[depth] == "key" || state[depth] == "key-or-end")\n            if (!key_string && state[depth] != "value" && state[depth] != "value-or-end") return 0\n            quoted = 1\n        } else if (c == "{" || c == "[") {\n            if (!take_value() || depth >= 128) return 0\n            kind[++depth] = c\n            state[depth] = c == "{" ? "key-or-end" : "value-or-end"\n        } else if (c == "}" || c == "]") {\n            if (!depth || (c == "}" && kind[depth] != "{") ||\n                (c == "]" && kind[depth] != "[")) return 0\n            if (state[depth] != "comma-or-end" && state[depth] != "key-or-end" &&\n                state[depth] != "value-or-end") return 0\n            depth--\n        } else if (c == ":") {\n            if (state[depth] != "colon") return 0\n            state[depth] = "value"\n        } else if (c == ",") {\n            if (!depth || state[depth] != "comma-or-end") return 0\n            state[depth] = kind[depth] == "{" ? "key" : "value"\n        }\n        return 1\n    }\n    BEGIN { depth = 0; state[0] = "value" }\n    # A UTF-8 byte order mark is an encoding marker, not JSON.\n    NR == 1 && substr($0, 1, 3) == "\\357\\273\\277" { $0 = substr($0, 4) }\n    {\n        # Most pretty-printed lockfile records contain short, unescaped tokens.\n        # Consume whole strings/numbers there, keeping the bounded byte path for\n        # escapes and long compact records. Both paths use the same grammar.\n        if (length($0) < 4096 && $0 !~ /\\\\/) {\n            rest = $0\n            while (length(rest)) {\n                if (match(rest, /^[ \\t\\r]+/)) {\n                    rest = substr(rest, RLENGTH + 1)\n                } else if (match(rest, /^"[^"\\001-\\037]*"/)) {\n                    rest = substr(rest, RLENGTH + 1)\n                    if (state[depth] == "key" || state[depth] == "key-or-end") state[depth] = "colon"\n                    else if (!take_value()) { invalid = 1; exit }\n                } else if (match(rest, /^[^ \\t\\r{}\\[\\],:"]+/)) {\n                    token = substr(rest, 1, RLENGTH)\n                    rest = substr(rest, RLENGTH + 1)\n                    if (!finish_token()) { invalid = 1; exit }\n                } else {\n                    if (!character(substr(rest, 1, 1))) { invalid = 1; exit }\n                    rest = substr(rest, 2)\n                }\n            }\n            if (!character("\\n")) { invalid = 1; exit }\n            next\n        }\n        # Bound memory for compact single-line lockfiles as well.\n        for (offset = 1; offset <= length($0); offset += 4096) {\n            size = split(substr($0, offset, 4096), chars, "")\n            for (i = 1; i <= size; i++) {\n                if (!character(chars[i])) { invalid = 1; exit }\n            }\n        }\n        if (!character("\\n")) { invalid = 1; exit }\n    }\n    END { exit (invalid || quoted || depth || !finish_token() || state[0] != "done") }\n    \' "$1"\n}\n# ============================================================================\n# Minimal JSON accessors (awk, no jq dependency)\n# For configuration files, package.json / composer files and GitHub API answers.\n# ============================================================================\n\n# One scanner for every accessor, fed with json_structural_lines records (one\n# member per record, an opening { or [ at the end of its record, a closing }\n# or ] alone): layout, escapes and document size are handled there.\n#   mode=value  print the raw value of the top-level KEY of the root object\n#   mode=items  print each element of the root array on its own line\n# Only members of the root are considered, so a key name that appears as a\n# string value or inside a nested object is never mistaken for the key.\nAWK_JSON_SCAN=\'\nfunction trim(t) {\n    sub(/^[[:space:]]+/, "", t)\n    sub(/[[:space:]]+$/, "", t)\n    return t\n}\n# Split a member record into M_KEY ("" and M_HAS_KEY=0 for an array element)\n# and M_VAL, the rest of the record.\nfunction member(rec,   i, c, n, rest) {\n    M_KEY = ""; M_VAL = rec; M_HAS_KEY = 0\n    if (substr(rec, 1, 1) != "\\"") return\n    n = length(rec)\n    for (i = 2; i <= n; i++) {\n        c = substr(rec, i, 1)\n        if (c == "\\\\") i++\n        else if (c == "\\"") break\n    }\n    rest = trim(substr(rec, i + 1))\n    if (substr(rest, 1, 1) != ":") return\n    M_HAS_KEY = 1\n    M_KEY = substr(rec, 2, i - 2)\n    M_VAL = trim(substr(rest, 2))\n}\n{\n    rec = trim($0)\n    if (rec == "") next\n    closing = (rec == "}" || rec == "]")\n    last = substr(rec, length(rec))\n    opening = (!closing && (last == "{" || last == "["))\n    if (capturing) {\n        # Rebuild the nested value, restoring the commas between members.\n        if (closing) {\n            out = out rec\n            if (--cdepth == 0) {\n                print out\n                capturing = 0\n                if (mode == "value") exit\n            }\n            next\n        }\n        out = out (count[cdepth]++ ? "," : "") rec\n        if (opening) count[++cdepth] = 0\n        next\n    }\n    if (closing) { depth--; next }\n    if (depth == 0) {\n        if (rec != (mode == "value" ? "{" : "[")) exit\n        depth = 1\n        next\n    }\n    if (depth == 1) {\n        member(rec)\n        if (mode == "value") {\n            wanted = (M_HAS_KEY && M_KEY == key)\n            if (opening && wanted) { capturing = 1; out = M_VAL; cdepth = 1; count[1] = 0 }\n            else if (opening) depth++\n            else if (wanted) { print M_VAL; exit }\n        } else if (opening) {\n            capturing = 1; out = rec; cdepth = 1; count[1] = 0\n        } else {\n            print rec\n        }\n        next\n    }\n    if (opening) depth++\n}\n\'\n\n# Raw JSON value of a top-level key ("" when the key is absent).\n# Usage: json_get_raw "$json" "key"\njson_get_raw() {\n    printf \'%s\\n\' "$1" | json_structural_lines - | awk -v mode=value -v key="$2" "$AWK_JSON_SCAN"\n}\n\n# Scalar value of a top-level key: a string without its quotes (\\" \\/ and \\\\\n# unescaped), or a number / true / false / null as written. Objects, arrays\n# and absent keys print nothing.\n# Usage: json_get_value "$json" "key"\njson_get_value() {\n    local raw\n    raw=$(json_get_raw "$1" "$2")\n    case "$raw" in\n        \'"\'*\'"\')\n            raw="${raw#\\"}"; raw="${raw%\\"}"\n            raw="${raw//\\\\\\//\\/}"\n            raw="${raw//\\\\\\"/\\"}"\n            raw="${raw//\\\\\\\\/\\\\}"\n            printf \'%s\\n\' "$raw" ;;\n        \'\'|\'{\'*|\'[\'*) ;;\n        *) printf \'%s\\n\' "$raw" ;;\n    esac\n}\n\n# Object (or array) value of a top-level key; "{}" when absent or scalar.\n# Usage: json_get_object "$json" "key"\njson_get_object() {\n    local raw\n    raw=$(json_get_raw "$1" "$2")\n    case "$raw" in\n        \'{\'*|\'[\'*) printf \'%s\\n\' "$raw" ;;\n        *) echo "{}" ;;\n    esac\n}\n\n# Array value of a top-level key; "[]" when absent.\n# Usage: json_get_array "$json" "key"\njson_get_array() {\n    local result\n    result=$(json_get_object "$1" "$2")\n    [ "$result" != "{}" ] || result="[]"\n    printf \'%s\\n\' "$result"\n}\n\n# Elements of a JSON array, one per line (raw JSON).\n# Usage: json_array_items "$json_array"\njson_array_items() {\n    printf \'%s\\n\' "$1" | json_structural_lines - | awk -v mode=items "$AWK_JSON_SCAN"\n}\n\n# Non-empty string elements of a JSON array, unquoted, into JSON_STRINGS.\n# Usage: json_read_strings "$json_array"\njson_read_strings() {\n    JSON_STRINGS=()\n    local item\n    while IFS= read -r item; do\n        case "$item" in\n            \'"\'*\'"\') item="${item#\\"}"; item="${item%\\"}" ;;\n        esac\n        [ -z "$item" ] || JSON_STRINGS+=("$item")\n    done < <(json_array_items "$1")\n}\n# Put structural JSON delimiters on separate records without changing strings.\n# Line-oriented lockfile readers can then handle compact or pretty JSON alike.\njson_structural_lines() {\n    awk \'\n    # A UTF-8 byte order mark is an encoding marker, not JSON.\n    NR == 1 && substr($0, 1, 3) == "\\357\\273\\277" { $0 = substr($0, 4) }\n    function flush() {\n        if (buffer ~ /[^[:space:]]/) print buffer\n        buffer = ""\n    }\n    {\n        # Generated pretty JSON normally has one unescaped scalar per line.\n        # Preserve the existing record whitespace while skipping its byte loop.\n        if (!quoted && buffer !~ /[^[:space:]]/ &&\n            $0 ~ /^[[:space:]]*"[^"\\\\]*"[[:space:]]*:[[:space:]]*("[^"\\\\]*"|true|false|null|-?[0-9.]+),?$/) {\n            buffer = buffer $0\n            if (substr(buffer, length(buffer), 1) == ",") {\n                buffer = substr(buffer, 1, length(buffer) - 1)\n                flush()\n            }\n            buffer = buffer " "\n            next\n        }\n        # BSD awk scans to substr offsets in multibyte records. Bound the\n        # inner offsets even when the entire lockfile occupies one long line.\n        record_size = length($0)\n        for (offset = 1; offset <= record_size; offset += 4096) {\n            chunk = substr($0, offset, 4096)\n            chunk_size = length(chunk)\n            for (i = 1; i <= chunk_size; i++) {\n                c = substr(chunk, i, 1)\n            if (quoted) {\n                buffer = buffer c\n                if (escaped) escaped = 0\n                else if (c == "\\\\") escaped = 1\n                else if (c == "\\"") quoted = 0\n            } else if (c == "\\"") {\n                quoted = 1\n                buffer = buffer c\n            } else if (c == "{" || c == "[") {\n                buffer = buffer c\n                flush()\n            } else if (c == "}" || c == "]") {\n                flush()\n                print c\n            } else if (c == ",") {\n                flush()\n            } else {\n                buffer = buffer c\n            }\n            }\n        }\n        if (!quoted) buffer = buffer " "\n    }\n    END { flush() }\n    \' "$1"\n}\n\n# ============================================================================\n# End of JSON Parser Functions\n# ============================================================================\n\n# Show version information\nshow_version() {\n    echo "package-checker.sh version $VERSION"\n    echo ""\n    echo "Scan project dependencies (npm, PyPI, Go, Maven, Cargo, RubyGems, Composer, NuGet,"\n    echo "Pub, Hex, Swift, GitHub Actions) for known vulnerable versions."\n    echo "Repository: https://github.com/maxgfr/package-checker.sh"\n    exit 0\n}\n\n# Help message\nshow_help() {\n    cat << EOF\nUsage: $0 [PATH] [OPTIONS]\n\nScan project dependencies (npm, PyPI, Go, Maven, Cargo, RubyGems, Composer, NuGet,\nPub, Hex, Swift, GitHub Actions) for known vulnerable versions, using the built-in\nGHSA/OSV feeds or your own data sources. The Node.js and PHP versions the project\ntargets (.nvmrc, Docker base image, composer.json platform...) are checked too.\n\nARGUMENTS:\n    PATH                    Directory to scan (default: current directory)\n\nOPTIONS:\n    -h, --help              Show this help message\n    --help-ai               Show AI help menu\n    --help-ai prompt        Output the AI system prompt (prompt.md)\n    --help-ai doc           Output the full AI guide (docs/ai-guide.md)\n    -v, --version           Show version information\n    -s, --source SOURCE     Data source path or URL (can be used multiple times)\n    --default-source-ghsa   Use default GHSA source (--data-dir, script dir, brew, /app/data/,\n                            download cache, then GitHub; ./data/ only offline)\n    --default-source-osv    Use default OSV source (same order; its MAL- ids are the\n                            malicious-package advisories)\n    --default-source-ghsa-osv        Use both default GHSA and OSV sources (recommended)\n    --data-dir DIR          Look for the default feeds in DIR first, and keep the\n                            feeds downloaded during a scan there (env:\n                            PACKAGE_CHECKER_DATA_DIR; must exist)\n    --max-feed-age DAYS     A local feed older than DAYS (default: 2, or env\n                            PACKAGE_CHECKER_MAX_FEED_AGE, 0 in the Docker image;\n                            0 = no limit; age from its "# generated:" date) is\n                            replaced by a download, kept for the next runs; offline,\n                            the newest copy is used with a warning. Downloads go to\n                            --data-dir, else PACKAGE_CHECKER_CACHE_DIR or\n                            ~/.cache/package-checker/feeds\n    --update-feeds          Download the published feeds into --data-dir (each file\n                            replaced atomically) and exit; --ecosystems limits them\n    --strict                Exit 3 whenever the scan is incomplete, even with findings;\n                            a missing requested feed stops the run before the scan\n    -f, --format FORMAT     Format of the preceding -s source: json, csv, purl, sarif,\n                            sbom-cyclonedx or trivy-json (default: auto-detected from\n                            the file extension, json when unknown)\n    -c, --config FILE       Path to configuration file (default: .package-checker.config.json);\n                            its options always apply, its sources only when no source\n                            is given on the command line\n    --no-config             Skip the default configuration file\n    --csv-columns COLS      CSV columns of the preceding -s source (e.g., "1,2" or "name,versions")\n    --package-name NAME     Check vulnerability for a specific package name\n    --package-version VER   Check specific version (requires --package-name)\n    --ecosystem ECO         Ecosystem for --package-name (default: npm). One of:\n                            npm, pypi, golang, maven, cargo, gem, composer, nuget, pub, hex, swift, githubactions,\n                            runtime (Node.js / PHP: --package-name node --ecosystem runtime)\n    --export-json [FILE]    Export results to JSON (FILE optional, default: vulnerabilities.json)\n    --export-csv [FILE]     Export results to CSV (FILE optional, default: vulnerabilities.csv)\n    --github-org ORG        GitHub organization to fetch package.json files and lockfiles from\n    --github-repo REPO      GitHub repository to fetch package.json files and lockfiles from (format: owner/repo)\n    --github-token TOKEN    GitHub personal access token (or use GITHUB_TOKEN env var)\n    --github-output DIR     Output directory for fetched packages (default: ./packages)\n    --github-only           Only fetch packages from GitHub, don\'t analyze local files\n    --create-multiple-issues Create one GitHub issue per vulnerable package (requires --github-token)\n    --create-single-issue   Create a single GitHub issue with all vulnerabilities (requires --github-token)\n    --fetch-all [DIR]       Fetch GHSA + OSV + runtime feeds for ALL ecosystems to DIR (default: data)\n    --fetch-osv [ECOS|DIR]  Fetch OSV feeds into data/; optional comma list of ecosystems\n                            (purl types or lockfile aliases: pypi,go,rust...; default: all),\n                            or an existing directory to write every feed to\n    --fetch-ghsa [ECOS|DIR] Fetch GHSA feeds (single clone); same argument as --fetch-osv\n    --fetch-runtime [DIR]   Fetch the Node.js / PHP runtime feed (OSV Bitnami) to\n                            DIR/osv-runtime.purl (default: data)\n    --only-package-json     Scan only package.json files (skip lockfiles)\n    --only-lockfiles        Scan only lockfiles (skip package.json files)\n    --lockfile-types TYPES  Comma-separated list of lockfile types to scan\n                            (npm, yarn, pnpm, bun, deno, rust, go, python, ruby, php,\n                            maven, nuget, dart, hex, swift, actions). "actions" scans\n                            GitHub Actions workflow files (.github/workflows/*.yml).\n                            Example: --lockfile-types yarn,npm\n    --ecosystems ECOS       Comma-separated ecosystems to load default feeds for,\n                            overriding auto-detection. Accepts lockfile-type aliases\n                            (npm, yarn, pnpm, bun, deno, rust, go, python, ruby, php,\n                            maven, nuget, dart, hex, swift, actions) or purl types\n                            (npm, pypi, golang, cargo, githubactions, ...).\n                            Example: --ecosystems npm\n    --sbom FILE             Also scan the components of a CycloneDX JSON SBOM, like a\n                            lockfile (can be used multiple times). Use it for Maven\n                            transitive dependencies, which pom.xml does not list:\n                            mvn org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom\n    --go-reachability       Annotate each Go finding "called" or "not called" with\n                            govulncheck, when it is installed (one run per go.mod).\n                            The exit code does not change.\n    --no-runtime-check      Do not check the Node.js / PHP versions the project targets\n                            (.nvmrc, .node-version, .php-version, .tool-versions,\n                            package.json engines/volta, composer.json/composer.lock\n                            platform, Dockerfile FROM node:/php:, workflow\n                            node-version:/php-version:). An exact version is a\n                            finding; a release line or a range only warns.\n    --exclude-gitignored    Skip the lockfiles and manifests the scanned repository\'s\n                            .gitignore ignores (scanned and counted by default)\n    --include-gitignored    Accepted for compatibility (git-ignored files are scanned)\n    --no-default-prune      Also descend into caches, package stores and build outputs:\n                            ~/Library (except Mobile Documents and CloudStorage, always\n                            scanned), .Trash, .cache, .npm, .pnpm-store, .yarn/cache,\n                            .cargo/registry, .rustup, .gradle, .m2, site-packages,\n                            __pycache__, .next, .nuxt, Pods, DerivedData (skipped by\n                            default, like options.ignore_paths; the skipped\n                            directories are listed)\n\nEXIT CODES:\n    0   No vulnerable package found, and the scan is complete\n    1   Vulnerable packages found (even when the scan is incomplete, unless --strict)\n    2   Error: invalid usage, unreadable or empty --source, unexpected failure, or\n        a search that found no project file because directories could not be\n        read (no report is written)\n    3   Incomplete scan: a requested feed is missing or failed to load (all of\n        them included), a project file could not be read or parsed, or is\n        unsupported (bun.lockb without bun), a directory could not be read (other\n        project files were found), or a GitHub repository could not be fetched.\n        The reasons are printed on stderr and in the JSON report (always written).\n\nJSON REPORT (--export-json): "vulnerabilities" and "summary", plus "incomplete"\n(true/false), "incomplete_reasons" (strings), "sources" (one entry per data\nsource: kind, ecosystem, file, name, status loaded/missing/failed, origin,\norigin_type local/remote, entries, date, age_days, stale) and "files"\n(gitignored_scanned, gitignored_skipped, unreadable, unsupported, pruned).\n\nEXAMPLES:\n    # Scan current directory with default sources (recommended)\n    $0 --default-source-ghsa-osv\n\n    # Scan specific directory\n    $0 ./my-project --default-source-osv\n    $0 /absolute/path/to/project --default-source-ghsa-osv\n\n    # Use configuration file\n    $0 --config .package-checker.config.json\n\n    # Use custom source (-f/--csv-columns qualify the -s right before them)\n    $0 --source https://example.com/vulns.json\n    $0 --source ./vulns.csv -f csv --csv-columns "name,versions"\n\n    # GitHub organization scan\n    $0 --github-org myorg --github-token ghp_xxxx --default-source-ghsa-osv\n\n    # Check specific package\n    $0 --package-name express --package-version 4.17.1\n\n    # Fetch vulnerability feeds (all ecosystems)\n    $0 --fetch-all data\n\n    # Keep a feed directory current, then scan with it and fail on any gap\n    $0 --update-feeds --data-dir ~/.cache/package-checker\n    $0 --data-dir ~/.cache/package-checker --default-source-ghsa-osv --strict\n\n    # Fetch feeds for specific ecosystems only\n    $0 --fetch-osv pypi,golang\n    $0 --fetch-ghsa cargo\n\n    # Scan a Maven project with its transitive dependencies\n    $0 --sbom target/bom.json --default-source-ghsa-osv\n\n    # Scan only lockfiles in specific directory\n    $0 ./subfolder --only-lockfiles --lockfile-types yarn,npm\n\nFor configuration file format, use: $0 --help format\nEOF\n    exit 0\n}\n\n# Show configuration format help\nshow_format_help() {\n    cat << \'EOF\'\nCONFIGURATION FILE FORMAT (.package-checker.config.json):\n{\n  "sources": [\n    {\n      "source": "https://example.com/vulns.json",\n      "format": "json",\n      "name": "My Vulnerability List"\n    },\n    {\n      "source": "https://example.com/vulns.csv",\n      "format": "csv",\n      "columns": "name,versions",\n      "name": "CSV Vulnerabilities"\n    }\n  ],\n  "github": {\n    "org": "my-organization",\n    "repo": "owner/repo",\n    "token": "ghp_xxxx",\n    "output": "./packages"\n  },\n  "options": {\n    "ignore_paths": ["node_modules", ".yarn", ".git"],\n    "dependency_types": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],\n    "runtime_check": true\n  }\n}\n\nDATA FORMATS:\n\nJSON format (object with package names as keys):\n{\n  "package-name": {\n    "versions": ["1.0.0", "2.0.0"]\n  }\n}\n\nCSV format (default columns: package,version; the first line is a header\nunless its version field looks like a version or a range):\nname,versions\npackage-name,1.0.0\npackage-name,2.0.0\nanother-package,">=3.0.0 <3.2.1"\n\nCSV format with custom columns:\nname,versions,sources\nexpress,4.16.0,"datadog, helixguard"\nlodash,4.17.19,"koi, reversinglabs"\n\nUse --csv-columns to specify which columns to use:\n--csv-columns "1,2"     # Use columns 1 and 2 (name, versions)\n--csv-columns "name,versions"  # Use column names\nEOF\n    exit 0\n}\n\n# GitHub raw base URL for AI docs\nGITHUB_RAW_BASE="https://raw.githubusercontent.com/maxgfr/package-checker.sh/refs/heads/main"\n\n# Resolve an AI doc file: try local paths first, then fetch from GitHub\n# Usage: resolve_ai_doc <relative-path>\n# Output: file content to stdout\nresolve_ai_doc() {\n    local file_path="$1"\n\n    # 1. Local relative to script location (symlinks resolved)\n    resolve_script_home\n    if [ -n "$SCRIPT_HOME" ] && [ -f "$SCRIPT_HOME/$file_path" ]; then\n        cat "$SCRIPT_HOME/$file_path"\n        return 0\n    fi\n\n    # 2. Local relative to cwd\n    if [ -f "./$file_path" ]; then\n        cat "./$file_path"\n        return 0\n    fi\n\n    # 3. Homebrew prefix\n    resolve_brew_prefix\n    if [ -n "$BREW_PREFIX" ] && [ -f "$BREW_PREFIX/share/package-checker/$file_path" ]; then\n        cat "$BREW_PREFIX/share/package-checker/$file_path"\n        return 0\n    fi\n\n    # 4. Docker path\n    if [ -f "/app/$file_path" ]; then\n        cat "/app/$file_path"\n        return 0\n    fi\n\n    # 5. Fetch from GitHub\n    local url="${GITHUB_RAW_BASE}/${file_path}"\n    local content\n    if content=$(curl -fsSL "$url" 2>/dev/null) && [ -n "$content" ]; then\n        echo "$content"\n        return 0\n    fi\n\n    return 1\n}\n\n# Show AI help menu or subcommand\nshow_ai_help() {\n    local subcommand="${1:-}"\n\n    case "$subcommand" in\n        prompt)\n            echo -e "${BLUE}package-checker.sh \u2014 AI System Prompt${NC}"\n            echo -e "${BLUE}======================================${NC}"\n            echo ""\n            echo -e "${YELLOW}Source: ${GITHUB_RAW_BASE}/prompt.md${NC}"\n            echo ""\n            local content\n            if content=$(resolve_ai_doc "prompt.md"); then\n                echo "$content"\n            else\n                echo -e "${RED}\u274C Error: Could not load prompt.md${NC}"\n                echo ""\n                echo "Try one of:"\n                echo "  - Clone the repo and run locally"\n                echo "  - curl -fsSL ${GITHUB_RAW_BASE}/prompt.md"\n                exit "$EXIT_ERROR"\n            fi\n            ;;\n        doc)\n            echo -e "${BLUE}package-checker.sh \u2014 AI Guide (Full Reference)${NC}"\n            echo -e "${BLUE}================================================${NC}"\n            echo ""\n            echo -e "${YELLOW}Source: ${GITHUB_RAW_BASE}/docs/ai-guide.md${NC}"\n            echo ""\n            local content\n            if content=$(resolve_ai_doc "docs/ai-guide.md"); then\n                echo "$content"\n            else\n                echo -e "${RED}\u274C Error: Could not load docs/ai-guide.md${NC}"\n                echo ""\n                echo "Try one of:"\n                echo "  - Clone the repo and run locally"\n                echo "  - curl -fsSL ${GITHUB_RAW_BASE}/docs/ai-guide.md"\n                exit "$EXIT_ERROR"\n            fi\n            ;;\n        *)\n            cat << EOF\nAI-Assisted Usage for package-checker.sh\n=========================================\n\nUse these commands to get AI-ready documentation:\n\n  $(basename "$0") --help-ai prompt    Output the system prompt (prompt.md)\n                                  Paste this into any AI assistant as context.\n\n  $(basename "$0") --help-ai doc       Output the full AI guide (docs/ai-guide.md)\n                                  Complete schemas, validation rules, and recipes.\n\nOne-liner to inject into an AI conversation:\n\n  $(basename "$0") --help-ai prompt | pbcopy       # macOS: copy to clipboard\n  $(basename "$0") --help-ai prompt | xclip        # Linux: copy to clipboard\n  $(basename "$0") --help-ai prompt > context.md   # Save to file and attach\n\nGitHub URLs (always up-to-date):\n\n  Prompt:  ${GITHUB_RAW_BASE}/prompt.md\n  Guide:   ${GITHUB_RAW_BASE}/docs/ai-guide.md\n\nEOF\n            ;;\n    esac\n    exit 0\n}\n\n# Check that the required tools are installed (default: curl, used to\n# download remote sources). Feed generation also needs jq and friends.\ncheck_dependencies() {\n    local tool\n    [ $# -gt 0 ] || set -- curl\n    for tool in "$@"; do\n        if ! command -v "$tool" &> /dev/null; then\n            echo "\u274C Error: \'$tool\' must be installed to run this command"\n            exit "$EXIT_ERROR"\n        fi\n    done\n}\n\n# Caches of the two resolvers below: values inherited from the environment\n# must never stand in for them (they decide where the built-in feeds come from).\nunset SCRIPT_HOME BREW_PREFIX\n\n# Directory of the real script file, symlinks resolved (Homebrew and the\n# Docker images run it through /usr/local/bin/package-checker). Empty when the\n# script is piped (curl ... | bash). Sets SCRIPT_HOME once.\nresolve_script_home() {\n    [ -z "${SCRIPT_HOME+x}" ] || return 0\n    SCRIPT_HOME=""\n    local path="${BASH_SOURCE[0]:-}" link hops=0\n    [ -n "$path" ] && [ -f "$path" ] || return 0\n    while [ -L "$path" ] && [ "$hops" -lt 32 ]; do\n        link=$(readlink "$path") || break\n        case "$link" in\n            /*) path="$link" ;;\n            *) path="$(dirname "$path")/$link" ;;\n        esac\n        hops=$((hops + 1))\n    done\n    SCRIPT_HOME=$(cd "$(dirname "$path")" 2>/dev/null && pwd) || SCRIPT_HOME=""\n}\n\n# Homebrew prefix, computed once (brew --prefix takes ~0.1 s). Sets\n# BREW_PREFIX ("" without Homebrew).\nresolve_brew_prefix() {\n    [ -z "${BREW_PREFIX+x}" ] || return 0\n    BREW_PREFIX=""\n    if command -v brew &> /dev/null; then\n        BREW_PREFIX=$(brew --prefix 2>/dev/null) || BREW_PREFIX=""\n    fi\n}\n\n# Temporary files removed when the script exits, whatever the exit path.\nPC_TEMP_FILES=()\nPC_TEMP_DIRS=()\nPC_CLEANUP_TRAP=false\npc_cleanup_temp_files() {\n    [ ${#PC_TEMP_FILES[@]} -eq 0 ] || rm -f -- "${PC_TEMP_FILES[@]}"\n    [ ${#PC_TEMP_DIRS[@]} -eq 0 ] || rm -rf -- "${PC_TEMP_DIRS[@]}"\n}\n# Register a temporary directory (feed generation: clones, zips) for removal\n# when the script exits, including on Ctrl-C or a CI timeout.\nregister_temp_dir() {\n    [ -n "$1" ] && [ -d "$1" ] || return 1\n    PC_TEMP_DIRS+=("$1")\n    register_temp_file "$1/.package-checker-tmp"\n    trap \'exit 130\' INT\n    trap \'exit 143\' TERM\n}\n# Register a temp file for cleanup. The EXIT trap is installed once and keeps\n# any EXIT trap already set (it runs after the cleanup).\nregister_temp_file() {\n    PC_TEMP_FILES+=("$1")\n    [ "$PC_CLEANUP_TRAP" = true ] && return 0\n    PC_CLEANUP_TRAP=true\n    local previous\n    previous=$(trap -p EXIT)\n    if [ -n "$previous" ]; then\n        eval "set -- $previous"   # trap -- \'command\' EXIT\n        # shellcheck disable=SC2064 # the previous trap is expanded now, on purpose\n        trap "pc_cleanup_temp_files; $3" EXIT\n    else\n        trap pc_cleanup_temp_files EXIT\n    fi\n}\n\n# GitHub API functions\nGITHUB_TOKEN="${GITHUB_TOKEN:-}"\nGITHUB_ORG="${GITHUB_ORG:-}"\nGITHUB_REPO="${GITHUB_REPO:-}"\nGITHUB_OUTPUT_DIR="${GITHUB_OUTPUT_DIR:-./packages}"\nGITHUB_ONLY=false\nGITHUB_RATE_LIMIT_DELAY=2\nCREATE_GITHUB_ISSUE=false\nCREATE_SINGLE_ISSUE=false\nGITHUB_FAILED_REPOS=0   # organization repositories whose files could not be fetched\n\n# Make a GitHub API request with automatic retry on rate limit. A 403/429\n# rate-limit answer waits until the time GitHub gives (Retry-After or\n# x-ratelimit-reset), capped by GITHUB_RATE_LIMIT_MAX_WAIT seconds.\nGITHUB_RATE_LIMIT_MAX_WAIT="${GITHUB_RATE_LIMIT_MAX_WAIT:-900}"\ngithub_request() {\n    local url="$1"\n    local max_retries=3\n    local attempt=1\n    local response http_code headers wait_time value\n\n    while [ $attempt -le $max_retries ]; do\n        headers=$(mktemp) || return 1\n        register_temp_file "$headers"\n        if ! response=$(curl -sS --connect-timeout 10 --max-time 60 -D "$headers" -w "\\n%{http_code}" \\\n            ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \\\n            -H "Accept: application/vnd.github.v3+json" \\\n            -H "User-Agent: package-checker-script" \\\n            "$url"); then\n            rm -f -- "$headers"\n            echo "Error: Unable to reach GitHub API" >&2\n            return 1\n        fi\n\n        http_code="${response##*$\'\\n\'}"\n        response="${response%$\'\\n\'*}"\n\n        if [ "$http_code" = "200" ]; then\n            rm -f -- "$headers"\n            echo "$response"\n            return 0\n        fi\n\n        # Handle rate limiting (403 or 429)\n        if { [ "$http_code" = 429 ] || { [ "$http_code" = 403 ] &&\n            { [[ "$response" == *"rate limit"* ]] || grep -qi \'^x-ratelimit-remaining:[[:space:]]*0\' "$headers"; }; }; } &&\n            [ $attempt -lt $max_retries ]; then\n            wait_time=60\n            value=$(awk \'tolower($1) == "retry-after:" { gsub(/\\r/, "", $2); print $2 }\' "$headers")\n            if [[ "$value" =~ ^[0-9]+$ ]]; then\n                wait_time=$value\n            else\n                value=$(awk \'tolower($1) == "x-ratelimit-reset:" { gsub(/\\r/, "", $2); print $2 }\' "$headers")\n                if [[ "$value" =~ ^[0-9]+$ ]]; then\n                    wait_time=$(( value - $(date +%s) + 1 ))\n                    [ "$wait_time" -ge 1 ] || wait_time=1\n                fi\n            fi\n            rm -f -- "$headers"\n            if [ "$wait_time" -gt "$GITHUB_RATE_LIMIT_MAX_WAIT" ]; then\n                echo -e "${RED}\u274C GitHub rate limit resets in ${wait_time}s (more than ${GITHUB_RATE_LIMIT_MAX_WAIT}s); giving up${NC}" >&2\n                return 1\n            fi\n            echo -e "${YELLOW}\u26A0\uFE0F  Rate limit hit, waiting ${wait_time}s before retry ($attempt/$max_retries)...${NC}" >&2\n            sleep "$wait_time"\n            attempt=$((attempt + 1))\n            continue\n        fi\n        rm -f -- "$headers"\n\n        # Non-retryable error or max retries reached\n        echo -e "${RED}\u274C GitHub API error ($http_code): $response${NC}" >&2\n        return 1\n    done\n\n    return 1\n}\n\n# Get all repositories from a GitHub organization\n# OPTIMIZED: Returns newline-separated list of "name|full_name" instead of JSON\nget_github_repositories() {\n    echo -e "${BLUE}\u{1F50D} Fetching repositories for organization: $GITHUB_ORG${NC}" >&2\n    \n    local all_repos=""\n    local page=1\n    local per_page=100\n    \n    while true; do\n        local url="https://api.github.com/orgs/${GITHUB_ORG}/repos?page=${page}&per_page=${per_page}"\n        local repos\n        \n        repos=$(github_request "$url") || return 1\n        \n        # FIXED: Use grep -o | wc -l to count occurrences correctly (grep -c counts lines, not occurrences)\n        local count=$(echo "$repos" | grep -o \'"full_name"\' | wc -l | tr -d \' \')\n        \n        if [ "$count" -eq 0 ]; then\n            break\n        fi\n        \n        # OPTIMIZED: Extract name and full_name pairs using grep/sed\n        # Format: name|full_name (one per line)\n        local repo_pairs\n        repo_pairs=$(echo "$repos" | tr \'\\n\' \' \' | grep -oE \'"name"[[:space:]]*:[[:space:]]*"[^"]*"[^}]*"full_name"[[:space:]]*:[[:space:]]*"[^"]*"\' | \\\n            sed \'s/"name"[[:space:]]*:[[:space:]]*"//;s/"[^}]*"full_name"[[:space:]]*:[[:space:]]*"/|/;s/"$//\')\n        \n        if [ -z "$all_repos" ]; then\n            all_repos="$repo_pairs"\n        else\n            all_repos="$all_repos"$\'\\n\'"$repo_pairs"\n        fi\n        echo "   Found $count repositories on page $page" >&2\n        \n        if [ "$count" -lt "$per_page" ]; then\n            break\n        fi\n        \n        page=$((page + 1))\n        sleep "$GITHUB_RATE_LIMIT_DELAY"\n    done\n    \n    local total=0\n    [ -z "$all_repos" ] || total=$(printf \'%s\\n\' "$all_repos" | wc -l | tr -d \' \')\n    echo -e "${GREEN}\u2705 Total repositories found: $total${NC}" >&2\n    echo "" >&2\n    \n    echo "$all_repos"\n}\n\n# Search for package.json and lockfiles in a repository using tree API (works without token for public repos)\nsearch_package_json_in_repo_tree() {\n    local repo_full_name="$1"\n    local repo_name="$2"\n    \n    echo -e "   ${BLUE}Fetching repository tree...${NC}"\n    \n    # Get the default branch first, then pin its current commit: the tree\n    # and every file then come from the same snapshot, even if the branch\n    # moves while files are downloaded.\n    local repo_info\n    repo_info=$(github_request "https://api.github.com/repos/${repo_full_name}") || return 1\n    local default_branch ref branch_info\n    default_branch=$(json_get_value "$repo_info" "default_branch")\n    ref="$default_branch"\n    if branch_info=$(github_request "https://api.github.com/repos/${repo_full_name}/branches/${default_branch}" 2>/dev/null); then\n        local commit_sha\n        commit_sha=$(json_get_value "$(json_get_object "$branch_info" "commit")" "sha")\n        [[ "$commit_sha" =~ ^[0-9a-f]{40}$ ]] && ref="$commit_sha"\n    elif [ "$(json_get_value "$repo_info" "size")" = 0 ]; then\n        # No default branch and no content: a repository without any commit\n        # (GitHub answers 409 for its tree). "size" alone is not enough: it\n        # is computed asynchronously and reads 0 on fresh repositories.\n        echo "   \u2717 Empty repository: nothing to scan"\n        return 0\n    fi\n\n    # Get the full tree recursively\n    local tree_url="https://api.github.com/repos/${repo_full_name}/git/trees/${ref}?recursive=1"\n    local tree_response\n    tree_response=$(github_request "$tree_url") || return 1\n    if [[ "$tree_response" =~ \\"truncated\\"[[:space:]]*:[[:space:]]*true ]]; then\n        echo "Error: GitHub returned a truncated tree for $repo_full_name" >&2\n        return 1\n    fi\n    \n    # OPTIMIZED: Use grep/sed to extract paths directly instead of slow JSON parsing\n    # Extract all "path" values from the tree response and filter for target files\n    # This is MUCH faster than iterating with json_array_get for large trees\n    # Build the filename match regex from the ecosystem registry (+ package.json)\n    local scan_regex="" _name\n    for _name in $(ecosystem_scan_filenames); do\n        scan_regex="${scan_regex:+$scan_regex|}${_name//./\\\\.}"\n    done\n\n    local target_files\n    target_files=$(echo "$tree_response" | \\\n        grep -oE \'"path"[[:space:]]*:[[:space:]]*"[^"]*"\' | \\\n        sed \'s/"path"[[:space:]]*:[[:space:]]*"//;s/"$//\' | \\\n        grep -v \'node_modules\' | \\\n        grep -E "(^|/)(${scan_regex})\\$" || true)\n    \n    if [ -z "$target_files" ]; then\n        echo "   \u2717 No package.json or lockfiles found"\n        return 0\n    fi\n    \n    # Count files by type\n    local pkg_count=$(echo "$target_files" | grep -c "package.json" || true)\n    local lock_count=$(echo "$target_files" | grep -v "package.json" | grep -c "." || true)\n    echo "   Found $pkg_count package.json file(s) and $lock_count lockfile(s)"\n    \n    # Start from an empty repo directory, so files deleted upstream since a\n    # previous fetch are not scanned again. Only a directory this tool\n    # created (it holds the marker file) is cleared: a pre-existing folder of\n    # the same name, such as a local workspace, is never deleted.\n    local repo_dir="${GITHUB_OUTPUT_DIR}/${repo_name}"\n    local marker=".package-checker-fetch"\n    if [ -n "$repo_name" ] && [ "$repo_name" != . ] && [ "$repo_name" != .. ] && [ -f "$repo_dir/$marker" ]; then\n        rm -rf -- "$repo_dir"\n    fi\n    mkdir -p "$repo_dir"\n    printf \'%s\\n\' "$repo_full_name" > "$repo_dir/$marker"\n\n    # Fetch each file\n    while IFS= read -r file_path; do\n        [ -z "$file_path" ] && continue\n\n        local raw_url="https://raw.githubusercontent.com/${repo_full_name}/${ref}/${file_path}"\n        local file_content\n        local full_path="${repo_dir}/${file_path}"\n        local dir="${full_path%/*}"\n        mkdir -p "$dir"\n        if [ "${file_path##*/}" = bun.lockb ]; then\n            # Binary: written as downloaded (a variable would drop NUL bytes).\n            curl -fsSL --connect-timeout 10 --max-time 60 \\\n                ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \\\n                -H "User-Agent: package-checker-script" \\\n                -o "$full_path" "${raw_url// /%20}" || return 1\n        else\n            file_content=$(curl -fsSL --connect-timeout 10 --max-time 60 \\\n                ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} \\\n                -H "User-Agent: package-checker-script" \\\n                "${raw_url// /%20}") || return 1\n            printf \'%s\\n\' "$file_content" > "$full_path" || return 1\n        fi\n        \n        local file_name="${file_path##*/}"\n        if [ "$file_name" = "package.json" ]; then\n            echo -e "   ${GREEN}\u2713 Saved: ${repo_name}/${file_path}${NC}"\n        else\n            echo -e "   ${BLUE}\u2713 Saved: ${repo_name}/${file_path}${NC}"\n        fi\n    done <<< "$target_files"\n}\n\n# Create a GitHub issue with proper JSON escaping using jq\n# Arguments:\n#   $1 - repo_full_name (owner/repo)\n#   $2 - issue_title\n#   $3 - issue_body (markdown content)\n#   $4 - labels (comma-separated, optional)\ncreate_github_issue() {\n    local repo_full_name="$1"\n    local issue_title="$2"\n    local issue_body="$3"\n    local labels="${4:-security,vulnerability}"\n\n    if [ -z "$GITHUB_TOKEN" ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  Cannot create issue: GitHub token is required${NC}"\n        return 1\n    fi\n\n    # Check if jq is available for proper JSON escaping\n    if ! command -v jq &> /dev/null; then\n        echo -e "${RED}\u274C jq is required for creating issues. Please install it.${NC}"\n        return 1\n    fi\n\n    # Convert labels string to JSON array\n    local labels_json\n    labels_json=$(echo "$labels" | tr \',\' \'\\n\' | jq -R . | jq -s .)\n\n    # Create JSON payload with proper escaping using jq. The body goes\n    # through stdin, never the command line: a consolidated report can\n    # exceed the per-argument limit (128 KiB on Linux).\n    local json_payload\n    json_payload=$(printf \'%s\' "$issue_body" | jq -Rs \\\n        --arg title "$issue_title" \\\n        --argjson labels "$labels_json" \\\n        \'{title: $title, body: ., labels: $labels}\') || return 1\n\n    echo -e "${BLUE}\u{1F4DD} Creating issue on ${repo_full_name}...${NC}"\n\n    # Make API request to create issue\n    local response\n    response=$(curl -sS --connect-timeout 10 --max-time 60 -w "\\n%{http_code}" -X POST \\\n        -H "Authorization: Bearer $GITHUB_TOKEN" \\\n        -H "Accept: application/vnd.github+json" \\\n        -H "X-GitHub-Api-Version: 2022-11-28" \\\n        --data-binary @- \\\n        "https://api.github.com/repos/${repo_full_name}/issues" <<< "$json_payload") || return 1\n    local http_code="${response##*$\'\\n\'}"\n    response="${response%$\'\\n\'*}"\n\n    # Check if issue was created successfully\n    if [ "$http_code" = 201 ] && echo "$response" | grep -q \'"html_url"\'; then\n        local issue_url\n        issue_url=$(echo "$response" | jq -r \'.html_url // empty\' 2>/dev/null || echo "$response" | grep -o \'"html_url":"[^"]*"\' | head -1 | cut -d\'"\' -f4)\n        echo -e "${GREEN}\u2705 Issue created: ${issue_url}${NC}"\n        return 0\n    else\n        echo -e "${RED}\u274C Failed to create issue${NC}"\n        if echo "$response" | grep -q \'"message"\'; then\n            local error_msg\n            error_msg=$(echo "$response" | jq -r \'.message // empty\' 2>/dev/null || echo "$response" | grep -o \'"message":"[^"]*"\' | cut -d\'"\' -f4)\n            echo -e "${RED}   Error: ${error_msg}${NC}"\n        fi\n        return 1\n    fi\n}\n\n# Fetch all packages from GitHub organization or single repo\nfetch_github_packages() {\n    if [ -z "$GITHUB_ORG" ] && [ -z "$GITHUB_REPO" ]; then\n        echo -e "${RED}\u274C Error: GitHub organization or repository is required${NC}"\n        echo "   Use --github-org for an organization or --github-repo for a single repository"\n        return 1\n    fi\n    \n    # Token is required for organization scanning (repository listing)\n    if [ -n "$GITHUB_ORG" ] && [ -z "$GITHUB_TOKEN" ]; then\n        echo -e "${RED}\u274C Error: GitHub token is required for organization scanning${NC}"\n        echo "   Set GITHUB_TOKEN environment variable or use --github-token option"\n        return 1\n    fi\n    \n    echo ""\n    echo "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557"\n    echo "\u2551       Fetching Packages from GitHub                \u2551"\n    echo "\u255A\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255D"\n    echo ""\n    \n    if [ -z "$GITHUB_TOKEN" ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  No GitHub token provided - using unauthenticated requests (rate limited)${NC}"\n        echo ""\n    fi\n    \n    # Create output directory\n    mkdir -p "$GITHUB_OUTPUT_DIR"\n    \n    # Single repository mode\n    if [ -n "$GITHUB_REPO" ]; then\n        # Remove trailing slash if present\n        local repo_full_name="${GITHUB_REPO%/}"\n        local repo_name="${repo_full_name##*/}"\n        \n        echo -e "${BLUE}\u{1F50D} Fetching repository: $repo_full_name${NC}"\n        echo ""\n        echo -e "${BLUE}Processing: $repo_name${NC}"\n        \n        # Use tree API for single repo (works without token for public repos)\n        if ! search_package_json_in_repo_tree "$repo_full_name" "$repo_name"; then\n            echo -e "${RED}\u274C Failed to fetch repository: $repo_full_name${NC}"\n            return 1\n        fi\n    else\n        # Organization mode - use Tree API (less rate-limited than Search API)\n        local repos\n        repos=$(get_github_repositories) || return 1\n        \n        # OPTIMIZED: repos is now newline-separated "name|full_name" pairs\n        while IFS=\'|\' read -r repo_name repo_full_name; do\n            [ -z "$repo_name" ] && continue\n            \n            echo -e "${BLUE}Processing: $repo_name${NC}"\n            \n            # Use Tree API instead of Search API (much higher rate limit). An\n            # empty or unreadable repository must not stop the organization scan.\n            if ! search_package_json_in_repo_tree "$repo_full_name" "$repo_name"; then\n                echo -e "${YELLOW}\u26A0\uFE0F  Skipping $repo_full_name: unable to fetch its files${NC}"\n                GITHUB_FAILED_REPOS=$((GITHUB_FAILED_REPOS + 1))\n            fi\n            \n            sleep "$GITHUB_RATE_LIMIT_DELAY"\n        done <<< "$repos"\n    fi\n    \n    echo ""\n    echo "\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550"\n    echo -e "${GREEN}\u2705 GitHub packages fetched to: $(realpath "$GITHUB_OUTPUT_DIR")${NC}"\n    echo "\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550"\n    echo ""\n}\n\n# ============================================================================\n# GitHub issue reports (--create-multiple-issues / --create-single-issue)\n#\n# Findings (VULNERABLE_PACKAGES: "file|eco|name@version") are grouped by target\n# repository, then by "eco:name", then by version with the files using it.\n# Every advisory of a version comes from VULN_ADVISORIES (merged GHSA/OSV\n# records "severity;ghsa;cve;source;fix;id"). An issue whose exact title is\n# already open in the repository is not created again.\n# ============================================================================\nISSUE_REPO_LIST=()\ndeclare -A ISSUE_REPO_PKGS=()       # repo -> newline list of eco:name\ndeclare -A ISSUE_PKG_VERSIONS=()    # repo|eco:name -> newline list of versions\ndeclare -A ISSUE_VERSION_FILES=()   # repo|eco:name|version -> newline list of files\n\n# Repository (owner/repo) an issue about FILE belongs to: --github-repo, or in\n# organization mode the repository whose fetched copy holds the file\n# ($GITHUB_OUTPUT_DIR/<repo>/...). Sets ISSUE_REPO ("" when unknown).\nissue_repository_for() {\n    ISSUE_REPO=""\n    if [ -n "$GITHUB_REPO" ]; then\n        ISSUE_REPO="${GITHUB_REPO%/}"\n        return\n    fi\n    [ -n "$GITHUB_ORG" ] || return 0\n    local file="${1#./}" dir="${GITHUB_OUTPUT_DIR%/}/"\n    dir="${dir#./}"\n    [[ "$file" == "$dir"*/* ]] || return 0\n    file="${file#"$dir"}"\n    ISSUE_REPO="$GITHUB_ORG/${file%%/*}"\n}\n\ngroup_findings_for_issues() {\n    ISSUE_REPO_LIST=()\n    ISSUE_REPO_PKGS=()\n    ISSUE_PKG_VERSIONS=()\n    ISSUE_VERSION_FILES=()\n    local vuln file eco pv pkg ver pk vk unknown=0\n    for vuln in "${VULNERABLE_PACKAGES[@]}"; do\n        IFS=\'|\' read -r file eco pv <<< "$vuln"\n        issue_repository_for "$file"\n        if [ -z "$ISSUE_REPO" ]; then\n            unknown=$((unknown + 1))\n            continue\n        fi\n        pkg="$eco:${pv%@*}" ver="${pv##*@}"\n        pk="$ISSUE_REPO|$pkg" vk="$ISSUE_REPO|$pkg|$ver"\n        if [ -z "${ISSUE_REPO_PKGS[$ISSUE_REPO]+x}" ]; then\n            ISSUE_REPO_LIST+=("$ISSUE_REPO")\n            ISSUE_REPO_PKGS["$ISSUE_REPO"]=""\n        fi\n        if [ -z "${ISSUE_PKG_VERSIONS[$pk]+x}" ]; then\n            ISSUE_REPO_PKGS["$ISSUE_REPO"]+="$pkg"$\'\\n\'\n            ISSUE_PKG_VERSIONS["$pk"]=""\n        fi\n        if [ -z "${ISSUE_VERSION_FILES[$vk]+x}" ]; then\n            ISSUE_PKG_VERSIONS["$pk"]+="$ver"$\'\\n\'\n            ISSUE_VERSION_FILES["$vk"]="$file"\n        else\n            case $\'\\n\'"${ISSUE_VERSION_FILES[$vk]}"$\'\\n\' in\n                *$\'\\n\'"$file"$\'\\n\'*) ;;\n                *) ISSUE_VERSION_FILES["$vk"]+=$\'\\n\'"$file" ;;\n            esac\n        fi\n    done\n    if [ "$unknown" -gt 0 ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  ${unknown} finding(s) not attributable to a repository were left out (use --github-repo or --github-org)${NC}"\n    fi\n}\n\n# Distinct advisories of one package across its versions. Sets ADV_TOTAL,\n# ADV_MAX_RANK and ADV_SEV_COUNTS (index = severity rank, 0 = unknown).\npackage_advisory_stats() {\n    local pkg="$1" versions="$2" ver advisories advisory key\n    local severity ghsa cve source fix id\n    local -A seen=()\n    ADV_TOTAL=0 ADV_MAX_RANK=0\n    ADV_SEV_COUNTS=(0 0 0 0 0)\n    while IFS= read -r ver; do\n        [ -n "$ver" ] || continue\n        advisories="${VULN_ADVISORIES[$pkg@$ver]:-}"\n        while [ -n "$advisories" ]; do\n            advisory="${advisories%%||*}"\n            if [ "$advisory" = "$advisories" ]; then advisories=""; else advisories="${advisories#*||}"; fi\n            IFS=\';\' read -r severity ghsa cve source fix id <<< "$advisory"\n            key="${ghsa:-${cve:-${id:-$advisory}}}"\n            [ -z "${seen[$key]+x}" ] || continue\n            seen["$key"]=1\n            severity_rank "$severity"\n            ADV_SEV_COUNTS[SEV_RANK]=$(( ADV_SEV_COUNTS[SEV_RANK] + 1 ))\n            ADV_TOTAL=$((ADV_TOTAL + 1))\n            [ "$SEV_RANK" -le "$ADV_MAX_RANK" ] || ADV_MAX_RANK=$SEV_RANK\n        done\n    done <<< "$versions"\n}\n\n# Severity rank -> SEV_LABEL / SEV_EMOJI.\nseverity_label() {\n    case "$1" in\n        4) SEV_LABEL="CRITICAL" SEV_EMOJI="\u{1F534}" ;;\n        3) SEV_LABEL="HIGH" SEV_EMOJI="\u{1F7E0}" ;;\n        2) SEV_LABEL="MEDIUM" SEV_EMOJI="\u{1F7E1}" ;;\n        1) SEV_LABEL="LOW" SEV_EMOJI="\u{1F7E2}" ;;\n        *) SEV_LABEL="UNKNOWN" SEV_EMOJI="\u26AA" ;;\n    esac\n}\n\n# Markdown rows of the severity summary table.\nseverity_summary_rows() {\n    local rank rows=""\n    for rank in 4 3 2 1 0; do\n        [ "${ADV_SEV_COUNTS[$rank]}" -gt 0 ] || continue\n        severity_label "$rank"\n        rows+="| ${SEV_EMOJI} ${SEV_LABEL,,} | ${ADV_SEV_COUNTS[$rank]} |"$\'\\n\'\n    done\n    printf \'%s\' "$rows"\n}\n\n# Markdown table of the advisories of one package version.\nadvisory_table() {\n    local advisories="$1" advisory severity ghsa cve source fix id link\n    printf \'| Severity | Advisory | CVE | Source | Fixed in |\\n\'\n    printf \'|----------|----------|-----|--------|----------|\\n\'\n    while [ -n "$advisories" ]; do\n        advisory="${advisories%%||*}"\n        if [ "$advisory" = "$advisories" ]; then advisories=""; else advisories="${advisories#*||}"; fi\n        IFS=\';\' read -r severity ghsa cve source fix id <<< "$advisory"\n        severity_rank "$severity"\n        severity_label "$SEV_RANK"\n        link="-"\n        if [ -n "$ghsa" ]; then link="[${ghsa}](https://github.com/advisories/${ghsa})"\n        elif [ -n "$id" ]; then link="[${id}](https://osv.dev/vulnerability/${id})"\n        fi\n        printf \'| %s %s | %s | %s | %s | %s |\\n\' "$SEV_EMOJI" "${severity:-unknown}" "$link" \\\n            "${cve:+[${cve}](https://nvd.nist.gov/vuln/detail/${cve})}" "${source:--}" "${fix:--}"\n    done\n}\n\n# Titles of the open issues of a repository (one per line), so a run does not\n# file the same report twice. Empty when they cannot be listed.\nopen_issue_titles() {\n    local repo="$1" page response titles=""\n    for page in 1 2 3 4 5 6 7 8 9 10; do\n        response=$(github_request "https://api.github.com/repos/${repo}/issues?state=open&per_page=100&page=${page}" 2>/dev/null) || {\n            echo -e "${YELLOW}\u26A0\uFE0F  Unable to list open issues of $repo: duplicates are not checked${NC}" >&2\n            break\n        }\n        titles+=$(printf \'%s\' "$response" | jq -r \'.[] | select(.pull_request == null) | .title\' 2>/dev/null)$\'\\n\'\n        [ "$(printf \'%s\' "$response" | jq \'length\' 2>/dev/null)" = 100 ] || break\n    done\n    printf \'%s\' "$titles"\n}\n\n# Create an issue unless one with the same title is open (titles in $4).\ncreate_issue_once() {\n    local repo="$1" title="$2" body="$3" open_titles="$4"\n    if printf \'%s\\n\' "$open_titles" | grep -qxF -- "$title"; then\n        echo -e "${BLUE}\u2139\uFE0F  Already open on ${repo}: ${title}${NC}"\n        return 2\n    fi\n    create_github_issue "$repo" "$title" "$body" "security,vulnerability,dependencies"\n}\n\n# Body of the issue about one package (eco:name) in one repository.\npackage_issue_body() {\n    local repo="$1" pkg="$2" versions="$3"\n    local eco="${pkg%%:*}" name="${pkg#*:}" ver file body\n    body="## \u{1F512} Security Vulnerabilities in \\`${name}\\` (${eco})"$\'\\n\\n\'\n    body+="### \u{1F4CA} Summary"$\'\\n\\n\'"| Metric | Count |"$\'\\n\'"|--------|-------|"$\'\\n\'\n    body+="| **Total Vulnerabilities** | ${ADV_TOTAL} |"$\'\\n\'"$(severity_summary_rows)"$\'\\n\\n\'\n    body+="---"$\'\\n\\n\'"### \u{1F50D} Vulnerability Details"$\'\\n\\n\'\n    while IFS= read -r ver; do\n        [ -n "$ver" ] || continue\n        body+="#### Version \\`${ver}\\`"$\'\\n\\n\'\n        body+="$(advisory_table "${VULN_ADVISORIES[$pkg@$ver]:-}")"$\'\\n\\n\'\n        body+="<details>"$\'\\n\'"<summary>\u{1F4C1} Affected files</summary>"$\'\\n\\n\'\n        while IFS= read -r file; do\n            [ -n "$file" ] && body+="- \\`${file}\\`"$\'\\n\'\n        done <<< "${ISSUE_VERSION_FILES[$repo|$pkg|$ver]}"\n        body+=$\'\\n\'"</details>"$\'\\n\\n\'\n    done <<< "$versions"\n    body+="### \u2705 Recommendations"$\'\\n\\n\'\n    body+="1. **Update the package** to the latest patched version:"$\'\\n\'"   \\`\\`\\`bash"$\'\\n\'\n    body+="$(fix_commands_for_eco "$eco" "$name" "   ")"$\'\\n\'"   \\`\\`\\`"$\'\\n\\n\'\n    body+="2. **Check for breaking changes** before updating major versions"$\'\\n\\n\'\n    body+="3. **Run a security audit** after updating:"$\'\\n\'"   \\`\\`\\`bash"$\'\\n\'\n    body+="   $(verify_command_for_eco "$eco")"$\'\\n\'"   \\`\\`\\`"$\'\\n\\n\'\n    body+="4. **Review the advisories** linked above for specific remediation steps"$\'\\n\\n\'\n    body+="---"$\'\\n\\n\'"*\u{1F916} Generated by [package-checker.sh](https://github.com/maxgfr/package-checker.sh)*"\n    printf \'%s\' "$body"\n}\n\n# One issue per vulnerable package, in the repository that uses it.\ncreate_package_issues() {\n    local repo pkg versions title open_titles created=0 total=0 status\n    group_findings_for_issues\n    for repo in "${ISSUE_REPO_LIST[@]}"; do\n        open_titles=$(open_issue_titles "$repo")\n        while IFS= read -r pkg; do\n            [ -n "$pkg" ] || continue\n            total=$((total + 1))\n            versions="${ISSUE_PKG_VERSIONS[$repo|$pkg]}"\n            package_advisory_stats "$pkg" "$versions"\n            severity_label "$ADV_MAX_RANK"\n            title="${SEV_EMOJI} Security: ${ADV_TOTAL} vulnerabilit$([ "$ADV_TOTAL" -eq 1 ] && echo y || echo ies) in \\`${pkg#*:}\\`"\n            [ "${pkg%%:*}" = npm ] || title+=" (${pkg%%:*})"\n            [ "$ADV_MAX_RANK" -eq 0 ] || title+=" [${SEV_LABEL}]"\n            echo -e "${BLUE}\u{1F4E6} ${pkg#*:}${NC} (${ADV_TOTAL} vulnerability/ies) \u2192 ${repo}"\n            status=0\n            create_issue_once "$repo" "$title" "$(package_issue_body "$repo" "$pkg" "$versions")" "$open_titles" || status=$?\n            [ "$status" -ne 0 ] || created=$((created + 1))\n            sleep 1  # Rate limiting\n            echo ""\n        done <<< "${ISSUE_REPO_PKGS[$repo]}"\n    done\n    echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n    echo -e "${GREEN}\u2705 Created ${created} issue(s) for ${total} package(s)${NC}"\n    echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n}\n\n# One consolidated report per repository.\ncreate_consolidated_issues() {\n    local repo pkg versions ver file title body details ecos rank status\n    local total pkg_count open_titles\n    local -a counts\n    group_findings_for_issues\n    for repo in "${ISSUE_REPO_LIST[@]}"; do\n        total=0 pkg_count=0 details="" ecos=""\n        counts=(0 0 0 0 0)\n        local max_rank=0\n        while IFS= read -r pkg; do\n            [ -n "$pkg" ] || continue\n            pkg_count=$((pkg_count + 1))\n            versions="${ISSUE_PKG_VERSIONS[$repo|$pkg]}"\n            package_advisory_stats "$pkg" "$versions"\n            total=$((total + ADV_TOTAL))\n            for rank in 0 1 2 3 4; do counts[rank]=$(( counts[rank] + ADV_SEV_COUNTS[rank] )); done\n            [ "$ADV_MAX_RANK" -le "$max_rank" ] || max_rank=$ADV_MAX_RANK\n            case " $ecos " in *" ${pkg%%:*} "*) ;; *) ecos+=" ${pkg%%:*}" ;; esac\n            severity_label "$ADV_MAX_RANK"\n            details+="<details>"$\'\\n\'"<summary>${SEV_EMOJI} <strong>${pkg#*:}</strong> (${pkg%%:*}, ${ADV_TOTAL} vulnerabilities)</summary>"$\'\\n\\n\'\n            while IFS= read -r ver; do\n                [ -n "$ver" ] || continue\n                details+="**Version \\`${ver}\\`**"$\'\\n\\n\'"$(advisory_table "${VULN_ADVISORIES[$pkg@$ver]:-}")"$\'\\n\\n\'\n                while IFS= read -r file; do\n                    [ -n "$file" ] && details+="- \\`${file}\\`"$\'\\n\'\n                done <<< "${ISSUE_VERSION_FILES[$repo|$pkg|$ver]}"\n                details+=$\'\\n\'\n            done <<< "$versions"\n            details+="</details>"$\'\\n\\n\'\n        done <<< "${ISSUE_REPO_PKGS[$repo]}"\n\n        severity_label "$max_rank"\n        title="${SEV_EMOJI} Security Report: ${total} vulnerabilities in ${pkg_count} packages [${SEV_LABEL}]"\n        ADV_SEV_COUNTS=("${counts[@]}")\n        body="## \u{1F512} Security Vulnerability Report"$\'\\n\\n\'\n        body+="This issue contains a consolidated report of all security vulnerabilities detected in this repository."$\'\\n\\n\'\n        body+="### \u{1F4CA} Global Summary"$\'\\n\\n\'"| Metric | Count |"$\'\\n\'"|--------|-------|"$\'\\n\'\n        body+="| **Total Vulnerabilities** | ${total} |"$\'\\n\'"| **Affected Packages** | ${pkg_count} |"$\'\\n\'\n        body+="$(severity_summary_rows)"$\'\\n\\n\'"---"$\'\\n\\n\'"### \u{1F4E6} Vulnerable Packages"$\'\\n\\n\'"$details"\n        body+="---"$\'\\n\\n\'"### \u2705 Recommended Actions"$\'\\n\\n\'\n        body+="1. **Review each vulnerability** using the advisory links above."$\'\\n\'\n        body+="2. **Update the affected packages** to their latest patched versions. Commands per detected ecosystem:"$\'\\n\\n\'\n        local eco\n        for eco in $ecos; do\n            body+="#### $(eco_display_name "$eco")"$\'\\n\\n\'"\\`\\`\\`bash"$\'\\n\'\n            body+="$(fix_commands_for_eco "$eco" "<package-name>")"$\'\\n\'"\\`\\`\\`"$\'\\n\\n\'\n            body+="Verify: \\`$(verify_command_for_eco "$eco")\\`"$\'\\n\\n\'\n        done\n        body+="---"$\'\\n\\n\'"*\u{1F916} Generated by [package-checker.sh](https://github.com/maxgfr/package-checker.sh)*"\n\n        echo -e "${BLUE}Creating consolidated security report on ${repo}...${NC}"\n        open_titles=$(open_issue_titles "$repo")\n        status=0\n        create_issue_once "$repo" "$title" "$body" "$open_titles" || status=$?\n        echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n        case "$status" in\n            0) echo -e "${GREEN}\u2705 Created 1 consolidated issue with ${total} vulnerabilities${NC}" ;;\n            2) ;;\n            *) echo -e "${RED}\u274C Failed to create consolidated issue${NC}" ;;\n        esac\n        echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n    done\n}\n# CSV source parser: generates lookup-table eval statements in a single awk\n# pass. Handles quoted fields, multi-line quoted values, Windows line endings\n# and version ranges. Args: FILE [COLUMNS], COLUMNS being "pkg,version" as\n# 1-based indexes ("1,2") or header names ("name,versions").\n#\n# The first line is a header when columns are given by name, or when its\n# version field does not look like a version or a range; a headerless file\n# therefore keeps its first row.\nparse_csv_to_lookup_eval() {\n    local file="$1" columns="${2:-}"\n    local col1="${columns%%,*}" col2=""\n    [[ "$columns" == *,* ]] && col2="${columns#*,}" && col2="${col2%%,*}"\n    col1="${col1#"${col1%%[![:space:]]*}"}"; col1="${col1%"${col1##*[![:space:]]}"}"\n    col2="${col2#"${col2%%[![:space:]]*}"}"; col2="${col2%"${col2##*[![:space:]]}"}"\n\n    tr -d \'\\r\' < "$file" | awk -v col1="$col1" -v col2="$col2" "$AWK_FEED_LIB"\'\n    BEGIN {\n        pkg_col = 1\n        ver_col = 2\n        by_name = (col1 != "" && col2 != "" && !(col1 ~ /^[0-9]+$/ && col2 ~ /^[0-9]+$/))\n        if (col1 ~ /^[0-9]+$/ && col2 ~ /^[0-9]+$/) {\n            pkg_col = int(col1)\n            ver_col = int(col2)\n        }\n    }\n\n    function meta(name) {\n        return (name in meta_col) ? fields[meta_col[name]] : ""\n    }\n\n    function trim(s) {\n        gsub(/^[[:space:]"]+/, "", s)\n        gsub(/[[:space:]"]+$/, "", s)\n        return s\n    }\n\n    # RFC 4180: a quote opens a quoted field only at the start of a field\n    # (after optional spaces); elsewhere it is a literal character, so a stray\n    # quote such as 5" in a description cannot swallow the rest of the file.\n    function parse_csv_line(line, f,    i, n, in_quote, field, c, at_start) {\n        n = 1\n        field = ""\n        in_quote = 0\n        at_start = 1\n        for (i = 1; i <= length(line); i++) {\n            c = substr(line, i, 1)\n            if (in_quote) {\n                if (c == "\\"") {\n                    if (substr(line, i+1, 1) == "\\"") { field = field "\\""; i++ }\n                    else in_quote = 0\n                } else field = field c\n            } else if (c == "\\"" && at_start) {\n                in_quote = 1\n                at_start = 0\n            } else if (c == ",") {\n                f[n] = trim(field)\n                n++\n                field = ""\n                at_start = 1\n            } else {\n                field = field c\n                if (c !~ /[[:space:]]/) at_start = 0\n            }\n        }\n        f[n] = trim(field)\n        QUOTE_OPEN = in_quote\n        return n\n    }\n\n    # A UTF-8 byte order mark (Excel "CSV UTF-8") is not part of the header.\n    NR == 1 && substr($0, 1, 3) == "\\357\\273\\277" { $0 = substr($0, 4) }\n    {\n        if (pending_line != "") {\n            current_line = pending_line " " $0\n            pending_line = ""\n        } else {\n            current_line = $0\n        }\n\n        if (current_line == "") next\n\n        # A quoted field still open at the end of the line continues on the next.\n        field_count = parse_csv_line(current_line, fields)\n        if (QUOTE_OPEN) {\n            pending_line = current_line\n            next\n        }\n\n        if (!header_checked) {\n            header_checked = 1\n            if (by_name || (fields[ver_col] !~ /^([<>=~^*(]|[vV]?[0-9])/ && substr(fields[ver_col], 1, 1) != "[")) {\n                # Header row: locate the named columns, including the\n                # optional advisory metadata (severity, ghsa, cve, source).\n                for (i = 1; i <= field_count; i++) {\n                    lower_field = tolower(fields[i])\n                    if (by_name && lower_field == tolower(col1)) pkg_col = i\n                    if (by_name && lower_field == tolower(col2)) ver_col = i\n                    if (lower_field ~ /^(severity|ghsa|cve|source)$/) { meta_col[lower_field] = i; has_meta = 1 }\n                    if (lower_field == tolower(col1)) found1 = 1\n                    if (lower_field == tolower(col2)) found2 = 1\n                }\n                # Named columns that the header lacks would silently load\n                # other columns as package names and versions.\n                if (by_name && !(found1 && found2)) {\n                    printf "Error: CSV header has no column named %s\\n", (found1 ? col2 : col1) > "/dev/stderr"\n                    failed = 1\n                    exit 1\n                }\n                next\n            }\n        }\n\n        pkg = fields[pkg_col]\n        ver = fields[ver_col]\n        if (pkg == "" || ver == "") next\n\n        record = ""\n        if (has_meta) {\n            ranged = range_like(ver)\n            record = tolower(meta("severity")) ";" meta("ghsa") ";" meta("cve") ";" meta("source") ";" (ranged ? range_fix(ver) : "") ";"\n        }\n        # CSV carries no ecosystem info -> wildcard namespace "*:"\n        add_entry("*:" loose_name(pkg), ver, record, range_like(ver))\n    }\n\n    END {\n        if (failed) exit 1\n        if (pending_line != "") {\n            print "Error: unterminated quoted field in CSV source" > "/dev/stderr"\n            exit 1\n        }\n        emit_lookup()\n    }\n    \'\n}\n# Awk helpers shared by every feed parser (purl, SARIF, CycloneDX, Trivy).\n# Prepended to each awk program so canonicalization cannot drift between them.\n#   escape_sq(s)            quote s for a single-quoted bash eval string\n#   canon_purl_name(e, n)   canonical package name for purl type e; MUST match\n#                           the feed emission (src/60-feeds.sh) and the lockfile\n#                           parsers (src/50-ecosystems/)\n#   purl_split(p)           split "pkg:type/name@version?q" into PURL_TYPE,\n#                           PURL_NAME, PURL_VERSION (both percent-decoded) and\n#                           PURL_QUERY; returns 0 when p is not a versioned purl\n#   loose_name(n)           key of a name in the wildcard "*:" namespace\n#   add_entry / emit_lookup collect rows, then print the bash eval statements\nAWK_FEED_LIB=\'\nfunction escape_sq(s) {\n    gsub(/\'\\\'\'/, "\'\\\'\'\\\\\'\\\'\'\'\\\'\'", s)\n    return s\n}\nfunction canon_purl_name(eco, name,   lo, cnt, parts) {\n    if (eco == "pypi") {\n        # PEP 503: lowercase, collapse runs of - _ . to a single -\n        lo = tolower(name)\n        gsub(/[-_.]+/, "-", lo)\n        return lo\n    } else if (eco == "maven") {\n        # groupId/artifactId -> groupId:artifactId (last two path components)\n        if (index(name, ":") > 0) return name\n        cnt = split(name, parts, "/")\n        if (cnt >= 2) return parts[cnt-1] ":" parts[cnt]\n        return name\n    } else if (eco == "composer" || eco == "githubactions" || eco == "nuget") {\n        return tolower(name)\n    } else if (eco == "swift") {\n        lo = name\n        sub(/^[A-Za-z][A-Za-z0-9+.-]*:\\/\\//, "", lo)\n        sub(/\\/+$/, "", lo)\n        sub(/\\.git$/, "", lo)\n        return tolower(lo)\n    }\n    # npm, golang, cargo, gem, pub, hex and unknown types: name as-is\n    return name\n}\nfunction purl_split(p,   main_part, q, te, at) {\n    PURL_TYPE = PURL_NAME = PURL_VERSION = PURL_QUERY = ""\n    if (substr(p, 1, 4) != "pkg:") return 0\n    te = index(p, "/")\n    if (te <= 5) return 0\n    # A "#subpath" names a file inside the package, never part of its version.\n    q = index(p, "#")\n    if (q > 0) p = substr(p, 1, q - 1)\n    main_part = p\n    q = index(p, "?")\n    # The query string may itself contain "@": split it off first.\n    if (q > 0) { main_part = substr(p, 1, q - 1); PURL_QUERY = substr(p, q + 1) }\n    # The purl type is case-insensitive (pkg:NPM/x is pkg:npm/x).\n    PURL_TYPE = tolower(substr(main_part, 5, te - 5))\n    # Name/version split at the LAST "@": scoped names start with "@".\n    if (!match(main_part, /@[^@]*$/)) return 0\n    at = RSTART\n    if (at <= te + 1) return 0\n    PURL_NAME = substr(main_part, te + 1, at - te - 1)\n    PURL_VERSION = substr(main_part, at + 1)\n    if (index(main_part, "\\"")) {\n        gsub(/"/, "", PURL_NAME)\n        gsub(/"/, "", PURL_VERSION)\n    }\n    PURL_NAME = pct_decode(PURL_NAME)\n    PURL_VERSION = pct_decode(PURL_VERSION)\n    return PURL_NAME != "" && PURL_VERSION != ""\n}\n# Decode %XX escapes (%40 "@", %2F "/", %2B "+" in v1.2.3%2Bincompatible).\nfunction pct_decode(s,   out, i, c, hex) {\n    if (!index(s, "%")) return s\n    out = ""\n    for (i = 1; i <= length(s); i++) {\n        c = substr(s, i, 1)\n        hex = tolower(substr(s, i + 1, 2))\n        if (c == "%" && hex ~ /^[0-9a-f][0-9a-f]$/) {\n            out = out sprintf("%c", (index("0123456789abcdef", substr(hex, 1, 1)) - 1) * 16 + index("0123456789abcdef", substr(hex, 2, 1)) - 1)\n            i += 2\n        } else out = out c\n    }\n    return out\n}\n# Loose form of a name without ecosystem (wildcard "*:" keys of CSV, JSON and\n# report sources): lowercase, runs of - _ . collapsed to "-". Must match the\n# probe in check_vulnerability.\nfunction loose_name(n) {\n    n = tolower(n)\n    gsub(/[-_.]+/, "-", n)\n    return n\n}\n# Register one advisory row. key = "eco:name", version = exact version or\n# range, record = "severity;ghsa;cve;source;fix;id" (id: the advisory id when\n# it is neither a GHSA nor a CVE, e.g. PYSEC-, GO-, RUSTSEC-, MAL-). Ranges are newline-separated\n# (they may contain "||"), exact versions "|"-separated. Every distinct record\n# is kept, even when two advisories share the same range.\nfunction add_entry(key, version, record, is_range,   meta_key, rk, vk) {\n    meta_key = key (is_range ? ":" : "@") version\n    rk = meta_key SUBSEP record\n    # A record without any metadata adds nothing to the default one.\n    if (record !~ /^;*$/ && !(rk in seen_records)) {\n        seen_records[rk] = 1\n        records[meta_key] = records[meta_key] record "\\n"\n    }\n    vk = key SUBSEP version\n    if (vk in seen_versions) return\n    seen_versions[vk] = 1\n    if (!(key in seen_keys)) { seen_keys[key] = 1; key_count++ }\n    if (is_range) {\n        # Explicit if/else: mawk creates the assignment target before the\n        # "in" test of a ternary, which then always holds (leading "|").\n        if (key in pkg_ranges) pkg_ranges[key] = pkg_ranges[key] "\\n" version\n        else pkg_ranges[key] = version\n    } else {\n        if (key in pkg_versions) pkg_versions[key] = pkg_versions[key] "|" version\n        else pkg_versions[key] = version\n    }\n}\n# True when a version string is a range: operators, spaces, wildcards\n# (*, 1.x), OR-alternatives (| and ||) or Maven/NuGet intervals ([1.0,2.0)).\nfunction range_like(v) {\n    return (v ~ /[[:space:]<>=,^~*|]/ || index(v, "[") || index(v, "]") || v ~ /\\.[xX](\\.|$)/ || v ~ /^\\(/)\n}\n# Known fixed version of a single range: its exclusive upper bound. An\n# inclusive upper bound (<=) is still affected, and an OR-range (or an\n# interval list) is ambiguous.\nfunction range_fix(version) {\n    if (version !~ /\\||\\[|\\(/ && match(version, /<[0-9][^[:space:],]*/))\n        return substr(version, RSTART + 1, RLENGTH - 1)\n    return ""\n}\n# Print the counts first (FEED_PKG_COUNT: packages kept, FEED_RAW_COUNT:\n# entries read before pre-filtering), then the eval statements. Appends ("+=")\n# merge with tables filled by earlier sources; single quotes keep the data\n# literal through eval.\nfunction emit_lookup(   pkg, key) {\n    printf "FEED_PKG_COUNT=%d\\nFEED_RAW_COUNT=%d\\n", key_count, (raw_count != "" ? raw_count : key_count)\n    for (pkg in pkg_versions)\n        printf "VULN_EXACT_LOOKUP[\'\\\'\'%s\'\\\'\']+=\'\\\'\'|%s\'\\\'\'\\n", escape_sq(pkg), escape_sq(pkg_versions[pkg])\n    for (pkg in pkg_ranges)\n        printf "VULN_RANGE_LOOKUP[\'\\\'\'%s\'\\\'\']+=\'\\\'\'%s\\n\'\\\'\'\\n", escape_sq(pkg), escape_sq(pkg_ranges[pkg])\n    for (key in records)\n        printf "VULN_RECORDS[\'\\\'\'%s\'\\\'\']+=\'\\\'\'%s\'\\\'\'\\n", escape_sq(key), escape_sq(records[key])\n}\n\'\n\n# Parse a PURL feed file into lookup-table eval statements.\n# Line format: pkg:type/namespace/name@version-or-range?severity=..&ghsa=..\n# Example: pkg:npm/lodash@4.17.21\n# Example with version range: pkg:npm/express@>=4.0.0 <4.17.0\n#\n# Pre-filtering: with PREFILTER_TOKENS_FILE set (see build_project_tokens), an\n# entry is kept only when the last segment of its name (after the last "/" or\n# ":"), lowercased with runs of - _ . collapsed to "-", is one of the project\n# tokens. That segment is part of every way a package is written in a\n# lockfile (npm scope/name, PEP 503 names, Maven group:artifact, Go module\n# paths, Swift repository URLs, NuGet ids...), so no relevant entry is lost\n# while a 300k-line feed shrinks to the few entries the project can match.\nparse_purl_to_lookup_eval() {\n    local file="$1"\n    awk -v tokens_file="${PREFILTER_TOKENS_FILE:-}" "$AWK_FEED_LIB"\'\n    BEGIN {\n        raw_count = 0\n        filtering = (tokens_file != "")\n        if (filtering) while ((getline t < tokens_file) > 0) wanted[t] = 1\n    }\n    function parse_query_params(query_string, params,   n, i, pairs, eq, value) {\n        delete params\n        if (query_string == "") return\n        n = split(query_string, pairs, "&")\n        for (i = 1; i <= n; i++) {\n            eq = index(pairs[i], "=")\n            # Values are percent-decoded; ";" separates the fields of an\n            # advisory record, so it cannot survive inside one.\n            if (eq > 0) {\n                value = pct_decode(substr(pairs[i], eq + 1))\n                gsub(/;/, ",", value)\n                params[tolower(substr(pairs[i], 1, eq - 1))] = value\n            }\n        }\n    }\n\n    {\n        # Fast path for generated feeds: one bare purl per line. Anything else\n        # (indentation, CRLF, comments, blank lines) goes through a trim.\n        line = $0\n        last = substr(line, length(line))\n        if (substr(line, 1, 4) != "pkg:" || last == "\\r" || last == " " || last == "\\t") {\n            gsub(/^[[:space:]]+|[[:space:]\\r]+$/, "", line)\n            if (substr(line, 1, 4) != "pkg:") next\n        }\n        raw_count++\n        if (filtering) {\n            # Last segment of the name, without decoding the whole purl.\n            q = index(line, "?")\n            segment = q ? substr(line, 1, q - 1) : line\n            sub(/@[^@]*$/, "", segment)\n            segment = pct_decode(segment)\n            sub(/\\/+$/, "", segment)\n            sub(/^.*[\\/:]/, "", segment)\n            segment = tolower(segment)\n            gsub(/[-_.]+/, "-", segment)\n            if (!(segment in wanted)) next\n        }\n        if (!purl_split(line)) next\n        canon_key = PURL_TYPE ":" canon_purl_name(PURL_TYPE, PURL_NAME)\n        version = PURL_VERSION\n        parse_query_params(PURL_QUERY, params)\n\n        # Ranges contain operators, spaces, wildcards or OR-alternatives.\n        is_range = range_like(version)\n\n        fix = is_range ? range_fix(version) : ""\n        if ("fixed" in params) fix = params["fixed"]\n        record = params["severity"] ";" params["ghsa"] ";" params["cve"] ";" params["source"] ";" fix ";" params["id"]\n        add_entry(canon_key, version, record, is_range)\n    }\n\n    END { emit_lookup() }\n    \' "$file"\n}\n# JSON-shaped source importers: SARIF, CycloneDX SBOM, Trivy JSON and the\n# native JSON source format.\n#\n# Every importer reads json_structural_lines output (one JSON token group per\n# record), so pretty-printed and minified reports parse identically, and walks\n# it with the path tracker below. Each finding becomes an exact-version entry\n# plus an advisory record, through the same add_entry/emit_lookup helpers as\n# the purl parser (AWK_FEED_LIB in src/31-parsers-purl.sh).\n\n# Awk JSON path tracker over json_structural_lines records. jp_step(line)\n# classifies the record (JP_EVENT = open | close | scalar), keeps a stack of\n# container names ("#" for an array element) and exposes JP_PATH, e.g.\n# "/#/runs/#/results/#" inside a SARIF result. For a scalar, JP_KEY/JP_VAL hold\n# the key and the unquoted value (escapes such as \\n stay literal, except "\\/"\n# which is read as "/"). On close, JP_PATH is the path of the container that\n# just closed and jp_depth + 1 its depth.\nAWK_JSON_PATH=\'\nfunction jp_step(line,   k, rest) {\n    gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)\n    JP_KEY = JP_VAL = ""\n    if (line == "}" || line == "]") {\n        JP_EVENT = "close"\n        JP_PATH = jp_path()\n        if (jp_depth > 0) jp_depth--\n        return\n    }\n    k = "#"\n    rest = line\n    if (match(line, /^"([^"\\\\]|\\\\.)*"[[:space:]]*:[[:space:]]*/)) {\n        k = substr(line, 1, RLENGTH)\n        sub(/"[[:space:]]*:[[:space:]]*$/, "", k)\n        k = substr(k, 2)\n        rest = substr(line, RLENGTH + 1)\n        # "\\/" is an optional JSON escape of "/" (purls, scoped names).\n        if (index(k, "\\\\/")) gsub(/\\\\\\//, "/", k)\n    }\n    if (rest == "{" || rest == "[") {\n        JP_EVENT = "open"\n        jp_stack[++jp_depth] = k\n        JP_PATH = jp_path()\n        return\n    }\n    JP_EVENT = "scalar"\n    JP_PATH = jp_path()\n    JP_KEY = k\n    if (rest ~ /^".*"$/) {\n        rest = substr(rest, 2, length(rest) - 2)\n        if (index(rest, "\\\\/")) gsub(/\\\\\\//, "/", rest)\n    }\n    JP_VAL = rest\n}\nfunction jp_path(   i, p) {\n    p = ""\n    for (i = 1; i <= jp_depth; i++) p = p "/" jp_stack[i]\n    return p\n}\n# Advisory identifier -> ghsa/cve fields of a record.\nfunction id_fields(id) {\n    ID_GHSA = ID_CVE = ID_OTHER = ""\n    if (id ~ /^GHSA-/) ID_GHSA = id\n    else if (id ~ /^CVE-/) ID_CVE = id\n    else ID_OTHER = id\n}\n# Register a finding: namespaced key from a purl when available, else the\n# wildcard namespace "*:" (the report carries no ecosystem).\nfunction add_finding(purl, name, version, severity, id, source,   key) {\n    key = ""\n    if (purl != "" && purl_split(purl)) {\n        key = PURL_TYPE ":" canon_purl_name(PURL_TYPE, PURL_NAME)\n        if (version == "") version = PURL_VERSION\n    } else if (name != "") {\n        key = "*:" loose_name(name)\n    }\n    if (key == "" || version == "") return\n    id_fields(id)\n    add_entry(key, version, tolower(severity) ";" ID_GHSA ";" ID_CVE ";" source ";;" ID_OTHER, 0)\n}\n\'\n\n# Parse a SARIF report (Trivy, Grype, ...). Each runs[].results[] entry is one\n# finding. The package comes from the Trivy-style message\n# ("Package: next\\nInstalled Version: 16.0.3\\n...") or, failing that, from a\n# location message "path: name@version" (split at the LAST "@" so scoped names\n# survive). ruleId carries the advisory identifier.\nparse_sarif_to_lookup_eval() {\n    json_structural_lines "$1" | awk "$AWK_FEED_LIB$AWK_JSON_PATH"\'\n    function reset() { rule = level = pkg = ver = loc_pkg = loc_ver = sev = "" }\n    function field(text, label,   s) {\n        s = index(text, label)\n        if (s == 0) return ""\n        text = substr(text, s + length(label))\n        sub(/\\\\n.*/, "", text)\n        gsub(/^[[:space:]]+|[[:space:]]+$/, "", text)\n        return text\n    }\n    BEGIN { reset() }\n    {\n        jp_step($0)\n        if (JP_EVENT == "scalar") {\n            if (JP_PATH ~ /\\/results\\/#$/ && JP_KEY == "ruleId") rule = JP_VAL\n            else if (JP_PATH ~ /\\/results\\/#$/ && JP_KEY == "level") level = JP_VAL\n            else if (JP_PATH ~ /\\/results\\/#\\/message$/ && JP_KEY == "text") {\n                pkg = field(JP_VAL, "Package: ")\n                ver = field(JP_VAL, "Installed Version: ")\n                sev = field(JP_VAL, "Severity: ")\n            } else if (JP_PATH ~ /\\/locations\\/#\\/(physicalLocation\\/)?message$/ && JP_KEY == "text" && loc_pkg == "") {\n                t = JP_VAL\n                sub(/^.*:[[:space:]]+/, "", t)\n                at = 0\n                for (i = length(t); i > 1; i--) if (substr(t, i, 1) == "@") { at = i; break }\n                if (at > 1) { loc_pkg = substr(t, 1, at - 1); loc_ver = substr(t, at + 1) }\n            }\n        } else if (JP_EVENT == "close" && JP_PATH ~ /\\/results\\/#$/) {\n            if (pkg == "" || ver == "") { pkg = loc_pkg; ver = loc_ver }\n            if (sev == "") sev = (level == "error" ? "high" : (level == "warning" ? "medium" : ""))\n            add_finding("", pkg, ver, sev, rule, "sarif")\n            reset()\n        }\n    }\n    END { emit_lookup() }\n    \'\n}\n\n# Parse a CycloneDX SBOM. Each vulnerabilities[] entry lists affects[].ref,\n# which is either a purl or a bom-ref resolved through components[] (at any\n# nesting depth). Explicit affects[].versions[] with status "affected" are\n# added too. References are resolved at the end, since components may follow\n# the vulnerabilities.\nparse_sbom_to_lookup_eval() {\n    json_structural_lines "$1" | awk "$AWK_FEED_LIB$AWK_JSON_PATH"\'\n    {\n        jp_step($0)\n        if (JP_EVENT == "scalar") {\n            if (JP_PATH ~ /\\/components\\/#$/) {\n                # Kept per depth: a component may hold nested components,\n                # whose fields must not replace (or reset) its own.\n                if (JP_KEY == "bom-ref") comp_ref[jp_depth] = JP_VAL\n                else if (JP_KEY == "purl") comp_purl[jp_depth] = JP_VAL\n            } else if (JP_PATH ~ /\\/vulnerabilities\\/#$/ && JP_KEY == "id") {\n                vid = JP_VAL\n            } else if (JP_PATH ~ /\\/vulnerabilities\\/#\\/ratings\\/#$/ && JP_KEY == "severity" && vsev == "") {\n                vsev = JP_VAL\n            } else if (JP_PATH ~ /\\/vulnerabilities\\/#\\/affects\\/#$/ && JP_KEY == "ref") {\n                aref = JP_VAL\n            } else if (JP_PATH ~ /\\/vulnerabilities\\/#\\/affects\\/#\\/versions\\/#$/) {\n                if (JP_KEY == "version") aver = JP_VAL\n                else if (JP_KEY == "status") astatus = JP_VAL\n            }\n        } else if (JP_EVENT == "close") {\n            if (JP_PATH ~ /\\/components\\/#$/) {\n                d = jp_depth + 1\n                if (comp_ref[d] != "" && comp_purl[d] != "") purl_of[comp_ref[d]] = comp_purl[d]\n                delete comp_ref[d]; delete comp_purl[d]\n            } else if (JP_PATH ~ /\\/vulnerabilities\\/#\\/affects\\/#\\/versions\\/#$/) {\n                if (aver != "" && (astatus == "" || astatus == "affected")) aextra = aextra " " aver\n                aver = astatus = ""\n            } else if (JP_PATH ~ /\\/vulnerabilities\\/#\\/affects\\/#$/) {\n                # The entry is complete: its keys may come in any order.\n                if (aref != "") { refs[++nrefs] = aref; extra[nrefs] = aextra }\n                aref = aextra = ""\n            } else if (JP_PATH ~ /\\/vulnerabilities\\/#$/) {\n                for (r = 1; r <= nrefs; r++) {\n                    n = ++nfind\n                    find_ref[n] = refs[r]; find_id[n] = vid; find_sev[n] = vsev\n                    find_extra[n] = extra[r]\n                }\n                delete refs; delete extra\n                nrefs = 0; vid = vsev = ""\n            }\n        }\n    }\n    END {\n        for (n = 1; n <= nfind; n++) {\n            p = find_ref[n]\n            if (p !~ /^pkg:/ && (p in purl_of)) p = purl_of[p]\n            if (p !~ /^pkg:/) continue\n            add_finding(p, "", "", find_sev[n], find_id[n], "cyclonedx")\n            cnt = split(find_extra[n], vers, " ")\n            for (v = 1; v <= cnt; v++) if (vers[v] != "") add_finding(p, "", vers[v], find_sev[n], find_id[n], "cyclonedx")\n        }\n        emit_lookup()\n    }\n    \'\n}\n\n# Print "eco|name|version" for every component of a CycloneDX SBOM (--sbom),\n# at any nesting depth, from its purl. metadata.component is the project\n# itself and metadata.tools lists the generators: neither is a dependency.\n# Go purls carry a "v" prefix that go.sum parsing strips too.\ncyclonedx_components() {\n    json_structural_lines "$1" | awk "$AWK_FEED_LIB$AWK_JSON_PATH"\'\n    {\n        jp_step($0)\n        if (JP_EVENT != "scalar" || JP_KEY != "purl" || JP_PATH !~ /\\/components\\/#$/ || JP_PATH ~ /^\\/#\\/metadata\\//) next\n        if (!purl_split(JP_VAL)) next\n        if (PURL_TYPE == "golang") sub(/^v/, "", PURL_VERSION)\n        print PURL_TYPE "|" canon_purl_name(PURL_TYPE, PURL_NAME) "|" PURL_VERSION\n    }\n    \' | sort -u\n}\n\n# Check the components of a CycloneDX SBOM given with --sbom, like a lockfile.\n# A Maven build lists its transitive dependencies only there (pom.xml does not).\nanalyze_cyclonedx_inventory() {\n    local lockfile="$1"\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n    local packages eco pkg_name version\n    if [ -n "${SBOM_COMPONENTS[$lockfile]+x}" ]; then\n        packages="${SBOM_COMPONENTS[$lockfile]}"\n    else\n        packages=$(cyclonedx_components "$lockfile")\n    fi\n    while IFS=\'|\' read -r eco pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Parse a Trivy JSON report (trivy fs/image --format json). Each\n# Results[].Vulnerabilities[] entry is one finding; PkgIdentifier.PURL gives the\n# ecosystem when present, otherwise the wildcard namespace is used.\nparse_trivy_to_lookup_eval() {\n    json_structural_lines "$1" | awk "$AWK_FEED_LIB$AWK_JSON_PATH"\'\n    {\n        jp_step($0)\n        if (JP_EVENT == "scalar") {\n            if (JP_PATH ~ /\\/Results\\/#\\/Vulnerabilities\\/#$/) {\n                if (JP_KEY == "PkgName") pkg = JP_VAL\n                else if (JP_KEY == "InstalledVersion") ver = JP_VAL\n                else if (JP_KEY == "VulnerabilityID") vid = JP_VAL\n                else if (JP_KEY == "Severity") sev = JP_VAL\n            } else if (JP_PATH ~ /\\/Results\\/#\\/Vulnerabilities\\/#\\/PkgIdentifier$/ && JP_KEY == "PURL") {\n                purl = JP_VAL\n            }\n        } else if (JP_EVENT == "close" && JP_PATH ~ /\\/Results\\/#\\/Vulnerabilities\\/#$/) {\n            add_finding(purl, pkg, ver, sev, vid, "trivy")\n            pkg = ver = vid = sev = purl = ""\n        }\n    }\n    END { emit_lookup() }\n    \'\n}\n\n# Parse the JSON source format: { "<package>": { "versions": [...],\n# "versions_range": [...], "severity", "ghsa", "cve", "source" } }. JSON\n# sources carry no ecosystem, so entries land in the wildcard namespace "*:".\n# Package objects sit at depth 2 (their names may contain "/", so depth is\n# used rather than JP_PATH patterns).\nparse_json_to_lookup_eval() {\n    json_structural_lines "$1" | awk "$AWK_FEED_LIB$AWK_JSON_PATH"\'\n    {\n        jp_step($0)\n        if (JP_EVENT == "open" && jp_depth == 2) {\n            pkg = jp_stack[2]; nv = 0; sev = ghsa = cve = src = ""\n        } else if (JP_EVENT == "scalar" && jp_depth == 2 && pkg != "") {\n            if (JP_KEY == "severity") sev = JP_VAL\n            else if (JP_KEY == "ghsa") ghsa = JP_VAL\n            else if (JP_KEY == "cve") cve = JP_VAL\n            else if (JP_KEY == "source") src = JP_VAL\n            else if ((JP_KEY == "versions" || JP_KEY == "versions_range") && JP_VAL != "" && JP_VAL != "null") {\n                # A single version written as a string instead of a list.\n                vals[++nv] = JP_VAL\n                ranged[nv] = (JP_KEY == "versions_range")\n            }\n        } else if (JP_EVENT == "scalar" && jp_depth == 3 && pkg != "" && JP_VAL != "" &&\n                   (jp_stack[3] == "versions" || jp_stack[3] == "versions_range")) {\n            vals[++nv] = JP_VAL\n            ranged[nv] = (jp_stack[3] == "versions_range")\n        } else if (JP_EVENT == "close" && jp_depth == 1 && pkg != "") {\n            # jp_depth is already popped: the package object just closed.\n            for (i = 1; i <= nv; i++) {\n                record = tolower(sev) ";" ghsa ";" cve ";" src ";" (ranged[i] ? range_fix(vals[i]) : "") ";"\n                add_entry("*:" loose_name(pkg), vals[i], record, ranged[i])\n            }\n            pkg = ""\n        }\n    }\n    END { emit_lookup() }\n    \'\n}\ndetect_format_from_url() {\n    local url="$1"\n\n    # Remove query parameters and fragments first\n    local clean_url="${url%%\\?*}"\n    clean_url="${clean_url%%\\#*}"\n\n    # Check for compound extensions first (e.g., .sarif, .sbom.cdx.json, .trivy.json)\n    if [[ "$clean_url" =~ \\.sarif\\.json$ ]] || [[ "$clean_url" =~ \\.sarif$ ]]; then\n        echo "sarif"\n        return\n    elif [[ "$clean_url" =~ \\.sbom\\.cdx\\.json$ ]] || [[ "$clean_url" =~ \\.sbom\\.json$ ]] || [[ "$clean_url" =~ \\.cdx\\.json$ ]]; then\n        echo "sbom-cyclonedx"\n        return\n    elif [[ "$clean_url" =~ \\.trivy\\.json$ ]]; then\n        echo "trivy-json"\n        return\n    fi\n\n    # Fall back to simple extension detection\n    local extension="${clean_url##*.}"\n\n    case "$extension" in\n        json)\n            # Generic JSON format\n            echo "json"\n            ;;\n        csv)\n            echo "csv"\n            ;;\n        purl|txt)\n            echo "purl"\n            ;;\n        sarif)\n            echo "sarif"\n            ;;\n        sbom)\n            echo "sbom-cyclonedx"\n            ;;\n        trivy)\n            echo "trivy-json"\n            ;;\n        cdx)\n            echo "sbom-cyclonedx"\n            ;;\n        *)\n            # Default to json if unknown\n            echo "json"\n            ;;\n    esac\n}\n\n# Load data source. Optional arguments 5 and 6 (kind: ghsa, osv, runtime,\n# custom (default) or lookup; ecosystem) describe it in the JSON report\'s\n# "sources"; a lookup (--package-name) is not recorded. Optional arguments 7\n# and 8, for a default feed: its origin when the file read is a download\n# (the URL), and whether it is a stale copy.\nload_data_source() {\n    local url="$1"\n    local format="${2:-}"\n    local name="${3:-$url}"\n    local csv_columns="${4:-}"\n    local kind="${5:-custom}"\n    local source_eco="${6:-}"\n    local origin="${7:-$1}"\n    local stale="${8:-false}"\n\n    # Auto-detect format if not provided\n    if [ -z "$format" ]; then\n        format=$(detect_format_from_url "$url")\n        echo -e "${BLUE}\u{1F50D} Loading: $name (auto-detected format: $format)${NC}"\n    else\n        echo -e "${BLUE}\u{1F50D} Loading: $name${NC}"\n    fi\n\n    echo "   URL: $url"\n    echo "   Format: $format"\n\n    local parser\n    case "$format" in\n        json) parser=parse_json_to_lookup_eval ;;\n        csv) parser=parse_csv_to_lookup_eval ;;\n        purl) parser=parse_purl_to_lookup_eval ;;\n        sarif) parser=parse_sarif_to_lookup_eval ;;\n        sbom|sbom-cyclonedx) parser=parse_sbom_to_lookup_eval ;;\n        trivy|trivy-json) parser=parse_trivy_to_lookup_eval ;;\n        *)\n            echo -e "${RED}\u274C Error: Unsupported format \'$format\'${NC}"\n            return 1\n            ;;\n    esac\n\n    # Parsers read a local file: download remote sources to a temp file first.\n    local file="$url" downloaded=""\n    if [[ "$url" =~ ^(https?|ftp):// ]]; then\n        if ! downloaded=$(mktemp); then\n            echo -e "${RED}\u274C Error: Unable to create a temporary file${NC}"\n            return 1\n        fi\n        register_temp_file "$downloaded"\n        if ! curl -fsSL --connect-timeout 10 --max-time 120 -o "$downloaded" "$url"; then\n            rm -f -- "$downloaded"\n            echo -e "${RED}\u274C Error: Unable to download from $url${NC}"\n            return 1\n        fi\n        file="$downloaded"\n    elif [ ! -f "$url" ]; then\n        echo -e "${RED}\u274C Error: Local file not found: $url${NC}"\n        return 1\n    fi\n\n    local status=0 eval_commands=""\n    case "$format" in\n        json|sarif|sbom|sbom-cyclonedx|trivy|trivy-json)\n            if ! json_is_valid_file "$file"; then\n                echo "Error: Invalid JSON in $name"\n                status=1\n            fi\n            ;;\n    esac\n    if [ "$status" = 0 ]; then\n        [ -z "$csv_columns" ] || echo "   CSV Columns: $csv_columns"\n        if ! eval_commands=$("$parser" "$file" "$csv_columns"); then\n            echo -e "${RED}\u274C Error: Unable to parse $name${NC}"\n            status=1\n        fi\n    fi\n    [ -z "$downloaded" ] || rm -f -- "$downloaded"\n    [ "$status" = 0 ] || return 1\n\n    # Sets FEED_PKG_COUNT / FEED_RAW_COUNT, then fills the lookup tables,\n    # merging with every source loaded before.\n    FEED_PKG_COUNT=0 FEED_RAW_COUNT=0\n    eval "$eval_commands"\n\n    # A built-in feed always lists advisories: one without any purl line is\n    # an empty file or something else (an HTML error or captive-portal page\n    # served with 200), never a clean feed.\n    # Likewise a --source list (JSON, CSV or purl) with no entry is an empty\n    # file or a page served in its place; a scanner report (SARIF, SBOM,\n    # Trivy) with no finding is a valid, clean one.\n    case "$kind" in\n        ghsa|osv|runtime)\n            if [ "$FEED_RAW_COUNT" -eq 0 ]; then\n                echo -e "${RED}\u274C Error: $name has no advisory: $url is empty or not a feed${NC}"\n                return 1\n            fi\n            ;;\n        custom)\n            case "$format" in\n                json|csv|purl)\n                    if [ "$FEED_RAW_COUNT" -eq 0 ]; then\n                        echo -e "${RED}\u274C Error: $name has no entry: $url is empty or not a $format list${NC}"\n                        return 1\n                    fi\n                    ;;\n            esac\n            ;;\n    esac\n\n    TOTAL_SOURCE_ENTRIES=$(( ${TOTAL_SOURCE_ENTRIES:-0} + FEED_RAW_COUNT ))\n    if [ "$format" = purl ] && [ -n "${PREFILTER_TOKENS_FILE:-}" ]; then\n        echo -e "${GREEN}\u2705 Loaded ${FEED_PKG_COUNT} packages from $name (${FEED_RAW_COUNT} entries before pre-filtering)${NC}"\n    else\n        echo -e "${GREEN}\u2705 Loaded ${FEED_PKG_COUNT} packages from $name${NC}"\n    fi\n    echo ""\n    LOADED_SOURCE_COUNT=$((LOADED_SOURCE_COUNT + 1))\n    if [ "$kind" != lookup ]; then\n        local feed_file=""\n        [ "$kind" = custom ] || feed_file="${url##*/}"\n        record_feed_source "$kind" "$source_eco" "$feed_file" "$name" loaded "$origin" "$FEED_RAW_COUNT" "$url" "$stale"\n    fi\n\n    return 0\n}\n\n# Load configuration file\nload_config_file() {\n    local config_path="$1"\n    local load_sources="${2:-true}"\n\n    if [ ! -f "$config_path" ]; then\n        return 1\n    fi\n    \n    echo -e "${BLUE}\u{1F4CB} Loading configuration from: $config_path${NC}"\n    echo ""\n    \n    # Read config file content (a UTF-8 BOM is not part of the JSON)\n    local config_content\n    config_content=$(cat "$config_path")\n    config_content="${config_content#$\'\\xef\\xbb\\xbf\'}"\n    if ! json_is_valid "$config_content"; then\n        echo "Error: Invalid JSON in configuration: $config_path"\n        return 1\n    fi\n    \n    # Parse github settings if present\n    local github_obj=$(json_get_object "$config_content" "github")\n    if [ -n "$github_obj" ] && [ "$github_obj" != "{}" ]; then\n        local cfg_github_org=$(json_get_value "$github_obj" "org")\n        local cfg_github_repo=$(json_get_value "$github_obj" "repo")\n        local cfg_github_token=$(json_get_value "$github_obj" "token")\n        local cfg_github_output=$(json_get_value "$github_obj" "output")\n        \n        # Apply github settings if not already set via command line\n        if [ -z "$GITHUB_ORG" ] && [ -n "$cfg_github_org" ] && [ "$cfg_github_org" != "null" ] && [ "$cfg_github_org" != "" ]; then\n            GITHUB_ORG="$cfg_github_org"\n        fi\n        if [ -z "$GITHUB_REPO" ] && [ -n "$cfg_github_repo" ] && [ "$cfg_github_repo" != "null" ] && [ "$cfg_github_repo" != "" ]; then\n            GITHUB_REPO="$cfg_github_repo"\n        fi\n        if [ -z "$GITHUB_TOKEN" ] && [ -n "$cfg_github_token" ] && [ "$cfg_github_token" != "null" ] && [ "$cfg_github_token" != "" ]; then\n            GITHUB_TOKEN="$cfg_github_token"\n        fi\n        if [ -n "$cfg_github_output" ] && [ "$cfg_github_output" != "null" ] && [ "$cfg_github_output" != "" ]; then\n            # Only override if it\'s still the default value\n            if [ "$GITHUB_OUTPUT_DIR" = "./packages" ]; then\n                GITHUB_OUTPUT_DIR="$cfg_github_output"\n            fi\n        fi\n    fi\n    \n    # Parse options settings if present\n    local options_obj=$(json_get_object "$config_content" "options")\n    if [ -n "$options_obj" ] && [ "$options_obj" != "{}" ]; then\n        # An array without any non-empty entry keeps the built-in defaults.\n        json_read_strings "$(json_get_array "$options_obj" "ignore_paths")"\n        [ ${#JSON_STRINGS[@]} -eq 0 ] || CONFIG_IGNORE_PATHS=("${JSON_STRINGS[@]}")\n\n        json_read_strings "$(json_get_array "$options_obj" "dependency_types")"\n        [ ${#JSON_STRINGS[@]} -eq 0 ] || CONFIG_DEPENDENCY_TYPES=("${JSON_STRINGS[@]}")\n\n        # Default-feed loading override; the CLI --ecosystems flag takes\n        # precedence over this when both are set.\n        json_read_strings "$(json_get_array "$options_obj" "ecosystems")"\n        [ ${#JSON_STRINGS[@]} -eq 0 ] || CONFIG_ECOSYSTEMS="${JSON_STRINGS[*]}"\n\n        # Runtime version check (Node.js, PHP): on unless "runtime_check": false\n        local runtime_check_val=$(json_get_value "$options_obj" "runtime_check")\n        [ "$runtime_check_val" != false ] || CONFIG_RUNTIME_CHECK=false\n    fi\n    \n    # Parse config file and extract sources array\n    local -a source_objs=()\n    local source_obj\n    while IFS= read -r source_obj; do\n        source_objs+=("$source_obj")\n    done < <(json_array_items "$(json_get_array "$config_content" "sources")")\n    local sources_count=${#source_objs[@]}\n\n    if [ "$load_sources" != true ]; then\n        [ "$sources_count" -eq 0 ] || echo -e "${BLUE}\u2139\uFE0F  Configuration sources ignored: sources given on the command line take precedence${NC}"\n    elif [ "$sources_count" -eq 0 ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  Warning: No sources found in configuration file${NC}"\n        # Don\'t return 1 here - config may still have github settings\n    else\n        local i url format name columns\n        for ((i = 0; i < sources_count; i++)); do\n            source_obj="${source_objs[$i]}"\n\n            # Try to get url from "source" or "url" field\n            url=$(json_get_value "$source_obj" "source")\n            if [ -z "$url" ] || [ "$url" = "null" ]; then\n                url=$(json_get_value "$source_obj" "url")\n            fi\n            if [ -z "$url" ] || [ "$url" = "null" ]; then\n                echo -e "${RED}\u274C Error: source $((i + 1)) of $config_path has no \\"source\\" or \\"url\\"${NC}"\n                return 1\n            fi\n\n            format=$(json_get_value "$source_obj" "format")\n            name=$(json_get_value "$source_obj" "name")\n            columns=$(json_get_value "$source_obj" "columns")\n\n            # Set default name if not provided\n            if [ -z "$name" ] || [ "$name" = "null" ]; then\n                name="Source $((i+1))"\n            fi\n\n            # Handle null/empty values\n            [ "$format" != "null" ] || format=""\n            [ "$columns" != "null" ] || columns=""\n\n            load_data_source "$url" "$format" "$name" "$columns" || return 1\n        done\n    fi\n\n    return 0\n}\n# Order two decimal strings of any length without shell integer overflow\n# (a version part may exceed 2^63). An operand that is not all digits is\n# compared as text; an empty one counts as 0. Sets DIGITS_CMP (-1/0/1).\ncompare_digits() {\n    local a="${1:-0}" b="${2:-0}"\n    if [[ "$a" == *[!0-9]* || "$b" == *[!0-9]* ]]; then\n        if [[ "$a" < "$b" ]]; then DIGITS_CMP=-1\n        elif [[ "$a" > "$b" ]]; then DIGITS_CMP=1\n        else DIGITS_CMP=0; fi\n        return\n    fi\n    while [[ "$a" == 0?* ]]; do a="${a#0}"; done\n    while [[ "$b" == 0?* ]]; do b="${b#0}"; done\n    if (( ${#a} != ${#b} )); then\n        (( ${#a} < ${#b} )) && DIGITS_CMP=-1 || DIGITS_CMP=1\n    elif [[ "$a" < "$b" ]]; then DIGITS_CMP=-1\n    elif [[ "$a" > "$b" ]]; then DIGITS_CMP=1\n    else DIGITS_CMP=0; fi\n}\n\n# Compare two semver versions\n# Returns: -1 if v1 < v2, 0 if v1 == v2, 1 if v1 > v2\n# OPTIMIZED: Sets COMPARE_RESULT global instead of echo (avoids subshell when called)\ncompare_versions() {\n    # Build metadata never changes version precedence.\n    local v1="$1"\n    local v2="$2"\n    v1="${v1%%+*}"\n    v2="${v2%%+*}"\n    # Tags such as v1.2.3 (cargo git deps, actions, swift) carry a cosmetic \'v\'.\n    [[ "$v1" == [vV][0-9]* ]] && v1="${v1:1}"\n    [[ "$v2" == [vV][0-9]* ]] && v2="${v2:1}"\n\n    # Split base (x.y.z[.w...]) from the pre-release tail (first \'-\' onward).\n    local base1="${v1%%-*}"\n    local base2="${v2%%-*}"\n\n    # --- Compare every numeric base part (missing parts count as 0) ---\n    local -a parts1 parts2\n    IFS=\'.\' read -ra parts1 <<< "$base1"\n    IFS=\'.\' read -ra parts2 <<< "$base2"\n    local i n1 n2 nparts=${#parts1[@]}\n    [ "${#parts2[@]}" -gt "$nparts" ] && nparts=${#parts2[@]}\n    [ "$nparts" -lt 3 ] && nparts=3\n    for (( i = 0; i < nparts; i++ )); do\n        n1="${parts1[$i]:-0}"\n        n2="${parts2[$i]:-0}"\n        # Decimal identifiers have no size limit in SemVer. Comparing lengths\n        # then ASCII digits avoids shell integer overflow.\n        while [[ "$n1" == 0* && ${#n1} -gt 1 ]]; do n1="${n1#0}"; done\n        while [[ "$n2" == 0* && ${#n2} -gt 1 ]]; do n2="${n2#0}"; done\n        if (( ${#n1} < ${#n2} )); then COMPARE_RESULT="-1"; return; fi\n        if (( ${#n1} > ${#n2} )); then COMPARE_RESULT="1"; return; fi\n        if [[ "$n1" < "$n2" ]]; then COMPARE_RESULT="-1"; return; fi\n        if [[ "$n1" > "$n2" ]]; then COMPARE_RESULT="1"; return; fi\n    done\n\n    # --- Pre-release comparison (base versions are equal) ---\n    local pre1="" pre2=""\n    [ "$v1" != "$base1" ] && pre1="${v1#*-}"\n    [ "$v2" != "$base2" ] && pre2="${v2#*-}"\n\n    # A version with a pre-release has LOWER precedence than one without.\n    if [ -z "$pre1" ] && [ -z "$pre2" ]; then COMPARE_RESULT="0"; return; fi\n    if [ -z "$pre1" ]; then COMPARE_RESULT="1"; return; fi\n    if [ -z "$pre2" ]; then COMPARE_RESULT="-1"; return; fi\n\n    # Both have pre-release: compare dot-split identifiers left to right.\n    local ids1 ids2\n    IFS=\'.\' read -ra ids1 <<< "$pre1"\n    IFS=\'.\' read -ra ids2 <<< "$pre2"\n    local len1=${#ids1[@]}\n    local len2=${#ids2[@]}\n    local maxlen=$len1\n    [ "$len2" -gt "$maxlen" ] && maxlen=$len2\n\n    local j id1 id2 isnum1 isnum2\n    for (( j = 0; j < maxlen; j++ )); do\n        # A larger set of pre-release fields (prefix-superset) wins.\n        if [ "$j" -ge "$len1" ]; then COMPARE_RESULT="-1"; return; fi\n        if [ "$j" -ge "$len2" ]; then COMPARE_RESULT="1"; return; fi\n\n        id1="${ids1[$j]}"\n        id2="${ids2[$j]}"\n        [ "$id1" = "$id2" ] && continue\n\n        # Numeric identifiers rank below alphanumeric ones; two numerics\n        # compare numerically; two alphanumerics compare lexically (ASCII).\n        case "$id1" in \'\'|*[!0-9]*) isnum1=0 ;; *) isnum1=1 ;; esac\n        case "$id2" in \'\'|*[!0-9]*) isnum2=0 ;; *) isnum2=1 ;; esac\n\n        if [ "$isnum1" = 1 ] && [ "$isnum2" = 1 ]; then\n            while [[ "$id1" == 0* && ${#id1} -gt 1 ]]; do id1="${id1#0}"; done\n            while [[ "$id2" == 0* && ${#id2} -gt 1 ]]; do id2="${id2#0}"; done\n            if (( ${#id1} < ${#id2} )); then COMPARE_RESULT="-1"; return; fi\n            if (( ${#id1} > ${#id2} )); then COMPARE_RESULT="1"; return; fi\n            if [[ "$id1" < "$id2" ]]; then COMPARE_RESULT="-1"; return; fi\n            if [[ "$id1" > "$id2" ]]; then COMPARE_RESULT="1"; return; fi\n        elif [ "$isnum1" = 1 ]; then\n            COMPARE_RESULT="-1"; return\n        elif [ "$isnum2" = 1 ]; then\n            COMPARE_RESULT="1"; return\n        else\n            if [[ "$id1" < "$id2" ]]; then COMPARE_RESULT="-1"; return; fi\n            if [[ "$id1" > "$id2" ]]; then COMPARE_RESULT="1"; return; fi\n        fi\n    done\n\n    COMPARE_RESULT="0"\n}\n\n# Convert one semver shorthand token (~ and ^, full or partial) into its\n# comparator pair. Sets EXPANDED_RANGE (no subshell: called per distinct range).\n# ~1.2.3 -> >=1.2.3 <1.3.0     ~1.2 -> >=1.2.0 <1.3.0     ~1 -> >=1.0.0 <2.0.0\n# ^1.2.3 -> >=1.2.3 <2.0.0     ^0.2 -> >=0.2.0 <0.3.0     ^1 -> >=1.0.0 <2.0.0\n# Anything else is returned unchanged.\nexpand_semver_range() {\n    local range="$1"\n    EXPANDED_RANGE="$range"\n    [[ "$range" =~ ^([~^])([0-9]+)(\\.([0-9]+))?(\\.([0-9]+))?(.*)$ ]] || return 0\n    local op="${BASH_REMATCH[1]}" major="${BASH_REMATCH[2]}"\n    local minor="${BASH_REMATCH[4]}" patch="${BASH_REMATCH[6]}" tail="${BASH_REMATCH[7]}"\n    # A partial version cannot carry a pre-release tail (~1.2-beta is not semver).\n    if [ -n "$tail" ] && [ -z "$patch" ]; then return 0; fi\n    local lower="$major.${minor:-0}.${patch:-0}$tail"\n\n    if [ "$op" = "~" ]; then\n        if [ -z "$minor" ]; then\n            EXPANDED_RANGE=">=$lower <$((major + 1)).0.0"\n        else\n            EXPANDED_RANGE=">=$lower <$major.$((minor + 1)).0"\n        fi\n    elif [ "$major" != 0 ] || [ -z "$minor" ]; then\n        EXPANDED_RANGE=">=$lower <$((major + 1)).0.0"\n    elif [ "$minor" != 0 ] || [ -z "$patch" ]; then\n        EXPANDED_RANGE=">=$lower <0.$((minor + 1)).0"\n    else\n        EXPANDED_RANGE=">=$lower <0.0.$((patch + 1))"\n    fi\n}\n\n# Pessimistic constraint (Ruby ~>, PEP 440 ~=, Composer ~): the last given\n# part may grow. ~>2.2 -> >=2.2 <3   ~>2.2.3 -> >=2.2.3 <2.3   ~>2 -> >=2 <3\n# Sets EXPANDED_RANGE ("!" when the version has no numeric part).\nexpand_pessimistic_range() {\n    local ver="$1"\n    [[ "$ver" =~ ^[vV]?([0-9]+(\\.[0-9]+)*) ]] || { EXPANDED_RANGE="!"; return 0; }\n    local -a parts\n    IFS=\'.\' read -ra parts <<< "${BASH_REMATCH[1]}"\n    local last=$(( ${#parts[@]} - 1 ))\n    [ "$last" -eq 0 ] || { unset \'parts[last]\'; last=$((last - 1)); }\n    parts[last]=$(( 10#${parts[last]} + 1 ))\n    local IFS=\'.\'\n    EXPANDED_RANGE=">=$ver <${parts[*]}${RANGE_BOUND_SUFFIX:-}"\n}\n\n# X-range token: an operator and a version ending in a wildcard (1.x, 1.2.*,\n# ==1.*, >=2.x). $1 operator ("" = "=" = "=="), $2 the numeric prefix (1, 1.2).\n# 1.x -> >=1 <2   1.2.* -> >=1.2 <1.3   >1.x -> >=2   <=1.x -> <2\n# !=1.2.* -> "!x1.2:1.3" (outside [1.2, 1.3), see RANGE_EXCLUDES).\n# RANGE_BOUND_SUFFIX (".dev0" for PyPI, set by _prepare_range) makes the\n# generated bounds include the pre-releases of the prefix and exclude those of\n# the next release, as PEP 440 prefix matching does (==1.0.* has 1.0rc1).\n# Sets EXPANDED_RANGE ("!" when it cannot be expressed as one AND list).\nexpand_x_range() {\n    local op="$1" base="$2" next\n    local -a parts\n    IFS=\'.\' read -ra parts <<< "$base"\n    local last=$(( ${#parts[@]} - 1 ))\n    parts[last]=$(( 10#${parts[last]} + 1 ))\n    next="${parts[*]}"\n    next="${next// /.}"\n    local sfx="${RANGE_BOUND_SUFFIX:-}"\n    case "$op" in\n        ""|=|==) EXPANDED_RANGE=">=$base$sfx <$next$sfx" ;;\n        "!=") EXPANDED_RANGE="!x$base$sfx:$next$sfx" ;;\n        ">=") EXPANDED_RANGE=">=$base$sfx" ;;\n        ">") EXPANDED_RANGE=">=$next$sfx" ;;\n        "<") EXPANDED_RANGE="<$base$sfx" ;;\n        "<=") EXPANDED_RANGE="<$next$sfx" ;;\n        *) EXPANDED_RANGE="!" ;;\n    esac\n}\n\n# Maven / NuGet interval notation -> comparator alternatives. Sets\n# INTERVAL_RANGE (unchanged input when it is not an interval list).\n# [1.0,2.0) -> >=1.0 <2.0   (,1.0] -> <=1.0   [1.0] -> =1.0   [1.0,) -> >=1.0\n# [1.0,1.5),[2.0,2.5) -> >=1.0 <1.5 || >=2.0 <2.5\n_prepare_interval() {\n    local rest="$1" out="" alt low high\n    local re=\'^[[:space:]]*([[(])([^],()]*)(,([^],()]*))?([])])[[:space:]]*(,(.*))?$\'\n    INTERVAL_RANGE="$1"\n    while [ -n "$rest" ]; do\n        [[ "$rest" =~ $re ]] || return 0\n        low="${BASH_REMATCH[2]// /}" high="${BASH_REMATCH[4]// /}"\n        if [ -z "${BASH_REMATCH[3]}" ]; then\n            [ -n "$low" ] || return 0\n            alt="=$low"\n        else\n            alt=""\n            if [ -n "$low" ]; then\n                if [ "${BASH_REMATCH[1]}" = "[" ]; then alt=">=$low"; else alt=">$low"; fi\n            fi\n            if [ -n "$high" ]; then\n                if [ "${BASH_REMATCH[5]}" = "]" ]; then alt+="${alt:+ }<=$high"; else alt+="${alt:+ }<$high"; fi\n            fi\n            [ -n "$alt" ] || alt="*"\n        fi\n        out+="${out:+ || }$alt"\n        rest="${BASH_REMATCH[7]}"\n    done\n    INTERVAL_RANGE="$out"\n}\n\n# Parsed form of every distinct range string seen so far: "op ver op ver ..."\n# ("*" matches everything, "!" never matches), keyed "eco|range" since an\n# operator may depend on the ecosystem (Composer ~1.2 is >=1.2 <2.0). Ranges\n# repeat across thousands of lockfile entries, so normalization runs once per\n# distinct string.\ndeclare -A RANGE_CACHE=()\ndeclare -A INTERVAL_CACHE=()\n# Excluded intervals of a range ("LOW:HIGH ...", from PEP 440 !=1.3.*), kept\n# out of RANGE_CACHE so the common case pays nothing for them.\ndeclare -A RANGE_EXCLUDES=()\n\n# Normalize one range (no "|" alternatives) into RANGE_CACHE[$2]. Custom\n# sources write ranges in many dialects: ">=1.0,<2.0", ">= 1.0", "==1.0",\n# "=1.0", "^1", "~1.2", "~>2.2", "~=2.2", "!=1.5", "1.x", "1.2.*",\n# "1.2.3 - 2.3.4".\n_prepare_range() {\n    local raw="$1" key="$2" r="$1" token op ver parsed="" bad="" bare=0 count=0\n    local RANGE_BOUND_SUFFIX=""\n    [ "${key%%|*}" != pypi ] || RANGE_BOUND_SUFFIX=".dev0"\n    r="${r//,/ }"\n    # Hyphen range: "1.2.3 - 2.3.4" -> >=1.2.3 <=2.3.4; a partial upper bound\n    # admits its whole line ("1.2 - 2" -> >=1.2 <3).\n    if [[ "$r" =~ ^[[:space:]]*[vV]?([0-9][^[:space:]]*)[[:space:]]+-[[:space:]]+[vV]?([0-9][^[:space:]]*)[[:space:]]*$ ]]; then\n        local lower="${BASH_REMATCH[1]}" upper="${BASH_REMATCH[2]}"\n        if [[ "$upper" =~ ^[0-9]+(\\.[0-9]+)?$ ]]; then\n            expand_x_range "<=" "$upper"\n            r=">=$lower $EXPANDED_RANGE"\n        else\n            r=">=$lower <=$upper"\n        fi\n    fi\n    # Glue a detached operator to its version: ">= 1.0" -> ">=1.0".\n    while [[ "$r" =~ ^(.*)(===|\\>=|\\<=|==|!=|~\\>|~=|\\>|\\<|=|\\^|~)[[:space:]]+(.*)$ ]]; do\n        r="${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"\n    done\n    local -a tokens\n    read -ra tokens <<< "$r"\n    local expanded=""\n    for token in "${tokens[@]}"; do\n        case "$token" in\n            # A lone wildcard admits everything: it adds no constraint.\n            "*"|x|X) continue ;;\n        esac\n        if [[ "$token" =~ ^(\\>=|\\<=|==|!=|\\>|\\<|=|\\^|~)?[vV]?([0-9]+(\\.[0-9]+)*)\\.[xX*](\\.[xX*])*$ ]]; then\n            op="${BASH_REMATCH[1]}" ver="${BASH_REMATCH[2]}"\n            case "$op" in\n                "^"|"~") expand_semver_range "$op$ver" ;;\n                *) expand_x_range "$op" "$ver" ;;\n            esac\n            expanded+="$EXPANDED_RANGE "\n            continue\n        fi\n        case "$token" in\n            "~>"*|"~="*) expand_pessimistic_range "${token:2}"; expanded+="$EXPANDED_RANGE " ;;\n            "~"*)\n                if [ "${key%%|*}" = composer ]; then\n                    expand_pessimistic_range "${token:1}"\n                else\n                    expand_semver_range "$token"\n                fi\n                expanded+="$EXPANDED_RANGE " ;;\n            "^"*) expand_semver_range "$token"; expanded+="$EXPANDED_RANGE " ;;\n            *) expanded+="$token " ;;\n        esac\n    done\n    if [ -z "$expanded" ]; then\n        RANGE_CACHE["$key"]="*"\n        return\n    fi\n    read -ra tokens <<< "$expanded"\n    for token in "${tokens[@]}"; do\n        count=$((count + 1))\n        if [[ "$token" =~ ^(===|\\>=|\\<=|==|!=|\\>|\\<|=)(.+)$ ]]; then\n            op="${BASH_REMATCH[1]}" ver="${BASH_REMATCH[2]}"\n            # PEP 440 arbitrary equality (===) is a string match: equality.\n            [ "$op" != "==" ] && [ "$op" != "===" ] || op="="\n        elif [[ "$token" =~ ^!x(.+:.+)$ ]]; then\n            RANGE_EXCLUDES["$key"]+="${RANGE_EXCLUDES[$key]:+ }${BASH_REMATCH[1]}"\n            continue\n        elif [[ "$token" =~ ^[vV]?[0-9] ]]; then\n            op="=" ver="$token"     # a bare version is an exact constraint\n            bare=$((bare + 1))\n        else\n            bad="$token"; break\n        fi\n        parsed+="$op $ver "\n    done\n    # Only exclusions ("!=1.3.*"): every other version matches.\n    [ -n "$parsed" ] || [ -z "${RANGE_EXCLUDES[$key]+x}" ] || [ -n "$bad" ] || parsed="* "\n    if [ -n "$bad" ] || [ -z "$parsed" ]; then\n        RANGE_CACHE["$key"]="!"\n        [ -n "$raw" ] && echo -e "${YELLOW}\u26A0\uFE0F  Warning: unsupported version range \'$raw\' (token \'$bad\'); it never matches${NC}" >&2\n        return\n    fi\n    # A list of bare versions ("1.0.0, 1.0.1") names each affected version:\n    # one of them must match (AND-ed exact versions could never match).\n    if [ "$bare" -gt 1 ] && [ "$bare" -eq "$count" ]; then\n        parsed="${parsed//= /}"\n        RANGE_CACHE["$key"]="anyof ${parsed% }"\n        return\n    fi\n    RANGE_CACHE["$key"]="${parsed% }"\n}\n\n# Check if a version is within a range\n# Range format: ">1.0.0 <=2.0.0" or ">=1.0.0 <2.0.0" etc.\n# Pre-release versions are included if their base version is within the range\nversion_in_range() {\n    local version="$1"\n    local range="$2"\n\n    # Maven / NuGet intervals become "||" alternatives first: their commas\n    # separate bounds, not AND-ed constraints.\n    local interval_re=\'^[[:space:]]*[[(]\'\n    if [[ "$range" =~ $interval_re ]]; then\n        [ -n "${INTERVAL_CACHE[$range]+x}" ] || { _prepare_interval "$range"; INTERVAL_CACHE["$range"]="$INTERVAL_RANGE"; }\n        range="${INTERVAL_CACHE[$range]}"\n    fi\n\n    # Split alternatives ("||", and Composer\'s single "|") before expanding\n    # shorthand; otherwise the upper bound generated for the first caret\n    # branch is attached to the last branch.\n    if [[ "$range" == *"|"* ]]; then\n        local rest="${range#*|}"\n        version_in_range "$version" "${range%%|*}" && return 0\n        version_in_range "$version" "${rest#|}"\n        return $?\n    fi\n    range="${range#"${range%%[![:space:]]*}"}"\n    range="${range%"${range##*[![:space:]]}"}"\n\n    # Guard against empty range (should not match any version)\n    if [ -z "$range" ]; then\n        return 1\n    fi\n    [ "$range" = "*" ] && return 0\n    local cache_key="${CHECK_ECO:-npm}|$range"\n    [ -n "${RANGE_CACHE[$cache_key]+x}" ] || _prepare_range "$range" "$cache_key"\n    local parsed="${RANGE_CACHE[$cache_key]}"\n    [ "$parsed" = "!" ] && return 1\n    local range_version\n    if [ -n "${RANGE_EXCLUDES[$cache_key]+x}" ]; then\n        local excluded\n        for excluded in ${RANGE_EXCLUDES[$cache_key]}; do\n            compare_versions_eco "${CHECK_ECO:-npm}" "$version" "${excluded%%:*}"\n            [ "$COMPARE_RESULT" = "-1" ] && continue\n            compare_versions_eco "${CHECK_ECO:-npm}" "$version" "${excluded#*:}"\n            [ "$COMPARE_RESULT" != "-1" ] || return 1\n        done\n    fi\n    [ "$parsed" = "*" ] && return 0\n    if [[ "$parsed" == "anyof "* ]]; then\n        local -a listed\n        read -ra listed <<< "${parsed#anyof }"\n        for range_version in "${listed[@]}"; do\n            version_matches_vulnerable "$version" "$range_version" && return 0\n        done\n        return 1\n    fi\n\n    # Get base version for pre-release handling\n    local base_version="${version%%-*}"\n    base_version="${base_version%%+*}"\n    local is_prerelease=false\n    if [ "$version" != "$base_version" ]; then\n        is_prerelease=true\n    fi\n\n    local -a conditions\n    read -ra conditions <<< "$parsed"\n    local idx operator\n\n    for (( idx = 0; idx < ${#conditions[@]}; idx += 2 )); do\n        operator="${conditions[$idx]}"\n        range_version="${conditions[$((idx + 1))]}"\n\n        # ">=0" admits every version, including pre-releases of 0.0.0 such as\n        # Go pseudo-versions (0.0.0-2021...) and npm 0.0.0-experimental builds.\n        if [ "$operator" = ">=" ] && [[ "$range_version" =~ ^[vV]?0(\\.0)*$ ]]; then\n            continue\n        fi\n        # Identical strings compare equal under every ecosystem comparator.\n        if [ "$version" = "$range_version" ]; then\n            COMPARE_RESULT=0\n        # For pre-release versions, use base version for comparison\n        # This allows 19.0.0-rc.1 to be considered as within >=19.0.0\n        # OPTIMIZED: dispatch on CHECK_ECO and use COMPARE_RESULT (avoids subshell).\n        # npm/everything-else routes to the shared semver comparator; only\n        # ecosystems with their own comparator (e.g. golang) diverge.\n        elif [ "$is_prerelease" = true ] && [ "${CHECK_ECO:-npm}" = npm ]; then\n            # Special handling for >= operator with pre-release\n            # 19.0.0-rc is considered >= 19.0.0 (it\'s a pre-release OF 19.0.0)\n            if [ "$operator" = ">=" ] && [ "$base_version" = "$range_version" ]; then\n                COMPARE_RESULT="0"  # Consider it equal for >= comparison\n            else\n                compare_versions_eco "${CHECK_ECO:-npm}" "$version" "$range_version"\n            fi\n        else\n            compare_versions_eco "${CHECK_ECO:-npm}" "$version" "$range_version"\n        fi\n\n        case "$operator" in\n            "=")\n                [ "$COMPARE_RESULT" = "0" ] || return 1\n                ;;\n            "!=")\n                [ "$COMPARE_RESULT" != "0" ] || return 1\n                ;;\n            ">")\n                if [ "$COMPARE_RESULT" != "1" ]; then\n                    return 1  # version is not > range_version\n                fi\n                ;;\n            ">=")\n                if [ "$COMPARE_RESULT" = "-1" ]; then\n                    return 1  # version is < range_version\n                fi\n                ;;\n            "<")\n                if [ "$COMPARE_RESULT" != "-1" ]; then\n                    return 1  # version is not < range_version\n                fi\n                ;;\n            "<=")\n                if [ "$COMPARE_RESULT" = "1" ]; then\n                    return 1  # version is > range_version\n                fi\n                ;;\n        esac\n    done\n    return 0\n}\n\n# Check if a version matches a vulnerable version (exact or pre-release of it)\nversion_matches_vulnerable() {\n    local installed_version="$1"\n    local versions="$2"\n    \n    # Exact match\n    if [ "$installed_version" = "$versions" ]; then\n        return 0\n    fi\n\n    # Other ecosystems use their own version equality. npm retains the\n    # historical conservative prerelease-of-exact matching policy below.\n    if [ "${CHECK_ECO:-npm}" != npm ]; then\n        compare_versions_eco "$CHECK_ECO" "$installed_version" "$versions"\n        [ "$COMPARE_RESULT" = 0 ]\n        return $?\n    fi\n    \n    # Check if installed version is a pre-release of the vulnerable version\n    # For example: "19.0.0-rc-xxx" should match "19.0.0"\n    local installed_base="${installed_version%%-*}"\n    installed_base="${installed_base%%+*}"\n    \n    if [ "$installed_base" = "$versions" ] && [ "$installed_version" != "$installed_base" ]; then\n        # It\'s a pre-release version (has suffix) and base matches\n        return 0\n    fi\n    \n    return 1\n}\n# Comparator dispatch \u2014 routes a candidate/range version comparison to the\n# ecosystem-appropriate comparator. Matching code passes CHECK_ECO (set by\n# check_vulnerability); everything that is not a special-cased ecosystem falls\n# through to the shared semver compare_versions (runtime included: Node.js and\n# PHP versions are plain x.y.z).\n#\n# Contract mirrors compare_versions: sets the global COMPARE_RESULT (-1/0/1),\n# no stdout, no subshell.\ncompare_versions_eco() {\n    case "$1" in\n        golang) compare_versions_go "$2" "$3" ;;\n        pypi)   compare_versions_pep440 "$2" "$3" ;;\n        gem)    compare_versions_gem "$2" "$3" ;;\n        maven)  compare_versions_maven "$2" "$3" ;;\n        nuget)  compare_versions_nuget "$2" "$3" ;;\n        composer) compare_versions_composer "$2" "$3" ;;\n        pub)    compare_versions_pub "$2" "$3" ;;\n        *)      compare_versions "$2" "$3" ;;\n    esac\n}\n# PEP 440 version comparator (Python / PyPI ordering).\n#\n# Routed to from compare_versions_eco when CHECK_ECO=pypi. A wrong ordering in a\n# security tool silently produces false negatives, so this follows the reference\n# `packaging` sort-key algorithm (epoch, release, pre, post, dev, local) exactly:\n#\n#   version := [N!]release[{a|b|rc}N][.postN][.devN][+local]\n#\n#   * epoch   (N!)     compares first, numerically (default 0).\n#   * release (x.y.z)  numeric, dot-split, zero-padded (1.0 == 1.0.0,\n#                      1.0.10 > 1.0.2).\n#   * ordering within a release:\n#         dev  <  pre(a<b<rc)  <  final  <  post\n#     Precisely, mirroring packaging\'s _cmpkey:\n#       - a version with ONLY a .devN (no pre, no post) ranks BELOW every\n#         pre-release of that release   (1.0.dev1 < 1.0a1);\n#       - a version with no pre-release ranks ABOVE all pre-releases\n#         (1.0rc1 < 1.0), and a post-release ranks above the final\n#         (1.0 < 1.0.post1);\n#       - a trailing .devN drops a version just below its non-dev sibling\n#         (1.0rc1.dev1 < 1.0rc1, 1.0.post1.dev1 < 1.0.post1);\n#       - pre/post/dev NUMBERS compare numerically.\n#   * local (+...) is IGNORED for ordering/range matching (1.0+local == 1.0).\n#\n# Normalization before comparing (case-insensitive):\n#   alpha->a  beta->b  c|pre|preview->rc ; post|rev|r and a bare -N suffix\n#   -> .postN ; optional . / - / _ separators between parts (1.0-a1 == 1.0a1) ;\n#   a leading `v` is stripped (V1.0 == 1.0) ; implicit numbers default to 0\n#   (1.0a == 1.0a0).\n#\n# Contract mirrors compare_versions: sets COMPARE_RESULT (-1/0/1), no stdout,\n# no subshell in the hot path.\n\n# Parse one normalized PEP 440 version into the _PEP_* globals:\n#   _PEP_EPOCH                       epoch integer\n#   _PEP_REL                         array of release segments (integers)\n#   _PEP_PRERANK  _PEP_PRELET  _PEP_PRENUM\n#         PRERANK: 0 = dev-only (below pre-releases), 1 = has pre-release,\n#                  2 = no pre-release (final/post). PRELET: a=0 b=1 rc=2.\n#   _PEP_POSTRANK _PEP_POSTNUM       POSTRANK 0 = no post, 1 = has post.\n#   _PEP_DEVRANK  _PEP_DEVNUM        DEVRANK  0 = has dev,  1 = no dev.\n_pep440_parse() {\n    local v="$1"\n\n    # Trim surrounding whitespace, lowercase, strip a leading `v`, drop local.\n    v="${v#"${v%%[![:space:]]*}"}"\n    v="${v%"${v##*[![:space:]]}"}"\n    v="${v,,}"\n    v="${v#v}"\n    v="${v%%+*}"\n\n    # Epoch: leading "N!".\n    local epoch=0\n    case "$v" in\n        *\'!\'*) epoch="${v%%!*}"; v="${v#*!}" ;;\n    esac\n    _PEP_EPOCH="$epoch"\n\n    # One regex splits release / pre / post / dev. Group map:\n    #   1 release   4 pre-letter   5 pre-num\n    #   6 post-any  7 implicit -N post   10 explicit post-num\n    #   11 dev-any  13 dev-num\n    local re=\'^([0-9]+(\\.[0-9]+)*)([-_.]?(a|b|c|rc|alpha|beta|pre|preview)[-_.]?([0-9]+)?)?((-[0-9]+)|([-_.]?(post|rev|r)[-_.]?([0-9]+)?))?([-_.]?(dev)[-_.]?([0-9]+)?)?$\'\n\n    if [[ "$v" =~ $re ]]; then\n        # Release segments.\n        local rel="${BASH_REMATCH[1]}"\n        local IFS=\'.\'\n        # SC2206: intentional word-split of the dotted release on IFS=\'.\' into\n        # the release-segment array (values are digits only \u2014 no globbing risk).\n        # shellcheck disable=SC2206\n        _PEP_REL=($rel)\n        unset IFS\n\n        # Pre-release.\n        local prelet="${BASH_REMATCH[4]}"\n        if [ -n "$prelet" ]; then\n            _PEP_PRENUM="${BASH_REMATCH[5]:-0}"\n            case "$prelet" in\n                a|alpha)          _PEP_PRELET=0 ;;\n                b|beta)           _PEP_PRELET=1 ;;\n                c|rc|pre|preview) _PEP_PRELET=2 ;;\n                *)                _PEP_PRELET=0 ;;\n            esac\n        else\n            _PEP_PRENUM=0\n            _PEP_PRELET=0\n        fi\n\n        # Post-release (implicit "-N" or explicit post/rev/r[N]).\n        local has_post=0 postnum=0\n        if [ -n "${BASH_REMATCH[6]}" ]; then\n            has_post=1\n            if [ -n "${BASH_REMATCH[7]}" ]; then\n                postnum="${BASH_REMATCH[7]#-}"\n            else\n                postnum="${BASH_REMATCH[10]:-0}"\n            fi\n        fi\n        _PEP_POSTRANK="$has_post"\n        _PEP_POSTNUM="$postnum"\n\n        # Dev-release.\n        local has_dev=0 devnum=0\n        if [ -n "${BASH_REMATCH[11]}" ]; then\n            has_dev=1\n            devnum="${BASH_REMATCH[13]:-0}"\n        fi\n        _PEP_DEVNUM="$devnum"\n        # DEVRANK: present sorts first (0), absent sorts last (1 == +inf).\n        if [ "$has_dev" = 1 ]; then _PEP_DEVRANK=0; else _PEP_DEVRANK=1; fi\n\n        # PRERANK: dev-only (no pre, no post, has dev) sinks below pre-releases.\n        if [ -n "$prelet" ]; then\n            _PEP_PRERANK=1\n        elif [ "$has_post" = 0 ] && [ "$has_dev" = 1 ]; then\n            _PEP_PRERANK=0\n        else\n            _PEP_PRERANK=2\n        fi\n    else\n        # Unparseable tail: treat the whole thing as a bare release so ordering\n        # stays deterministic rather than crashing the scan.\n        local IFS=\'.\'\n        # SC2206: intentional word-split of the leading numeric-dotted run on\n        # IFS=\'.\' into the release-segment array (digits only \u2014 no globbing risk).\n        # shellcheck disable=SC2206\n        _PEP_REL=(${v%%[!0-9.]*})\n        unset IFS\n        [ "${#_PEP_REL[@]}" -eq 0 ] && _PEP_REL=(0)\n        _PEP_PRERANK=2; _PEP_PRELET=0; _PEP_PRENUM=0\n        _PEP_POSTRANK=0; _PEP_POSTNUM=0\n        _PEP_DEVRANK=1;  _PEP_DEVNUM=0\n    fi\n}\n\ncompare_versions_pep440() {\n    _pep440_parse "$1"\n    local e1="$_PEP_EPOCH"\n    local rel1=("${_PEP_REL[@]}")\n    local prerank1="$_PEP_PRERANK" prelet1="$_PEP_PRELET" prenum1="$_PEP_PRENUM"\n    local postrank1="$_PEP_POSTRANK" postnum1="$_PEP_POSTNUM"\n    local devrank1="$_PEP_DEVRANK" devnum1="$_PEP_DEVNUM"\n\n    _pep440_parse "$2"\n    local e2="$_PEP_EPOCH"\n    local rel2=("${_PEP_REL[@]}")\n    local prerank2="$_PEP_PRERANK" prelet2="$_PEP_PRELET" prenum2="$_PEP_PRENUM"\n    local postrank2="$_PEP_POSTRANK" postnum2="$_PEP_POSTNUM"\n    local devrank2="$_PEP_DEVRANK" devnum2="$_PEP_DEVNUM"\n\n    # 1. Epoch (numeric, any length).\n    compare_digits "$e1" "$e2"\n    [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n\n    # 2. Release, segment by segment, zero-padded (missing segment == 0).\n    local len1=${#rel1[@]} len2=${#rel2[@]}\n    local maxlen=$len1\n    [ "$len2" -gt "$maxlen" ] && maxlen=$len2\n    local i s1 s2\n    for (( i = 0; i < maxlen; i++ )); do\n        s1="${rel1[$i]:-0}"; s2="${rel2[$i]:-0}"\n        compare_digits "$s1" "$s2"\n        [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n    done\n\n    # 3. Pre-release group (dev-only < pre < final/post).\n    if [ "$prerank1" -lt "$prerank2" ]; then COMPARE_RESULT="-1"; return; fi\n    if [ "$prerank1" -gt "$prerank2" ]; then COMPARE_RESULT="1";  return; fi\n    if [ "$prerank1" = 1 ]; then\n        if [ "$prelet1" -lt "$prelet2" ]; then COMPARE_RESULT="-1"; return; fi\n        if [ "$prelet1" -gt "$prelet2" ]; then COMPARE_RESULT="1";  return; fi\n        compare_digits "$prenum1" "$prenum2"\n        [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n    fi\n\n    # 4. Post-release (no post < post; then post number).\n    if [ "$postrank1" -lt "$postrank2" ]; then COMPARE_RESULT="-1"; return; fi\n    if [ "$postrank1" -gt "$postrank2" ]; then COMPARE_RESULT="1";  return; fi\n    if [ "$postrank1" = 1 ]; then\n        compare_digits "$postnum1" "$postnum2"\n        [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n    fi\n\n    # 5. Dev-release (has dev < no dev; then dev number).\n    if [ "$devrank1" -lt "$devrank2" ]; then COMPARE_RESULT="-1"; return; fi\n    if [ "$devrank1" -gt "$devrank2" ]; then COMPARE_RESULT="1";  return; fi\n    if [ "$devrank1" = 0 ]; then\n        compare_digits "$devnum1" "$devnum2"\n        [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n    fi\n\n    COMPARE_RESULT="0"\n}\n# Go module versions use the shared semver comparator after removing the\n# module-specific leading v. Pseudo-versions follow prerelease ordering.\ncompare_versions_go() {\n    compare_versions "${1#v}" "${2#v}"\n}\n# RubyGems version comparator (Gem::Version ordering). Routed to from\n# compare_versions_eco when CHECK_ECO=gem.\n#\n# RubyGems ordering, verified segment-by-segment against real `Gem::Version`\n# (ruby -rrubygems):\n#   * a literal `-` is canonicalized to `.pre.` BEFORE splitting, so\n#     `1.0-1` and `1.0.pre.1` parse to identical segments (and compare equal);\n#   * the (dash-canonicalized) string is tokenized into segments by BOTH the\n#     literal dots AND every digit/letter boundary \u2014 `2a1` -> `2`, `a`, `1`\n#     (same as the explicit `2.a.1`), `1.0.b1` -> `1`, `0`, `b`, `1`;\n#   * segments are compared left to right; a missing trailing segment on the\n#     shorter side defaults to `0` (`1.0 == 1.0.0`);\n#   * two numeric segments compare numerically (`1.0.10 > 1.0.2`);\n#   * two string segments compare lexically (ASCII, `1.0.a < 1.0.b`);\n#   * a string segment ALWAYS ranks below a numeric segment at the same\n#     position \u2014 including a numeric segment that only exists because the\n#     other side ran out (padded to `0`) \u2014 which is exactly what makes any\n#     version with a trailing string segment a prerelease of its release\n#     (`1.0.0.pre.1 < 1.0.0`, `3.0.0.beta1 < 3.0.0`).\n#\n# Contract mirrors compare_versions: sets COMPARE_RESULT (-1/0/1), no stdout,\n# no subshell in the hot path (tokenizing is a pure bash regex/slice loop,\n# same style as the go/pep440 comparators\' identifier loops).\n\n# Tokenize a (dash-canonicalized) version string into the global array\n# _GEM_SEGS: every maximal digit-run or letter-run becomes one segment; dots\n# and any other stray character are pure separators and are dropped.\n_gem_tokenize() {\n    local s="$1"\n    _GEM_SEGS=()\n    local tok\n    while [ -n "$s" ]; do\n        if [[ "$s" =~ ^[0-9]+ ]]; then\n            tok="${BASH_REMATCH[0]}"\n            _GEM_SEGS+=("$tok")\n            s="${s:${#tok}}"\n        elif [[ "$s" =~ ^[A-Za-z]+ ]]; then\n            tok="${BASH_REMATCH[0]}"\n            _GEM_SEGS+=("$tok")\n            s="${s:${#tok}}"\n        else\n            # \'.\' separator (or any other stray char, e.g. a leftover \'+\'):\n            # skip exactly one character and keep scanning.\n            s="${s:1}"\n        fi\n    done\n}\n\n# Gem::Version#canonical_segments: drop trailing zeros from the release part\n# (numeric segments before the first string) and from the prerelease part, so\n# 1.0.0.pre.1 == 1.0.pre.1 and 1.0.0 == 1.\n_gem_canonical() {\n    local -a release=() pre=()\n    local seg in_pre=0\n    for seg in "${_GEM_SEGS[@]}"; do\n        if [ "$in_pre" = 0 ] && [[ "$seg" == *[!0-9]* ]]; then in_pre=1; fi\n        if [ "$in_pre" = 1 ]; then pre+=("$seg"); else release+=("$seg"); fi\n    done\n    while [ "${#release[@]}" -gt 0 ] && [[ "${release[-1]}" =~ ^0+$ ]]; do unset "release[$(( ${#release[@]} - 1 ))]"; done\n    while [ "${#pre[@]}" -gt 0 ] && [[ "${pre[-1]}" =~ ^0+$ ]]; do unset "pre[$(( ${#pre[@]} - 1 ))]"; done\n    _GEM_SEGS=("${release[@]}" "${pre[@]}")\n}\n\ncompare_versions_gem() {\n    # Canonicalize: \'-\' introduces a prerelease, identically to \'.pre.\'.\n    local v1="${1//-/.pre.}"\n    local v2="${2//-/.pre.}"\n\n    _gem_tokenize "$v1"\n    _gem_canonical\n    local -a segs1=("${_GEM_SEGS[@]}")\n    _gem_tokenize "$v2"\n    _gem_canonical\n    local -a segs2=("${_GEM_SEGS[@]}")\n\n    local len1=${#segs1[@]} len2=${#segs2[@]}\n    local maxlen=$len1\n    [ "$len2" -gt "$maxlen" ] && maxlen=$len2\n\n    local i s1 s2 isnum1 isnum2\n    for (( i = 0; i < maxlen; i++ )); do\n        s1="${segs1[$i]:-0}"\n        s2="${segs2[$i]:-0}"\n        [ "$s1" = "$s2" ] && continue\n\n        case "$s1" in \'\'|*[!0-9]*) isnum1=0 ;; *) isnum1=1 ;; esac\n        case "$s2" in \'\'|*[!0-9]*) isnum2=0 ;; *) isnum2=1 ;; esac\n\n        if [ "$isnum1" = 1 ] && [ "$isnum2" = 1 ]; then\n            compare_digits "$s1" "$s2"\n            [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n        elif [ "$isnum1" = 0 ] && [ "$isnum2" = 1 ]; then\n            COMPARE_RESULT="-1"; return   # string segment < numeric segment\n        elif [ "$isnum1" = 1 ] && [ "$isnum2" = 0 ]; then\n            COMPARE_RESULT="1"; return    # numeric segment > string segment\n        else\n            if [[ "$s1" < "$s2" ]]; then COMPARE_RESULT="-1"; return; fi\n            if [[ "$s1" > "$s2" ]]; then COMPARE_RESULT="1"; return; fi\n        fi\n    done\n\n    COMPARE_RESULT="0"\n}\n# Maven version comparator (Apache Maven ComparableVersion ordering). Routed to\n# from compare_versions_eco when CHECK_ECO=maven.\n#\n# This is a faithful port of org.apache.maven.artifact.versioning.ComparableVersion\n# (verified against apache/maven maven-3.9.x). A wrong ordering in a security tool\n# silently produces false negatives, so the algorithm is reproduced exactly rather\n# than approximated:\n#\n# PARSING (parseVersion): the lowercased string is tokenized into a tree of Items\n# (INT / STRING / nested LIST). Separators are \'.\' and \'-\', AND every digit<->letter\n# transition also splits a token. A \'-\' (and each digit/letter transition) opens a\n# new nested sub-list, so "1.0alpha1" and "1.0-alpha-1" parse to the identical tree\n# [1, [alpha, [1]]]. An empty token at a separator inserts an integer 0.\n#\n# QUALIFIER RANKING (comparableQualifier): known qualifiers map to their index in\n#   alpha(0) < beta(1) < milestone(2) < rc(3) < snapshot(4) < ""(5, release) < sp(6)\n# and unknown qualifiers map to the string "7-<qualifier>". Qualifiers are compared\n# as STRINGS (byte order), so an unknown qualifier ("7-xyz") sorts lexically AFTER\n# sp and the release ("5"/"6") \u2014 e.g. 1.0-xyz > 1.0. Aliases (case-insensitive):\n# ga/final/release -> "" ; cr -> rc ; and a single letter a/b/m -> alpha/beta/\n# milestone but ONLY when immediately followed by a digit (a1 == alpha-1, while a\n# trailing bare "a" stays the unknown qualifier "a").\n#\n# ITEM COMPARISON:\n#   * INT vs INT      : numeric (arbitrary precision \u2014 length then byte compare).\n#   * INT vs STRING   : INT wins (1.1 > 1-sp, so a numeric item outranks a qualifier).\n#   * INT vs LIST     : INT wins.\n#   * STRING vs STRING: comparableQualifier byte compare.\n#   * STRING vs LIST  : STRING loses (-1).\n#   * LIST vs LIST    : element-wise; a shorter list pads with a "null" item and the\n#                       missing side\'s compare is inverted (x.compareTo(null)).\n#   * X vs null       : INT 0 == null; STRING vs null == comparableQualifier vs "5"\n#                       (release); LIST vs null == firstChild vs null (empty == null).\n#\n# NORMALIZATION trims trailing "null" items (integer 0, release/empty qualifier,\n# empty list) from each list, so 1.0 == 1.0.0 == 1-0 == 1.0-0. This is why a\n# trailing 0 (1.0) equals a missing segment (1) yet 2.0.1 > 2.0.\n#\n# Contract mirrors compare_versions: sets COMPARE_RESULT (-1/0/1), no stdout, no\n# subshell in the hot path (the tree is built in flat bash arrays and walked with\n# plain recursion \u2014 no command substitution, no external processes).\n\n# Allocate one tree node. $1=type (0=int,1=string,2=list) $2=value. The node id\n# is returned in _MV_RET; per-comparison state lives in dynamically-scoped locals\n# declared by compare_versions_maven (_MV_TYPE / _MV_VAL / _MV_KIDS / _MV_N).\n_mv_new() {\n    _MV_TYPE[$_MV_N]="$1"\n    _MV_VAL[$_MV_N]="$2"\n    _MV_KIDS[$_MV_N]=""\n    _MV_RET=$_MV_N\n    _MV_N=$((_MV_N + 1))\n}\n\n# Append child node $2 to list node $1.\n_mv_addkid() {\n    if [ -z "${_MV_KIDS[$1]}" ]; then\n        _MV_KIDS[$1]="$2"\n    else\n        _MV_KIDS[$1]="${_MV_KIDS[$1]} $2"\n    fi\n}\n\n# Build a StringItem node from a raw (already-lowercased) qualifier token.\n# $2=followedByDigit (1/0) enables the single-letter a/b/m aliases; ga/final/\n# release/cr aliases always apply. Result id in _MV_RET.\n_mv_new_string() {\n    local val="$1"\n    if [ "$2" = 1 ] && [ "${#val}" -eq 1 ]; then\n        case "$val" in\n            a) val="alpha" ;;\n            b) val="beta" ;;\n            m) val="milestone" ;;\n        esac\n    fi\n    case "$val" in\n        ga|final|release) val="" ;;\n        cr) val="rc" ;;\n    esac\n    _mv_new 1 "$val"\n}\n\n# parseItem: a digit token becomes an INT node (leading zeros stripped, but at\n# least one digit kept); anything else becomes a StringItem (followedByDigit=0).\n_mv_parseitem() {\n    if [ "$1" = 1 ]; then\n        local v="$2"\n        while [ "${#v}" -gt 1 ] && [ "${v:0:1}" = "0" ]; do v="${v:1}"; done\n        _mv_new 0 "$v"\n    else\n        _mv_new_string "$2" 0\n    fi\n}\n\n# comparableQualifier -> _MV_CQ. Known qualifiers map to their single-digit index;\n# unknown qualifiers map to "7-<qualifier>" (so they byte-sort above sp/release).\n_mv_cq() {\n    case "$1" in\n        alpha)     _MV_CQ="0" ;;\n        beta)      _MV_CQ="1" ;;\n        milestone) _MV_CQ="2" ;;\n        rc)        _MV_CQ="3" ;;\n        snapshot)  _MV_CQ="4" ;;\n        "")        _MV_CQ="5" ;;\n        sp)        _MV_CQ="6" ;;\n        *)         _MV_CQ="7-$1" ;;\n    esac\n}\n\n# Byte-order string compare -> _MV_CMP (LC_ALL=C is set by the entrypoint so this\n# is a true code-point comparison, matching Java String.compareTo for this charset).\n_mv_strcmp() {\n    if [[ "$1" < "$2" ]]; then _MV_CMP=-1\n    elif [[ "$1" > "$2" ]]; then _MV_CMP=1\n    else _MV_CMP=0\n    fi\n}\n\n# Arbitrary-precision numeric compare of two leading-zero-stripped digit strings\n# -> _MV_CMP (shorter string is the smaller number; equal length falls back to\n# byte compare, which equals numeric order for equal-length digit strings).\n_mv_numcmp() {\n    if [ "${#1}" -lt "${#2}" ]; then _MV_CMP=-1; return; fi\n    if [ "${#1}" -gt "${#2}" ]; then _MV_CMP=1; return; fi\n    _mv_strcmp "$1" "$2"\n}\n\n# isNull: integer 0, release/empty qualifier, or empty list. Returns 0 (true) when\n# the node contributes nothing (subject to trailing trimming in normalize).\n_mv_isnull() {\n    case "${_MV_TYPE[$1]}" in\n        0) [ "${_MV_VAL[$1]}" = "0" ] ;;\n        1) [ -z "${_MV_VAL[$1]}" ] ;;\n        2) [ -z "${_MV_KIDS[$1]}" ] ;;\n    esac\n}\n\n# ListItem.normalize: drop trailing null items, continuing past non-null nested\n# lists (matching Maven\'s `else if (!(lastItem instanceof ListItem)) break`).\n_mv_normalize() {\n    # shellcheck disable=SC2206 # node ids: digits only, split on purpose (no here-string in this hot path)\n    local -a kids=(${_MV_KIDS[$1]})\n    local i cid\n    for (( i = ${#kids[@]} - 1; i >= 0; i-- )); do\n        cid="${kids[$i]}"\n        if _mv_isnull "$cid"; then\n            unset \'kids[$i]\'\n        elif [ "${_MV_TYPE[$cid]}" != 2 ]; then\n            break\n        fi\n    done\n    _MV_KIDS[$1]="${kids[*]}"\n}\n\n# parseVersion: tokenize $1 into a normalized Item tree; root list id -> _MV_RET.\n_mv_parse() {\n    local version="${1,,}"\n    _mv_new 2 ""\n    local root=$_MV_RET\n    local -a stack=("$root")\n    local list=$root\n    local isDigit=0 startIndex=0\n    local n=${#version} i c\n    for (( i = 0; i < n; i++ )); do\n        c="${version:i:1}"\n        if [ "$c" = "." ]; then\n            if [ "$i" -eq "$startIndex" ]; then\n                _mv_new 0 "0"; _mv_addkid "$list" "$_MV_RET"\n            else\n                _mv_parseitem "$isDigit" "${version:startIndex:i-startIndex}"; _mv_addkid "$list" "$_MV_RET"\n            fi\n            startIndex=$((i + 1))\n        elif [ "$c" = "-" ]; then\n            if [ "$i" -eq "$startIndex" ]; then\n                _mv_new 0 "0"; _mv_addkid "$list" "$_MV_RET"\n            else\n                _mv_parseitem "$isDigit" "${version:startIndex:i-startIndex}"; _mv_addkid "$list" "$_MV_RET"\n            fi\n            startIndex=$((i + 1))\n            _mv_new 2 ""; _mv_addkid "$list" "$_MV_RET"; list=$_MV_RET; stack+=("$list")\n        elif [[ "$c" == [0-9] ]]; then\n            if [ "$isDigit" = 0 ] && [ "$i" -gt "$startIndex" ]; then\n                if [ -n "${_MV_KIDS[$list]}" ]; then\n                    _mv_new 2 ""; _mv_addkid "$list" "$_MV_RET"; list=$_MV_RET; stack+=("$list")\n                fi\n                _mv_new_string "${version:startIndex:i-startIndex}" 1; _mv_addkid "$list" "$_MV_RET"\n                startIndex=$i\n                _mv_new 2 ""; _mv_addkid "$list" "$_MV_RET"; list=$_MV_RET; stack+=("$list")\n            fi\n            isDigit=1\n        else\n            if [ "$isDigit" = 1 ] && [ "$i" -gt "$startIndex" ]; then\n                _mv_parseitem 1 "${version:startIndex:i-startIndex}"; _mv_addkid "$list" "$_MV_RET"\n                startIndex=$i\n                _mv_new 2 ""; _mv_addkid "$list" "$_MV_RET"; list=$_MV_RET; stack+=("$list")\n            fi\n            isDigit=0\n        fi\n    done\n    if [ "$n" -gt "$startIndex" ]; then\n        if [ "$isDigit" = 0 ] && [ -n "${_MV_KIDS[$list]}" ]; then\n            _mv_new 2 ""; _mv_addkid "$list" "$_MV_RET"; list=$_MV_RET; stack+=("$list")\n        fi\n        _mv_parseitem "$isDigit" "${version:startIndex}"; _mv_addkid "$list" "$_MV_RET"\n    fi\n    # Normalize deepest-first (Maven pops the creation stack LIFO).\n    for (( i = ${#stack[@]} - 1; i >= 0; i-- )); do\n        _mv_normalize "${stack[$i]}"\n    done\n    _MV_RET=$root\n}\n\n# Compare item $1 (always concrete) against item $2 (a node id, or "" for null).\n# Result -> _MV_CMP (-1/0/1). Recurses for nested lists.\n_mv_compare() {\n    local l="$1" r="$2"\n    local lt="${_MV_TYPE[$l]}"\n    if [ -z "$r" ]; then\n        case "$lt" in\n            0) if [ "${_MV_VAL[$l]}" = "0" ]; then _MV_CMP=0; else _MV_CMP=1; fi ;;\n            1) _mv_cq "${_MV_VAL[$l]}"; _mv_strcmp "$_MV_CQ" "5" ;;\n            2) if [ -z "${_MV_KIDS[$l]}" ]; then\n                   _MV_CMP=0\n               else\n                   # shellcheck disable=SC2206 # node ids: digits only\n                   local -a lk=(${_MV_KIDS[$l]}); _mv_compare "${lk[0]}" ""\n               fi ;;\n        esac\n        return\n    fi\n    local rt="${_MV_TYPE[$r]}"\n    case "$lt" in\n        0) case "$rt" in\n               0) _mv_numcmp "${_MV_VAL[$l]}" "${_MV_VAL[$r]}" ;;\n               *) _MV_CMP=1 ;;\n           esac ;;\n        1) case "$rt" in\n               0) _MV_CMP=-1 ;;\n               1) _mv_cq "${_MV_VAL[$l]}"; local cl="$_MV_CQ"; _mv_cq "${_MV_VAL[$r]}"; _mv_strcmp "$cl" "$_MV_CQ" ;;\n               2) _MV_CMP=-1 ;;\n           esac ;;\n        2) case "$rt" in\n               0) _MV_CMP=-1 ;;\n               1) _MV_CMP=1 ;;\n               2) _mv_listcmp "$l" "$r" ;;\n           esac ;;\n    esac\n}\n\n# ListItem vs ListItem: walk children in lock-step, padding the shorter side with\n# a null item and inverting that side\'s comparison (Maven\'s -1 * r.compareTo(l)).\n_mv_listcmp() {\n    # shellcheck disable=SC2206 # node ids: digits only, split on purpose (no here-string in this hot path)\n    local -a lk=(${_MV_KIDS[$1]}) rk=(${_MV_KIDS[$2]})\n    local nl=${#lk[@]} nr=${#rk[@]}\n    local max=$nl\n    [ "$nr" -gt "$max" ] && max=$nr\n    local i lc rc\n    for (( i = 0; i < max; i++ )); do\n        if [ "$i" -lt "$nl" ]; then lc="${lk[$i]}"; else lc=""; fi\n        if [ "$i" -lt "$nr" ]; then rc="${rk[$i]}"; else rc=""; fi\n        if [ -z "$lc" ]; then\n            _mv_compare "$rc" ""\n            _MV_CMP=$(( -1 * _MV_CMP ))\n        else\n            _mv_compare "$lc" "$rc"\n        fi\n        [ "$_MV_CMP" -ne 0 ] && return\n    done\n    _MV_CMP=0\n}\n\ncompare_versions_maven() {\n    # Byte-order collation for all qualifier/string compares (C locale == Java\'s\n    # code-point order for the ASCII charset Maven versions use); standard IFS for\n    # the array split/join the tree walk relies on. Both are function-local.\n    local LC_ALL=C IFS=$\' \\t\\n\'\n    local -a _MV_TYPE=() _MV_VAL=() _MV_KIDS=()\n    local _MV_N=0 _MV_RET="" _MV_CMP=0 _MV_CQ=""\n\n    _mv_parse "$1"; local r1=$_MV_RET\n    _mv_parse "$2"; local r2=$_MV_RET\n    _mv_compare "$r1" "$r2"\n    COMPARE_RESULT="$_MV_CMP"\n}\n# NuGet version comparator (NuGet.Versioning ordering). Routed to from\n# compare_versions_eco when CHECK_ECO=nuget.\n#\n# NuGet versions are SemVer 2.0.0 PLUS an optional 4th numeric Revision\n# component: Major.Minor.Patch[.Revision][-prerelease][+metadata]. This is a\n# separate comparator because compare_versions only knows Major.Minor.Patch \u2014 it has no\n# concept of a 4th part, so it cannot be reused as-is:\n#   - build metadata (+meta) is stripped before comparison (SemVer 2.0.0:\n#     MUST be ignored for precedence), same as the go comparator strips\n#     +incompatible/+meta;\n#   - the Major.Minor.Patch.Revision QUAD is compared here directly, numeric\n#     part by numeric part; a missing Revision defaults to 0 (1.0.0 ==\n#     1.0.0.0), same rule the base compare_versions applies to a missing\n#     Patch;\n#   - once the quad is equal, the pre-release tail is compared using full\n#     SemVer-2 rules: dot-split identifiers, numeric identifiers compare\n#     numerically and rank below alphanumeric ones, and a longer identifier\n#     list that is a prefix-superset of the shorter one wins \u2014 the exact same\n#     dot-split ordering as the shared semver comparator, adapted to the\n#     case-insensitive rule below;\n#   - NuGet pre-release labels are compared CASE-INSENSITIVELY (this is where\n#     NuGet actually diverges from strict SemVer 2.0.0, which is\n#     case-sensitive): "1.0.0-BETA" == "1.0.0-beta". Both pre-release tails\n#     are lowercased before the dot-split comparison; the numeric quad itself\n#     has no case to normalize.\n#\n# Contract mirrors compare_versions: sets COMPARE_RESULT (-1/0/1), no stdout,\n# no subshell in the hot path.\ncompare_versions_nuget() {\n    # Strip build metadata (+meta) \u2014 ignored for precedence per SemVer 2.0.0.\n    local v1="${1%%+*}"\n    local v2="${2%%+*}"\n\n    # Split base (Major.Minor.Patch[.Revision]) from the pre-release tail.\n    local base1="${v1%%-*}"\n    local base2="${v2%%-*}"\n\n    # --- Compare the Major.Minor.Patch.Revision quad numerically ---\n    local -a parts1 parts2\n    IFS=\'.\' read -ra parts1 <<< "$base1"\n    IFS=\'.\' read -ra parts2 <<< "$base2"\n    local i\n    for i in 0 1 2 3; do\n        compare_digits "${parts1[$i]:-0}" "${parts2[$i]:-0}"\n        [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n    done\n\n    # --- Pre-release comparison (quads are equal) ---\n    local pre1="" pre2=""\n    [ "$v1" != "$base1" ] && pre1="${v1#*-}"\n    [ "$v2" != "$base2" ] && pre2="${v2#*-}"\n\n    # A version with a pre-release has LOWER precedence than one without.\n    if [ -z "$pre1" ] && [ -z "$pre2" ]; then COMPARE_RESULT="0"; return; fi\n    if [ -z "$pre1" ]; then COMPARE_RESULT="1"; return; fi\n    if [ -z "$pre2" ]; then COMPARE_RESULT="-1"; return; fi\n\n    # NuGet pre-release labels are case-insensitive: normalize before compare.\n    pre1="${pre1,,}"\n    pre2="${pre2,,}"\n\n    # Both have a pre-release: compare dot-split identifiers left to right\n    # (identical shape to compare_versions_go\'s pre-release loop).\n    local ids1 ids2\n    IFS=\'.\' read -ra ids1 <<< "$pre1"\n    IFS=\'.\' read -ra ids2 <<< "$pre2"\n    local len1=${#ids1[@]}\n    local len2=${#ids2[@]}\n    local maxlen=$len1\n    [ "$len2" -gt "$maxlen" ] && maxlen=$len2\n\n    local j id1 id2 isnum1 isnum2\n    for (( j = 0; j < maxlen; j++ )); do\n        # A larger set of pre-release fields (prefix-superset) wins.\n        if [ "$j" -ge "$len1" ]; then COMPARE_RESULT="-1"; return; fi\n        if [ "$j" -ge "$len2" ]; then COMPARE_RESULT="1"; return; fi\n\n        id1="${ids1[$j]}"\n        id2="${ids2[$j]}"\n        [ "$id1" = "$id2" ] && continue\n\n        # Numeric identifiers rank below alphanumeric ones; two numerics\n        # compare numerically; two alphanumerics compare lexically (ASCII).\n        case "$id1" in \'\'|*[!0-9]*) isnum1=0 ;; *) isnum1=1 ;; esac\n        case "$id2" in \'\'|*[!0-9]*) isnum2=0 ;; *) isnum2=1 ;; esac\n\n        if [ "$isnum1" = 1 ] && [ "$isnum2" = 1 ]; then\n            compare_digits "$id1" "$id2"\n            [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n        elif [ "$isnum1" = 1 ]; then\n            COMPARE_RESULT="-1"; return\n        elif [ "$isnum2" = 1 ]; then\n            COMPARE_RESULT="1"; return\n        else\n            if [[ "$id1" < "$id2" ]]; then COMPARE_RESULT="-1"; return; fi\n            if [[ "$id1" > "$id2" ]]; then COMPARE_RESULT="1"; return; fi\n        fi\n    done\n\n    COMPARE_RESULT="0"\n}\n# Composer (Packagist) version comparator. Routed to from compare_versions_eco\n# when CHECK_ECO=composer.\n#\n# Composer\'s VersionParser normalizes before comparing, and its ordering is not\n# semver\'s:\n#   * a leading "v" is cosmetic (v2.4.0 == 2.4.0);\n#   * the numeric part has any number of components (1.2.3.4), missing ones\n#     count as 0;\n#   * the stability suffix may be glued to the number (9.4.0RC1 == 9.4.0-RC1)\n#     and orders dev < alpha (a) < beta (b) < RC < stable < patch (pl, p);\n#   * "-pN" is a post-release patch (Magento 2.4.7-p4 > 2.4.7), not a\n#     pre-release;\n#   * the stability number compares numerically (beta10 > beta9).\n#\n# Contract mirrors compare_versions: sets COMPARE_RESULT (-1/0/1), no stdout,\n# no subshell.\n\n# Split a composer version into the globals _CV_NUMS (array of numeric parts),\n# _CV_RANK (stability rank), _CV_NUM (stability number) and _CV_TAIL (anything\n# left, compared lexically).\n_composer_parse() {\n    local v="${1,,}"\n    v="${v%%+*}"\n    [[ "$v" == v[0-9]* ]] && v="${v:1}"\n    local nums="" rest=""\n    if [[ "$v" =~ ^([0-9]+(\\.[0-9]+)*)(.*)$ ]]; then\n        nums="${BASH_REMATCH[1]}"\n        rest="${BASH_REMATCH[3]}"\n    else\n        rest="$v"\n    fi\n    IFS=\'.\' read -ra _CV_NUMS <<< "$nums"\n    _CV_RANK=4 _CV_NUM=0 _CV_TAIL=""\n    rest="${rest#[-._]}"\n    [ -z "$rest" ] && return\n    # The stability word must end the suffix or be followed by a separator:\n    # "preview" is not "p" (patch) followed by "review".\n    if [[ "$rest" =~ ^(dev|alpha|beta|rc|patch|pl|stable|a|b|c|p)[-._]?([0-9]*)([-._].*)?$ ]]; then\n        case "${BASH_REMATCH[1]}" in\n            dev) _CV_RANK=0 ;;\n            alpha|a) _CV_RANK=1 ;;\n            beta|b) _CV_RANK=2 ;;\n            rc|c) _CV_RANK=3 ;;\n            stable) _CV_RANK=4 ;;\n            patch|pl|p) _CV_RANK=5 ;;\n        esac\n        _CV_NUM="${BASH_REMATCH[2]:-0}"\n        _CV_TAIL="${BASH_REMATCH[3]}"\n    else\n        # Unknown suffix: rank it like a pre-release so it stays inside "<x.y.z".\n        _CV_RANK=0\n        _CV_TAIL="$rest"\n    fi\n}\n\ncompare_versions_composer() {\n    _composer_parse "$1"\n    local -a nums1=("${_CV_NUMS[@]}")\n    local rank1=$_CV_RANK num1=$_CV_NUM tail1=$_CV_TAIL\n    _composer_parse "$2"\n    local -a nums2=("${_CV_NUMS[@]}")\n    local rank2=$_CV_RANK num2=$_CV_NUM tail2=$_CV_TAIL\n\n    local i n1 n2 len=${#nums1[@]}\n    [ "${#nums2[@]}" -gt "$len" ] && len=${#nums2[@]}\n    for (( i = 0; i < len; i++ )); do\n        n1="${nums1[$i]:-0}" n2="${nums2[$i]:-0}"\n        while [[ "$n1" == 0* && ${#n1} -gt 1 ]]; do n1="${n1#0}"; done\n        while [[ "$n2" == 0* && ${#n2} -gt 1 ]]; do n2="${n2#0}"; done\n        if (( ${#n1} != ${#n2} )); then\n            (( ${#n1} < ${#n2} )) && COMPARE_RESULT=-1 || COMPARE_RESULT=1\n            return\n        fi\n        if [[ "$n1" < "$n2" ]]; then COMPARE_RESULT=-1; return; fi\n        if [[ "$n1" > "$n2" ]]; then COMPARE_RESULT=1; return; fi\n    done\n\n    if (( rank1 != rank2 )); then\n        (( rank1 < rank2 )) && COMPARE_RESULT=-1 || COMPARE_RESULT=1\n        return\n    fi\n    compare_digits "$num1" "$num2"\n    [ "$DIGITS_CMP" = 0 ] || { COMPARE_RESULT="$DIGITS_CMP"; return; }\n    _composer_tail_cmp "$tail1" "$tail2"\n    COMPARE_RESULT="$DIGITS_CMP"\n}\n\n# Order the remainders after the stability number: a "-dev" tail precedes\n# the bare release (1.0.0-RC1-dev < 1.0.0-RC1), which precedes any other\n# tail; other tails compare part by part, numbers numerically\n# (beta.1.2 < beta.1.10). Sets DIGITS_CMP.\n_composer_tail_cmp() {\n    local t1="${1#[-._]}" t2="${2#[-._]}" k1=1 k2=1\n    [ -z "$t1" ] || k1=2\n    [ -z "$t2" ] || k2=2\n    [[ "$t1" != dev* ]] || k1=0\n    [[ "$t2" != dev* ]] || k2=0\n    if [ "$k1" != "$k2" ]; then\n        [ "$k1" -lt "$k2" ] && DIGITS_CMP=-1 || DIGITS_CMP=1\n        return\n    fi\n    DIGITS_CMP=0\n    [ "$k1" = 2 ] || return 0\n    local -a p1 p2\n    IFS=\'-._\' read -ra p1 <<< "$t1"\n    IFS=\'-._\' read -ra p2 <<< "$t2"\n    local i n=${#p1[@]}\n    [ "${#p2[@]}" -le "$n" ] || n=${#p2[@]}\n    for (( i = 0; i < n; i++ )); do\n        compare_digits "${p1[$i]:-0}" "${p2[$i]:-0}"\n        [ "$DIGITS_CMP" = 0 ] || return 0\n    done\n}\n# Pub (Dart) version comparator. Routed to from compare_versions_eco when\n# CHECK_ECO=pub.\n#\n# Pub orders build metadata, unlike semver: 0.3.5 < 0.3.5+1 < 0.3.5+2 (pub\n# publishes fixes as "+N" builds). Versions compare as semver first; when they\n# are equal, a version without build metadata is lower, and two builds compare\n# like pre-release identifiers (dot-separated, numeric parts numerically).\n#\n# Contract mirrors compare_versions: sets COMPARE_RESULT (-1/0/1), no stdout,\n# no subshell.\ncompare_versions_pub() {\n    local v1="$1" v2="$2" build1="" build2=""\n    [[ "$v1" == *+* ]] && build1="${v1#*+}"\n    [[ "$v2" == *+* ]] && build2="${v2#*+}"\n    compare_versions "${v1%%+*}" "${v2%%+*}"\n    [ "$COMPARE_RESULT" = 0 ] || return 0\n    if [ -z "$build1" ] && [ -z "$build2" ]; then return 0; fi\n    if [ -z "$build1" ]; then COMPARE_RESULT=-1; return 0; fi\n    if [ -z "$build2" ]; then COMPARE_RESULT=1; return 0; fi\n    compare_versions "0.0.0-$build1" "0.0.0-$build2"\n}\n# Severity rank used to compare and count advisories (sets SEV_RANK).\n# GHSA spells medium "moderate".\nseverity_rank() {\n    case "${1,,}" in\n        critical) SEV_RANK=4 ;;\n        high) SEV_RANK=3 ;;\n        medium|moderate) SEV_RANK=2 ;;\n        low) SEV_RANK=1 ;;\n        *) SEV_RANK=0 ;;\n    esac\n}\n\n# Collect the advisories attached to a matched version/range into the\n# caller\'s adv_list (records "severity;ghsa;cve;source;fix;id") and adv_ids\n# (identity -> index). GHSA and OSV describe the same advisory in two records:\n# records sharing a GHSA id, a CVE or an OSV id merge into one entry whose\n# sources accumulate ("ghsa, osv") and whose missing fields are filled in.\n# Two different GHSA ids never merge.\nrecord_matching_advisories() {\n    local lookup_key="$1"\n    local records="${VULN_RECORDS[$lookup_key]:-}"\n    local record severity ghsa cve source fix id idx key\n    local s0 g0 c0 src0 f0 i0\n    [ -n "$records" ] || records=";;;;;"\n    while IFS= read -r record; do\n        [ -n "$record" ] || continue\n        IFS=\';\' read -r severity ghsa cve source fix id <<< "$record"\n        idx=""\n        if [ -n "$ghsa$cve$id" ]; then\n            for key in ${ghsa:+"ghsa:$ghsa"} ${cve:+"cve:$cve"} ${id:+"id:$id"}; do\n                [ -n "${adv_ids[$key]+x}" ] || continue\n                idx="${adv_ids[$key]}"\n                IFS=\';\' read -r s0 g0 c0 src0 f0 i0 <<< "${adv_list[$idx]}"\n                if [ -n "$ghsa" ] && [ -n "$g0" ] && [ "$ghsa" != "$g0" ]; then\n                    idx=""\n                    continue\n                fi\n                break\n            done\n        elif [ -n "${adv_ids[record:$record]+x}" ]; then\n            continue\n        fi\n        if [ -z "$idx" ]; then\n            idx=${#adv_list[@]}\n            adv_list+=("$record")\n            [ -n "$ghsa$cve$id" ] || adv_ids["record:$record"]="$idx"\n        else\n            IFS=\';\' read -r s0 g0 c0 src0 f0 i0 <<< "${adv_list[$idx]}"\n            severity_rank "$s0"; local rank0=$SEV_RANK\n            severity_rank "$severity"\n            [ "$SEV_RANK" -gt "$rank0" ] || severity="$s0"\n            case ", $src0, " in\n                *", $source, "*) source="$src0" ;;\n                *) source="${src0:+$src0${source:+, }}$source" ;;\n            esac\n            adv_list[$idx]="$severity;${g0:-$ghsa};${c0:-$cve};$source;${f0:-$fix};${i0:-$id}"\n            IFS=\';\' read -r severity ghsa cve source fix id <<< "${adv_list[$idx]}"\n        fi\n        for key in ${ghsa:+"ghsa:$ghsa"} ${cve:+"cve:$cve"} ${id:+"id:$id"}; do\n            adv_ids["$key"]="$idx"\n        done\n    done <<< "$records"\n}\n\n# Store the merged advisories of one finding. VULN_ADVISORIES keeps them all\n# ("rec||rec"); the VULN_METADATA_* summary uses the most severe advisory and\n# VULN_METADATA_FIX the highest fixed version (the one that fixes them all).\nfinalize_advisories() {\n    local result_key="$1" rec joined="" best="" best_rank=-1 fixed=""\n    local severity ghsa cve source fix id\n    for rec in "${adv_list[@]}"; do\n        joined+="${joined:+||}$rec"\n        IFS=\';\' read -r severity ghsa cve source fix id <<< "$rec"\n        severity_rank "$severity"\n        if [ "$SEV_RANK" -gt "$best_rank" ]; then best_rank=$SEV_RANK; best="$rec"; fi\n        if [ -n "$fix" ]; then\n            if [ -z "$fixed" ]; then\n                fixed="$fix"\n            else\n                compare_versions_eco "$CHECK_ECO" "$fix" "$fixed"\n                [ "$COMPARE_RESULT" != 1 ] || fixed="$fix"\n            fi\n        fi\n    done\n    VULN_ADVISORIES["$result_key"]="$joined"\n    IFS=\';\' read -r severity ghsa cve source fix id <<< "$best"\n    VULN_METADATA_SEVERITY["$result_key"]="$severity"\n    VULN_METADATA_GHSA["$result_key"]="$ghsa"\n    VULN_METADATA_CVE["$result_key"]="$cve"\n    VULN_METADATA_SOURCE["$result_key"]="$source"\n    VULN_METADATA_FIX["$result_key"]="$fixed"\n}\n\n# Canonical form of a user-supplied package name for an ecosystem (the form\n# the lockfile parsers and feeds use). Sets CANON_NAME.\ncanonical_package_name() {\n    case "$1" in\n        pypi) _pypi_normalize_name "$2"; CANON_NAME="$PEP503_NAME" ;;\n        nuget|composer|githubactions) CANON_NAME="${2,,}" ;;\n        # groupId/artifactId (purl form) -> groupId:artifactId (lockfile form)\n        maven) CANON_NAME="${2//\\//:}" ;;\n        swift)\n            local n="${2,,}"\n            n="${n#*://}"; n="${n%/}"; n="${n%.git}"\n            CANON_NAME="$n" ;;\n        *) CANON_NAME="$2" ;;\n    esac\n}\n\n# Probe ecosystem-specific and wildcard feeds without cross-ecosystem leakage.\n# Args: ecosystem package version source-file. With --package-name, only that\n# package (PACKAGE_FILTER = "eco:name") is reported.\ncheck_vulnerability() {\n    local eco="$1" name="$2" version="$3" source="$4"\n    CHECKED_PACKAGE_COUNT=$(( ${CHECKED_PACKAGE_COUNT:-0} + 1 ))\n    if [ -n "${PACKAGE_FILTER:-}" ] && [ "$eco:$name" != "$PACKAGE_FILTER" ]; then\n        return 1\n    fi\n    # Most installed packages have no advisory. Avoid allocating per-advisory\n    # maps and parsing four empty lists for every such dependency in a lockfile.\n    # Wildcard sources (CSV, JSON, reports without a purl) keep names as their\n    # author wrote them: they are keyed by a loose form (lowercase, runs of\n    # - _ . as one "-", see loose_name in AWK_FEED_LIB), probed the same way.\n    local loose="${name,,}"\n    loose="${loose//[_.]/-}"\n    while [[ "$loose" == *--* ]]; do loose="${loose//--/-}"; done\n    if [ -z "${VULN_EXACT_LOOKUP[$eco:$name]+x}" ] &&\n        [ -z "${VULN_RANGE_LOOKUP[$eco:$name]+x}" ] &&\n        [ -z "${VULN_EXACT_LOOKUP[*:$loose]+x}" ] &&\n        [ -z "${VULN_RANGE_LOOKUP[*:$loose]+x}" ]; then\n        return 1\n    fi\n    CHECK_ECO="$eco"\n    local result_key="${eco}:${name}@${version}"\n    local -a probe_keys=("${eco}:${name}")\n    [ "$eco" = "*" ] || probe_keys+=("*:${loose}")\n    local pk candidate lookup_key message="" found=false\n    local -a candidates\n    local -A seen_candidates=() adv_ids=()\n    local -a adv_list=()\n    local collect=true\n    [ -z "${VULN_ADVISORIES[$result_key]+x}" ] || collect=false\n\n    for pk in "${probe_keys[@]}"; do\n        IFS=\'|\' read -ra candidates <<< "${VULN_EXACT_LOOKUP[$pk]:-}"\n        for candidate in "${candidates[@]}"; do\n            [ -n "$candidate" ] || continue\n            lookup_key="${pk}@${candidate}"\n            [ -z "${seen_candidates[$lookup_key]+x}" ] || continue\n            seen_candidates["$lookup_key"]=1\n            if version_matches_vulnerable "$version" "$candidate"; then\n                if [ "$found" = false ]; then\n                    if [ "$version" = "$candidate" ]; then\n                        message="(vulnerable)"\n                    else\n                        message="(vulnerable - pre-release of $candidate)"\n                    fi\n                fi\n                found=true\n                if [ "$collect" = true ]; then\n                    record_matching_advisories "$lookup_key"\n                fi\n            fi\n        done\n\n        # Newlines separate complete ranges, preserving OR (||) expressions.\n        while IFS= read -r candidate; do\n            [ -n "$candidate" ] || continue\n            lookup_key="${pk}:${candidate}"\n            [ -z "${seen_candidates[$lookup_key]+x}" ] || continue\n            seen_candidates["$lookup_key"]=1\n            if version_in_range "$version" "$candidate"; then\n                if [ "$found" = false ]; then\n                    message="(vulnerable - matches range: $candidate)"\n                fi\n                found=true\n                if [ "$collect" = true ]; then\n                    record_matching_advisories "$lookup_key"\n                fi\n            fi\n        done <<< "${VULN_RANGE_LOOKUP[$pk]:-}"\n    done\n\n    if [ "$found" = true ]; then\n        [ "$collect" = false ] || finalize_advisories "$result_key"\n        echo -e "${RED}\u26A0\uFE0F  [$source] $name@$version $message${NC}"\n        FOUND_VULNERABLE=1\n        VULNERABLE_PACKAGES+=("$source|$eco|$name@$version")\n        return 0\n    fi\n    return 1\n}\nanalyze_package_lock() {\n    local lockfile="$1"\n    local eco="${2:-npm}"\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n    local packages\n\n    # Read the packages map (v2/v3) or recursive dependencies tree (v1).\n    # Structural records keep JSON whitespace and property order irrelevant.\n    packages=$(set -o pipefail; json_structural_lines "$lockfile" | awk \'\n    function key(line) {\n        sub(/^[[:space:]]*"/, "", line)\n        sub(/"[[:space:]]*:.*/, "", line)\n        gsub(/\\\\\\//, "/", line)\n        return line\n    }\n    function value(line) {\n        sub(/^[[:space:]]*"[^"]*"[[:space:]]*:[[:space:]]*"/, "", line)\n        sub(/"[[:space:]]*$/, "", line)\n        gsub(/\\\\\\//, "/", line)\n        return line\n    }\n    {\n        line = $0\n        gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)\n        if (line ~ /[\\{\\[]$/) {\n            field = key(line)\n            parent = kind[depth]\n            depth++\n            kind[depth] = "other"\n            names[depth] = versions[depth] = ""\n            linked[depth] = 0\n            if (depth == 2 && field == "packages") {\n                kind[depth] = "packages"\n                have_packages = 1\n            } else if (field == "dependencies" && (depth == 2 || parent == "legacy")) {\n                kind[depth] = "dependencies"\n            } else if (parent == "packages" && field ~ /(^|\\/)node_modules\\//) {\n                kind[depth] = "modern"\n                sub(/^.*node_modules\\//, "", field)\n                names[depth] = field\n            } else if (parent == "dependencies") {\n                kind[depth] = "legacy"\n                names[depth] = field\n            }\n            next\n        }\n        if (line == "}" || line == "]") {\n            if (names[depth] != "" && versions[depth] != "" && !linked[depth]) {\n                name = names[depth]; ver = versions[depth]\n                if (ver ~ /^npm:/) {\n                    sub(/^npm:/, "", ver)\n                    if (match(ver, /@[^@]+$/)) {\n                        name = substr(ver, 1, RSTART - 1)\n                        ver = substr(ver, RSTART + 1)\n                    }\n                }\n                if (kind[depth] == "modern") modern[name "|" ver] = 1\n                else if (kind[depth] == "legacy") legacy[name "|" ver] = 1\n            }\n            depth--\n            next\n        }\n        if (kind[depth] == "modern" || kind[depth] == "legacy") {\n            if (line ~ /^"version"[[:space:]]*:[[:space:]]*"/) versions[depth] = value(line)\n            else if (line ~ /^"name"[[:space:]]*:[[:space:]]*"/) names[depth] = value(line)\n            else if (line ~ /^"link"[[:space:]]*:[[:space:]]*true/) linked[depth] = 1\n        }\n    }\n    END {\n        if (have_packages) { for (entry in modern) print entry }\n        else { for (entry in legacy) print entry }\n    }\' | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    if [ "${#VULNERABLE_PACKAGES[@]}" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Function to analyze a yarn.lock file\n# Optimized: uses awk for batch extraction (POSIX-compatible)\n# Supports both Yarn Classic (v1) and Yarn Berry (v2+) formats.\n# An optional third argument is the file to read, findings being reported\n# against the first (bun.lockb printed as a yarn v1 lockfile).\nanalyze_yarn_lock() {\n    local lockfile="$1"\n    local eco="${2:-npm}"\n    local lock_text="${3:-$1}"\n\n    # Track vulnerabilities found in this file\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    # Use awk to extract all packages in one pass (POSIX-compatible)\n    local packages\n    packages=$(set -o pipefail; awk \'\n    # Package name of one yarn descriptor ("name@range", "@scope/name@range").\n    # An npm alias "alias@npm:real@^1" installs "real", so return that.\n    function spec_name(spec,   at, name, rest) {\n        at = index(substr(spec, 2), "@")\n        if (at == 0) return ""\n        name = substr(spec, 1, at)\n        rest = substr(spec, at + 2)\n        if (rest ~ /^npm:/) {\n            rest = substr(rest, 5)\n            at = index(substr(rest, 2), "@")\n            if (at > 0) name = substr(rest, 1, at)\n        }\n        return name\n    }\n    function flush() {\n        if (pkg != "" && ver != "" && ver !~ /^(workspace|file|link|npm|portal|patch|exec):/ && ver != "0.0.0-use.local")\n            print pkg "|" ver\n        pkg = ver = indent = ""\n    }\n    { sub(/\\r$/, "") }\n    # Block header: one or more comma-separated descriptors ending in ":".\n    /^[^[:space:]#].*:$/ {\n        flush()\n        line = $0\n        sub(/:$/, "", line)\n        gsub(/"/, "", line)\n        sub(/,.*/, "", line)\n        gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)\n        if (line != "__metadata") pkg = spec_name(line)\n        next\n    }\n    # The first property line sets the indentation of the entry fields: a\n    # dependency named "version" sits deeper, under dependencies:.\n    pkg != "" && indent == "" && match($0, /^[[:space:]]+[^[:space:]]/) { indent = substr($0, 1, RLENGTH - 1) }\n    # Classic: version "x.y.z"   Berry: version: x.y.z\n    /^[[:space:]]+version[[:space:]:]/ && pkg != "" && ver == "" && substr($0, 1, length(indent) + 1) == indent "v" {\n        line = $0\n        sub(/^[[:space:]]+version[[:space:]:]+/, "", line)\n        gsub(/"/, "", line)\n        gsub(/[[:space:]].*/, "", line)\n        ver = line\n        next\n    }\n    # Berry records the installed package itself: resolution: "real@npm:1.2.3"\n    /^[[:space:]]+resolution:[[:space:]]/ && pkg != "" {\n        line = $0\n        sub(/^[[:space:]]+resolution:[[:space:]]+/, "", line)\n        gsub(/"/, "", line)\n        at = index(substr(line, 2), "@")\n        if (at > 0 && substr(line, at + 2) ~ /^npm:/) pkg = substr(line, 1, at)\n        next\n    }\n    END { flush() }\n    \' "$lock_text" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    # Process extracted packages\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    # Check if vulnerabilities were found in this file\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Function to analyze a pnpm-lock.yaml file\n# Optimized: unified awk extraction for both formats (POSIX-compatible)\nanalyze_pnpm_lock() {\n    local lockfile="$1"\n    local eco="${2:-npm}"\n\n    # Track vulnerabilities found in this file\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    # Use awk to extract all packages in one pass (POSIX-compatible)\n    local packages\n    packages=$(set -o pipefail; awk \'\n    BEGIN { in_packages=0 }\n    /^packages:/ { in_packages=1; next }\n    /^[a-zA-Z]/ && !/^[[:space:]]/ && in_packages { in_packages=0 }\n    in_packages {\n        line = $0\n        # A package installed from a tarball URL or git names no version in\n        # its key ("xlsx@https://...", or before pnpm 9 a host path such as\n        # "github.com/owner/repo/<sha>" without even the name): pnpm records\n        # them in the name: and version: fields of the block.\n        if (want_fields && line ~ /^    (name|version):[[:space:]]*[^[:space:]]/) {\n            value = line\n            sub(/^    [a-z]+:[[:space:]]*/, "", value)\n            gsub(/[\\047"[:space:]]/, "", value)\n            if (line ~ /^    name:/) field_name = value\n            else field_version = value\n            if (field_name != "" && field_version != "") {\n                print field_name "|" field_version\n                want_fields = 0\n            }\n            next\n        }\n        # Only package-map keys, never nested dependency metadata.\n        if (line !~ /^  [^[:space:]].*:[[:space:]]*$/) next\n        want_fields = 0; field_name = ""; field_version = ""\n        # Remove leading whitespace\n        gsub(/^[[:space:]]+/, "", line)\n        # Remove trailing colon\n        gsub(/:[[:space:]]*$/, "", line)\n        # Remove surrounding quotes (single or double)\n        gsub(/^[\\047"]/, "", line)\n        gsub(/[\\047"]$/, "", line)\n        # Remove leading slash (old format)\n        gsub(/^\\//, "", line)\n\n        # Peer suffixes identify resolutions of this same installed version.\n        sub(/\\(.*/, "", line)\n        # pnpm <=7 uses /name/version, with optional _peer context. The\n        # trailing segment must be a version: "@scope/3d-lib@1.0.0" is the\n        # modern format with a name that merely starts with a digit.\n        if (match(line, /\\/[0-9][^\\/]*$/)) {\n            seg = substr(line, RSTART + 1)\n            if (seg ~ /^[0-9]+\\.[0-9]+[^@]*(_|$)/) {\n                pkg_name = substr(line, 1, RSTART - 1)\n                version = seg\n                sub(/_.*/, "", version)\n                print pkg_name "|" version\n                next\n            }\n        }\n\n        # Remote tarball or git source: the version follows in the block.\n        at = index(substr(line, 2), "@")\n        if (at > 0 && substr(line, at + 2) ~ /^(https?:|git\\+|git:|github:)/) {\n            want_fields = 1\n            field_name = substr(line, 1, at)\n            next\n        }\n\n        # name@version, split at the first "@" after a leading scope marker.\n        if (at > 0 && substr(line, at + 2) ~ /^[0-9]/) {\n            print substr(line, 1, at) "|" substr(line, at + 2)\n            next\n        }\n\n        # The key names no version: read the name: and version: fields.\n        want_fields = 1\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    # Process extracted packages\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    # Check if vulnerabilities were found in this file\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# bun.lockb is binary: `bun <file>` prints it as a yarn v1 lockfile (bun\n# 1.1 to 1.4 at least). Convert every discovered bun.lockb once, before the\n# feeds are pre-filtered on the project\'s names, into BUN_LOCKB_TEXT. bun runs\n# from an empty directory so no project bunfig.toml applies. A bun.lockb that\n# cannot be converted is reported as not scanned and makes the scan\n# incomplete; one beside a bun.lock is skipped (bun uses bun.lock).\nprepare_bun_lockbs() {\n    case "$LOCKFILES" in *bun.lockb*) ;; *) return 0 ;; esac\n    local lf abs text neutral="" reason\n    while IFS= read -r lf; do\n        [ "${lf##*/}" = bun.lockb ] && [ -r "$lf" ] || continue\n        [ ! -f "${lf%/*}/bun.lock" ] || continue\n        reason=""\n        if ! command -v bun >/dev/null 2>&1; then\n            reason="bun.lockb is binary and bun is not installed to read it"\n        else\n            case "$lf" in /*) abs="$lf" ;; *) abs="$PWD/$lf" ;; esac\n            if [ -z "$neutral" ]; then\n                neutral=$(mktemp -d) && register_temp_dir "$neutral" || neutral="/"\n            fi\n            if text=$(mktemp); then\n                register_temp_file "$text"\n                if (cd "$neutral" && bun "$abs") > "$text" 2>/dev/null && grep -q \'^# yarn lockfile v1\' "$text"; then\n                    BUN_LOCKB_TEXT["$lf"]="$text"\n                else\n                    reason="bun could not print it as a yarn lockfile"\n                fi\n            else\n                reason="no temporary file for its text form"\n            fi\n        fi\n        if [ -n "$reason" ]; then\n            UNSUPPORTED_FILES+=("$lf")\n            INCOMPLETE_REASONS+=("$lf was not scanned: $reason")\n        fi\n    done <<< "$LOCKFILES"\n}\n\n# Function to analyze a bun.lockb file through its text form (see\n# prepare_bun_lockbs).\nanalyze_bun_lockb() {\n    local lockfile="$1" eco="${2:-npm}"\n    if [ -n "${BUN_LOCKB_TEXT[$lockfile]+x}" ]; then\n        analyze_yarn_lock "$lockfile" "$eco" "${BUN_LOCKB_TEXT[$lockfile]}"\n        return 0\n    fi\n    # Reported here: no "no package could be read" warning on top.\n    LOCKFILE_SKIPPED=1\n    if [ -f "${lockfile%/*}/bun.lock" ]; then\n        echo "   \u23E9 [$lockfile] Skipped: bun uses the bun.lock beside it"\n    elif ! command -v bun >/dev/null 2>&1; then\n        echo -e "${YELLOW}\u26A0\uFE0F  [$lockfile] Not scanned: bun.lockb is binary; install bun (https://bun.sh) to read it, or run bun install --save-text-lockfile to write bun.lock${NC}"\n    else\n        echo -e "${YELLOW}\u26A0\uFE0F  [$lockfile] Not scanned: bun could not print it as a yarn lockfile${NC}"\n    fi\n}\n\n# Function to analyze a bun.lock file\n# Optimized: uses awk for batch extraction (POSIX-compatible)\nanalyze_bun_lock() {\n    local lockfile="$1"\n    local eco="${2:-npm}"\n\n    # Track vulnerabilities found in this file\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    # Use awk to extract all packages in one pass (POSIX-compatible)\n    local packages\n    packages=$(set -o pipefail; awk \'\n    { sub(/\\r$/, "") }\n    # Top-level keys sit at a two-space indent; only "packages" holds\n    # resolved versions ("workspaces" lists the requested specs, e.g. "2").\n    /^  "[^"]+"[[:space:]]*:/ {\n        section = $0\n        sub(/^  "/, "", section)\n        sub(/".*/, "", section)\n    }\n    section != "packages" { next }\n    # Remote tarball: ["pkg@https://.../<base>-<version>.tgz", ...]. bun\n    # records no version, so read it from the file name; skip it otherwise.\n    match($0, /\\["[^"]+@https?:[^"]*"/) {\n        temp = substr($0, RSTART + 2, RLENGTH - 3)\n        idx = index(substr(temp, 2), "@")\n        pkg_name = substr(temp, 1, idx)\n        file = substr(temp, idx + 2)\n        sub(/[?#].*/, "", file)\n        sub(/.*\\//, "", file)\n        sub(/\\.(tgz|tar\\.gz)$/, "", file)\n        base = pkg_name\n        sub(/.*\\//, "", base)\n        if (substr(file, 1, length(base) + 1) == base "-") {\n            version = substr(file, length(base) + 2)\n            if (version ~ /^[0-9]/) print pkg_name "|" version\n        }\n        next\n    }\n    # Package entries: "key": ["pkg@version", ...]. Only the first element of\n    # an entry names the installed version: the dependencies and\n    # peerDependencies objects that follow it list requested specs\n    # ("minimist": "0.0.8" under mkdirp), never installed versions.\n    match($0, /^[[:space:]]*"[^"]+"[[:space:]]*:[[:space:]]*\\["[^"]+@[0-9][^"]*"/) {\n        temp = substr($0, RSTART, RLENGTH)\n        sub(/^.*\\["/, "", temp)\n        sub(/"$/, "", temp)\n        # Split at last @\n        idx = 0\n        for (i=length(temp); i>0; i--) {\n            if (substr(temp, i, 1) == "@") { idx = i; break }\n        }\n        if (idx > 1) print substr(temp, 1, idx-1) "|" substr(temp, idx+1)\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    # Process extracted packages\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    # Check if vulnerabilities were found in this file\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Function to analyze a deno.lock file\n# Optimized: uses awk for batch extraction (POSIX-compatible)\nanalyze_deno_lock() {\n    local lockfile="$1"\n    local eco="${2:-npm}"\n\n    # Track vulnerabilities found in this file\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    # Only the keys of the npm package map name installed npm packages:\n    # "npm" (lockfile v4/v5), "packages"."npm" (v3) and "npm"."packages" (v2).\n    # jsr packages, specifiers and remote URLs sit in sibling sections and\n    # are not npm packages. json_structural_lines makes the layout (pretty or\n    # compact) irrelevant: an object opens at the end of its record.\n    local packages\n    packages=$(set -o pipefail; json_structural_lines "$lockfile" 2>/dev/null | awk \'\n    {\n        rec = $0\n        sub(/[[:space:]]+$/, "", rec)\n        if (rec == "}" || rec == "]") { if (depth > 0) depth--; next }\n        last = substr(rec, length(rec))\n        if (last != "{" && last != "[") next\n        key = ""\n        if (match(rec, /^[[:space:]]*"[^"]*"[[:space:]]*:/)) {\n            key = substr(rec, RSTART, RLENGTH)\n            sub(/^[[:space:]]*"/, "", key)\n            sub(/"[[:space:]]*:$/, "", key)\n        }\n        in_npm = (depth == 2 && stack[2] == "npm") ||\n            (depth == 3 && stack[2] == "packages" && stack[3] == "npm") ||\n            (depth == 3 && stack[2] == "npm" && stack[3] == "packages")\n        # Name/version split at the first "@" after the scope marker.\n        # Package names may contain "_" (string_decoder): only the\n        # version carries the "_peer@x" suffix, so strip it there.\n        at_idx = index(substr(key, 2), "@")\n        if (in_npm && last == "{" && at_idx > 0) {\n            pkg_name = substr(key, 1, at_idx)\n            version = substr(key, at_idx + 2)\n            sub(/_.*/, "", version)\n            if (version ~ /^[0-9]/) print pkg_name "|" version\n        }\n        stack[++depth] = key\n    }\n    \' | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    # Process extracted packages\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    # Check if vulnerabilities were found in this file\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Export vulnerabilities to JSON format\n# Output includes package name, version, severity, GHSA, CVE, and source\n# ============================================================================\n# Ecosystem registry \u2014 single source of truth for lockfile discovery/dispatch.\n#\n# Each entry: "basename|purl-type|parser-function|type-alias"\n#   basename        exact lockfile filename matched with `find -name`\n#   purl-type       ecosystem namespace passed to check_vulnerability and used\n#                   to resolve per-ecosystem default feeds (ghsa-<eco>.purl)\n#   parser-function analyzer invoked as: <fn> <lockfile> <purl-type>\n#   type-alias      user-facing name for --lockfile-types / --ecosystems\n#\n# Support for a new ecosystem is added by APPENDING one line here (plus the\n# matching parser file). Keep the npm rows first so the derived find-pattern\n# order stays byte-identical to the legacy hardcoded list.\n#\n# GitHub Actions is discovered by PATH (.github/workflows/*.yml|*.yaml), not by\n# a fixed lockfile basename, so it is declared in the parallel\n# PATH_ECOSYSTEM_REGISTRY below \u2014 NOT as a row in this table, whose derivations\n# all assume a fixed filename (find `-name`, basename dispatch, and the GitHub\n# code-search filename list). This file is the ONE place both registries live;\n# discover_project_files and the main() dispatch loop special-case path entries\n# via path_ecosystem_match (parser: src/50-ecosystems/60-actions.sh).\n# ============================================================================\nECOSYSTEM_REGISTRY=(\n    "package-lock.json|npm|analyze_package_lock|npm"\n    "npm-shrinkwrap.json|npm|analyze_package_lock|npm"\n    "yarn.lock|npm|analyze_yarn_lock|yarn"\n    "pnpm-lock.yaml|npm|analyze_pnpm_lock|pnpm"\n    "bun.lock|npm|analyze_bun_lock|bun"\n    "bun.lockb|npm|analyze_bun_lockb|bun"\n    "deno.lock|npm|analyze_deno_lock|deno"\n    "Cargo.lock|cargo|analyze_toml_pkg_lock|rust"\n    "go.sum|golang|analyze_go_sum|go"\n    "go.mod|golang|analyze_go_mod|go"\n    "requirements.txt|pypi|analyze_requirements_txt|python"\n    "poetry.lock|pypi|analyze_toml_pkg_lock|python"\n    "uv.lock|pypi|analyze_toml_pkg_lock|python"\n    "pdm.lock|pypi|analyze_toml_pkg_lock|python"\n    "Pipfile.lock|pypi|analyze_pipfile_lock|python"\n    "Gemfile.lock|gem|analyze_gemfile_lock|ruby"\n    "composer.lock|composer|analyze_composer_lock|php"\n    "gradle.lockfile|maven|analyze_gradle_lockfile|maven"\n    "pom.xml|maven|analyze_pom_xml|maven"\n    "packages.lock.json|nuget|analyze_nuget_lock|nuget"\n    "pubspec.lock|pub|analyze_pubspec_lock|dart"\n    "mix.lock|hex|analyze_mix_lock|hex"\n    "Package.resolved|swift|analyze_package_resolved|swift"\n)\n\n# ============================================================================\n# Path-discovered ecosystems \u2014 the parallel to ECOSYSTEM_REGISTRY for\n# ecosystems selected by a directory PATH pattern or a filename glob instead of\n# a fixed lockfile basename. GitHub Actions workflow YAML lives at a well-known\n# path (.github/workflows/*.yml|*.yaml) under ARBITRARY filenames, and pip\n# projects split pins into requirements-*.txt or requirements/*.txt, so `find\n# -name <basename>` cannot select them and `basename` cannot dispatch them. Both the find-args\n# builder and the dispatcher special-case these entries (see discover_project_files\n# and the analysis loop in src/90-main.sh); path_ecosystem_match() below is the\n# single resolver they share.\n#\n# Each entry: "path-glob|name-globs|purl-type|parser-function|type-alias"\n#   path-glob        find -path pattern selecting the containing directory\n#   name-globs       comma-separated -name patterns (OR-ed) for the filename\n#   purl-type        ecosystem namespace (as in ECOSYSTEM_REGISTRY)\n#   parser-function  analyzer invoked as: <fn> <file> <purl-type>\n#   type-alias       user-facing --lockfile-types / --ecosystems name\n#\n# NOTE: path ecosystems are deliberately absent from ecosystem_scan_filenames()\n# (the GitHub org-scan search) \u2014 matching arbitrary-named workflow YAML across a\n# whole repo tree via the code-search API is too noisy \u2014 so GitHub org scanning\n# does not fetch workflow files. This is a documented limitation.\nPATH_ECOSYSTEM_REGISTRY=(\n    "*/.github/workflows/*|*.yml,*.yaml|githubactions|analyze_github_workflow|actions"\n    "*|requirements-*.txt,requirements_*.txt,*-requirements.txt,*_requirements.txt,constraints.txt,constraints-*.txt|pypi|analyze_requirements_txt|python"\n    "*|*-gradle.lockfile|maven|analyze_gradle_lockfile|maven"\n    "*/requirements/*|*.txt|pypi|analyze_requirements_txt|python"\n)\n\n# Resolve a discovered file to its path-ecosystem. Echoes "parser|eco|alias"\n# for the FIRST PATH_ECOSYSTEM_REGISTRY entry whose path-glob matches $1 and one\n# of whose name-globs matches its basename; returns non-zero with no output when\n# nothing matches. Shared by the detection loop and the dispatcher so a workflow\n# file routes to its analyzer without a basename key. `case` patterns are used\n# (not filesystem globbing): the name-globs are read via IFS to avoid pathname\n# expansion, and `$glob`/`$path_glob` act as pattern metacharacters in `case`.\npath_ecosystem_match() {\n    # NB: separate declarations \u2014 `local file=.. base=${file##*/}` would expand\n    # base against file\'s OUTER value (bash evaluates all `local` args before\n    # assigning), yielding an empty basename.\n    local file="$1"\n    local base="${file##*/}"\n    local entry path_glob name_globs eco parser alias glob\n    local -a globs\n    for entry in "${PATH_ECOSYSTEM_REGISTRY[@]}"; do\n        IFS=\'|\' read -r path_glob name_globs eco parser alias <<< "$entry"\n        # SC2254: $path_glob is INTENTIONALLY unquoted so it acts as a glob\n        # pattern (e.g. */.github/workflows/*), not a literal string.\n        # shellcheck disable=SC2254\n        case "$file" in\n            $path_glob) ;;\n            *) continue ;;\n        esac\n        IFS=\',\' read -ra globs <<< "$name_globs"\n        for glob in "${globs[@]}"; do\n            # SC2254: $glob is INTENTIONALLY unquoted so *.yml / *.yaml match as\n            # patterns rather than literal filenames.\n            # shellcheck disable=SC2254\n            case "$base" in\n                $glob) printf \'%s|%s|%s\\n\' "$parser" "$eco" "$alias"; return 0 ;;\n            esac\n        done\n    done\n    return 1\n}\n\n# Derive the per-basename lookup tables from ECOSYSTEM_REGISTRY. Called once\n# near the top of main(). Fills LOCKFILE_PARSER / LOCKFILE_ECO\n# (keyed by basename) and KNOWN_LOCKFILE_ALIASES (space-separated unique list).\nbuild_ecosystem_tables() {\n    LOCKFILE_PARSER=()\n    LOCKFILE_ECO=()\n    KNOWN_LOCKFILE_ALIASES=""\n\n    local entry basename eco parser alias\n    for entry in "${ECOSYSTEM_REGISTRY[@]}"; do\n        IFS=\'|\' read -r basename eco parser alias <<< "$entry"\n        LOCKFILE_PARSER["$basename"]="$parser"\n        LOCKFILE_ECO["$basename"]="$eco"\n\n        # Append alias to KNOWN_LOCKFILE_ALIASES only if not already present\n        case " $KNOWN_LOCKFILE_ALIASES " in\n            *" $alias "*) ;;\n            *) KNOWN_LOCKFILE_ALIASES="${KNOWN_LOCKFILE_ALIASES:+$KNOWN_LOCKFILE_ALIASES }$alias" ;;\n        esac\n    done\n\n    # Path-discovered ecosystems contribute their type-alias to the known list\n    # too (so --lockfile-types actions and --ecosystems actions validate), but\n    # NO basename rows in the LOCKFILE_* maps \u2014 they dispatch by path via\n    # path_ecosystem_match(), not by a basename lookup.\n    local pglob nglobs\n    for entry in "${PATH_ECOSYSTEM_REGISTRY[@]}"; do\n        IFS=\'|\' read -r pglob nglobs eco parser alias <<< "$entry"\n        case " $KNOWN_LOCKFILE_ALIASES " in\n            *" $alias "*) ;;\n            *) KNOWN_LOCKFILE_ALIASES="${KNOWN_LOCKFILE_ALIASES:+$KNOWN_LOCKFILE_ALIASES }$alias" ;;\n        esac\n    done\n}\n\n# Filenames GitHub discovery should fetch: package.json (scanned but NOT a\n# registry row) followed by every registry basename, in registry order.\n# Space-separated (filenames contain no spaces).\necosystem_scan_filenames() {\n    local names="package.json" entry\n    for entry in "${ECOSYSTEM_REGISTRY[@]}"; do\n        names="$names ${entry%%|*}"\n    done\n    printf \'%s\' "$names"\n}\n\n# Map a --ecosystems / --lockfile-types token to a purl type. Registry aliases\n# resolve to their purl-type; anything else passes through unchanged (callers\n# validate the result separately).\necosystem_alias_to_purl() {\n    local token="$1" entry basename eco parser alias pglob nglobs\n    for entry in "${ECOSYSTEM_REGISTRY[@]}"; do\n        IFS=\'|\' read -r basename eco parser alias <<< "$entry"\n        if [ "$token" = "$alias" ]; then\n            printf \'%s\\n\' "$eco"\n            return 0\n        fi\n    done\n    # Path-discovered ecosystems (e.g. actions -> githubactions).\n    for entry in "${PATH_ECOSYSTEM_REGISTRY[@]}"; do\n        IFS=\'|\' read -r pglob nglobs eco parser alias <<< "$entry"\n        if [ "$token" = "$alias" ]; then\n            printf \'%s\\n\' "$eco"\n            return 0\n        fi\n    done\n    printf \'%s\\n\' "$token"\n}\n\n# Default feed filename for a (feed, eco) pair.\n#   npm  -> ghsa.purl / osv.purl        (legacy names, unchanged)\n#   else -> ghsa-<eco>.purl / osv-<eco>.purl\ndefault_feed_filename() {\n    local feed="$1" eco="$2"\n    if [ "$eco" = "npm" ]; then\n        printf \'%s.purl\\n\' "$feed"\n    else\n        printf \'%s-%s.purl\\n\' "$feed" "$eco"\n    fi\n}\n# Python / PyPI dependency parsers.\n#\n# Registered lockfiles (see 01-registry.sh):\n#   requirements.txt, requirements-*.txt, requirements/*.txt\n#                    -> analyze_requirements_txt   (exact == pins only)\n#   poetry.lock / uv.lock / pdm.lock -> analyze_toml_pkg_lock (shared TOML)\n#   Pipfile.lock     -> analyze_pipfile_lock        (JSON default+develop)\n#\n# CRITICAL: package names are compared PEP 503-normalized on BOTH sides. The\n# feeds emit normalized names (lowercase; runs of - _ . collapsed to a single\n# \'-\'); every pypi parser normalizes the names it extracts the same way via\n# _pypi_normalize_name so scanned names line up with advisory names.\n\n# PEP 503 normalize a package name into the global PEP503_NAME (no subshell):\n#   lowercase, then collapse every run of - _ . to a single \'-\'.\n# e.g. Django_REST-framework -> django-rest-framework, Flask..SQL -> flask-sql.\n_pypi_normalize_name() {\n    local n="${1,,}"\n    n="${n//[-_.]/-}"                    # each separator char -> \'-\'\n    while [[ "$n" == *--* ]]; do          # collapse runs of \'-\' into one\n        n="${n//--/-}"\n    done\n    PEP503_NAME="$n"\n}\n\n# Parse a requirements.txt: ONLY fully-pinned exact requirements (name==version,\n# also name[extra1,extra2]==version with extras stripped). Everything else is\n# skipped on purpose:\n#   * inline comments (# ...) and PEP 508 env markers (; python_version < "3.8")\n#     are stripped before matching;\n#   * -r / -c includes, -e / URL / VCS / path installs, and option lines\n#     (--hash=..., --index-url, ...) are skipped (any line starting with \'-\'\n#     or containing a scheme://);\n#   * backslash continuations are joined before comments/options are stripped;\n#   * requirements using any operator other than \'==\' (>=, <=, ~=, !=, ===, >,\n#     <) are skipped \u2014 a range is not an installed version \u2014 and so are\n#     wildcard pins such as ==1.0.*.\n# Extracted names are PEP 503-normalized.\nanalyze_requirements_txt() {\n    local lockfile="$1"\n    local eco="${2:-pypi}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    # A UTF-8 byte order mark is an encoding marker, not part of the first name.\n    NR == 1 && substr($0, 1, 3) == "\\357\\273\\277" { $0 = substr($0, 4) }\n    {\n        physical = $0\n        sub(/\\r$/, "", physical)\n        # pip drops comment lines before joining: a comment ending in "\\"\n        # does not continue onto the next requirement.\n        if (physical ~ /^[[:space:]]*#/) physical = ""\n        # pip joins physical lines without inserting whitespace. In particular\n        # a pin may be followed by several --hash options on continued lines.\n        if (physical ~ /\\\\$/) {\n            sub(/\\\\$/, "", physical)\n            pending = pending physical\n            next\n        }\n        requirement(pending physical)\n        pending = ""\n    }\n    # A continuation on the last line still ends that requirement.\n    END { if (pending != "") requirement(pending) }\n    function requirement(line,   eq, name, ver, br) {\n        sub(/[[:space:]]*#.*$/, "", line)          # strip inline/full comment\n        sub(/;.*$/, "", line)                       # strip PEP 508 env marker\n        gsub(/^[[:space:]]+/, "", line)             # trim\n        gsub(/[[:space:]]+$/, "", line)\n        if (line == "") return\n        if (line ~ /^-/) return                       # -r/-c/-e/--hash/--index-url\n        if (line ~ /:\\/\\//) return                    # scheme:// (URL/VCS install)\n        gsub(/[[:space:]]*==[[:space:]]*/, "==", line)  # tolerate spaced pins\n\n        # Exact pin only: name[extras]==version, no other operator. The name\n        # char class excludes < > ! ~ =, so >=, <=, ~=, != cannot precede the\n        # ==; the [^=...] after == rejects === and operator-led versions.\n        if (line !~ /^[A-Za-z0-9._-]+(\\[[^]]*\\])?==[^=<>!~ ]/) return\n\n        eq = index(line, "==")\n        name = substr(line, 1, eq - 1)\n        ver  = substr(line, eq + 2)\n        br = index(name, "[")                       # strip extras\n        if (br > 0) name = substr(name, 1, br - 1)\n        sub(/[[:space:]].*$/, "", ver)              # drop any trailing tokens\n        if (ver ~ /\\*/) return                        # ==1.0.* is a range, not a pin\n        if (name != "" && ver != "") print name "|" ver\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        _pypi_normalize_name "$pkg_name"\n        check_vulnerability "$eco" "$PEP503_NAME" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Parse a Pipfile.lock (pipenv, JSON). Packages live under the top-level\n# "default" and "develop" objects as name -> { ... "version": "==x.y.z" ... }.\n# Entries without a "==" version (e.g. VCS/editable refs pinned by git ref) are\n# skipped. Names are PEP 503-normalized. jq-free (POSIX awk state machine).\nanalyze_pipfile_lock() {\n    local lockfile="$1"\n    local eco="${2:-pypi}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; json_structural_lines "$lockfile" | awk \'\n    {\n        line = $0\n        gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)\n        if (line ~ /[\\{\\[]$/) {\n            if (depth == 1) section = (line ~ /^"(default|develop)"[[:space:]]*:/)\n            if (section && depth == 2 && line ~ /^"/) {\n                pkg = line\n                sub(/^"/, "", pkg)\n                sub(/".*/, "", pkg)\n            }\n            depth++\n        } else if (line == "}" || line == "]") {\n            depth--\n            if (depth == 2) pkg = ""\n            if (depth == 1) section = 0\n        } else if (section && depth == 3 && pkg != "" && line ~ /^"version"[[:space:]]*:[[:space:]]*"==/) {\n            sub(/^"version"[[:space:]]*:[[:space:]]*"==/, "", line)\n            sub(/".*/, "", line)\n            if (line != "") print pkg "|" line\n        }\n    }\n    \' | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        _pypi_normalize_name "$pkg_name"\n        check_vulnerability "$eco" "$PEP503_NAME" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# Go module dependency parsers.\n#\n# Two registry rows feed these:\n#   go.sum -> analyze_go_sum   (authoritative: the full transitive build list)\n#   go.mod -> analyze_go_mod   (fallback ONLY when no go.sum sits beside it)\n#\n# Canonical package identity is the full, case-sensitive module path (matching\n# the golang feed emission, e.g. pkg:golang/golang.org/x/text@...). Versions are\n# normalized to bare semver (leading `v` stripped) so exact-version and range\n# matching line up with the feeds.\n\n# Parse a go.sum file. Each module contributes up to two lines:\n#   <module> <version> h1:<hash>\n#   <module> <version>/go.mod h1:<hash>\n# The `/go.mod` lines duplicate the module@version pair, so they are skipped.\n# go.sum also !-escapes uppercase letters in module paths\n# (github.com/!burnt!sushi/toml == github.com/BurntSushi/toml); those are decoded\n# back before matching.\nanalyze_go_sum() {\n    local lockfile="$1"\n    local eco="${2:-golang}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    # Decode go.sum !-escaping: "!x" -> uppercase X (module paths only).\n    function decode_bang(s,   out, i, c, n) {\n        out = ""\n        n = length(s)\n        for (i = 1; i <= n; i++) {\n            c = substr(s, i, 1)\n            if (c == "!" && i < n) {\n                i++\n                out = out toupper(substr(s, i, 1))\n            } else {\n                out = out c\n            }\n        }\n        return out\n    }\n    NR == 1 && substr($0, 1, 3) == "\\357\\273\\277" { $0 = substr($0, 4) }\n    {\n        if ($0 ~ /^[[:space:]]*$/) next     # blank lines\n        mod = $1\n        ver = $2\n        if (mod == "" || ver == "") next\n        if (ver ~ /\\/go\\.mod$/) next        # skip duplicate /go.mod entries\n        sub(/^v/, "", ver)                  # normalize to bare semver\n        mod = decode_bang(mod)\n        print mod "|" ver\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Parse a go.mod file. FALLBACK ONLY: when a go.sum exists next to this go.mod,\n# analyze_go_sum already covers the (larger, transitive) build list, so bail out\n# silently to avoid double reporting.\n#\n# Handles both require forms:\n#   require mod vX.Y.Z\n#   require (\n#       mod vX.Y.Z\n#       mod vX.Y.Z // indirect\n#   )\n# `// ...` comments are stripped; module/go/toolchain/replace/exclude directives\n# are ignored. go.mod module paths are NOT !-escaped (unlike go.sum).\nanalyze_go_mod() {\n    local lockfile="$1"\n    local eco="${2:-golang}"\n\n    # If a go.sum sits beside this go.mod, it is authoritative \u2014 do nothing.\n    local godir="${lockfile%/*}"\n    [ "$godir" = "$lockfile" ] && godir="."\n    if [ -f "$godir/go.sum" ]; then\n        LOCKFILE_SKIPPED=1\n        return 0\n    fi\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    # Requirements are collected first: a replace directive anywhere in the\n    # file decides which module version is actually built.\n    function add_require(line,   a, n) {\n        n = split(line, a, " ")\n        if (n >= 2) required[a[1]] = a[2]\n    }\n    # "old [version] => new [version]". A replacement without a version is a\n    # local directory: what it holds is unknown, as in go.sum (no entry).\n    function add_replace(line,   pos, a, b, na, nb, key) {\n        pos = index(line, "=>")\n        if (!pos) return\n        na = split(substr(line, 1, pos - 1), a, " ")\n        nb = split(substr(line, pos + 2), b, " ")\n        if (na < 1 || nb < 1) return\n        key = a[1] (na >= 2 ? "@" a[2] : "")\n        new_path[key] = b[1]\n        new_version[key] = (nb >= 2 ? b[2] : "")\n    }\n    NR == 1 && substr($0, 1, 3) == "\\357\\273\\277" { $0 = substr($0, 4) }\n    {\n        line = $0\n        sub(/\\/\\/.*$/, "", line)            # strip trailing // comment\n        gsub(/^[[:space:]]+/, "", line)\n        gsub(/[[:space:]]+$/, "", line)\n        if (line == "") next\n\n        if (block != "") {\n            if (line ~ /^\\)/) { block = ""; next }\n            if (block == "require") add_require(line)\n            else if (block == "replace") add_replace(line)\n            next\n        }\n\n        if (line ~ /^(require|replace|exclude|retract)[[:space:]]*\\(/) {\n            block = line\n            sub(/[[:space:]]*\\(.*$/, "", block)\n            next\n        }\n        if (line ~ /^require[[:space:]]+/) {\n            sub(/^require[[:space:]]+/, "", line)\n            add_require(line)\n        } else if (line ~ /^replace[[:space:]]+/) {\n            sub(/^replace[[:space:]]+/, "", line)\n            add_replace(line)\n        }\n        # module / go / toolchain / exclude / retract directives: ignored\n    }\n    END {\n        for (path in required) {\n            version = required[path]\n            key = path "@" version\n            if (!(key in new_path)) key = path\n            name = path\n            if (key in new_path) {\n                if (new_version[key] == "") continue\n                name = new_path[key]\n                version = new_version[key]\n            }\n            sub(/^v/, "", version)\n            print name "|" version\n        }\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Annotate the Go findings with govulncheck\'s call analysis (--go-reachability):\n# VULN_REACHABILITY["dir|golang:module@version"] is "called" when one of the\n# module\'s findings reaches a vulnerable function from the code of the Go\n# module in dir, else "not called". govulncheck runs once per go.mod directory whose go.sum or\n# go.mod has a finding; a module it says nothing about stays unannotated. In its JSON stream, the first frame\n# of a finding\'s trace is the vulnerable module, and names a function only when\n# the code calls it. A missing govulncheck or a failed run only warns: the\n# scan result never depends on it.\ngo_reachability() {\n    local vuln file eco dir dirs=""\n    for vuln in "${VULNERABLE_PACKAGES[@]}"; do\n        IFS=\'|\' read -r file eco _ <<< "$vuln"\n        [ "$eco" = golang ] || continue\n        finding_dir "$file"\n        dir="$FINDING_DIR"\n        [ -f "$dir/go.mod" ] || continue\n        case $\'\\n\'"$dirs"$\'\\n\' in *$\'\\n\'"$dir"$\'\\n\'*) ;; *) dirs+="${dirs:+$\'\\n\'}$dir" ;; esac\n    done\n    [ -n "$dirs" ] || return 0\n    if ! command -v govulncheck > /dev/null 2>&1; then\n        echo -e "${YELLOW}\u26A0\uFE0F  --go-reachability: govulncheck not found (go install golang.org/x/vuln/cmd/govulncheck@latest); Go findings are not annotated${NC}"\n        return 0\n    fi\n\n    local out err rc annotations module state\n    while IFS= read -r dir; do\n        out=$(mktemp) || return 0\n        register_temp_file "$out"\n        err=$(mktemp) || return 0\n        register_temp_file "$err"\n        echo "\u{1F50E} Checking Go reachability with govulncheck in $dir..."\n        rc=0\n        govulncheck -C "$dir" -format json ./... > "$out" 2> "$err" || rc=$?\n        # 3 means "vulnerabilities found" in text mode; JSON mode exits 0.\n        if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then\n            echo -e "${YELLOW}\u26A0\uFE0F  govulncheck failed in $dir (exit $rc): $(head -n 1 "$err"); its Go findings are not annotated${NC}"\n            continue\n        fi\n        annotations=$(json_structural_lines "$out" | awk "$AWK_FEED_LIB$AWK_JSON_PATH"\'\n        {\n            jp_step($0)\n            if (JP_EVENT == "open" && JP_PATH == "/#/finding/trace") frame = 0\n            else if (JP_EVENT == "open" && JP_PATH == "/#/finding/trace/#") frame++\n            else if (JP_EVENT == "scalar" && JP_PATH == "/#/finding/trace/#" && frame == 1) {\n                if (JP_KEY == "module") module = JP_VAL\n                else if (JP_KEY == "version") version = JP_VAL\n                else if (JP_KEY == "function" && JP_VAL != "") called = 1\n            } else if (JP_EVENT == "close" && JP_PATH == "/#/finding") {\n                if (module != "" && version != "") {\n                    sub(/^v/, "", version)\n                    key = module "@" version\n                    if (called) state[key] = "called"\n                    else if (!(key in state)) state[key] = "not called"\n                }\n                module = version = ""\n                called = 0\n            }\n        }\n        END { for (key in state) print key "|" state[key] }\n        \')\n        while IFS=\'|\' read -r module state; do\n            [ -n "$module" ] || continue\n            VULN_REACHABILITY["$dir|golang:$module"]="$state"\n        done <<< "$annotations"\n    done <<< "$dirs"\n}\n\n# Directory of a finding\'s file, in FINDING_DIR.\nfinding_dir() {\n    FINDING_DIR="${1%/*}"\n    [ "$FINDING_DIR" != "$1" ] || FINDING_DIR="."\n}\n\n# Reachability of one occurrence (file, eco:name@version) in REACHABILITY,\n# empty when govulncheck said nothing about it.\nreachability_of() {\n    finding_dir "$1"\n    REACHABILITY="${VULN_REACHABILITY[$FINDING_DIR|$2]:-}"\n}\n# Shared TOML "[[package]]" lockfile parser.\n#\n# Handles Cargo.lock (v3/v4) today; the same block shape (name = "..." /\n# version = "..." pairs inside [[package]] tables, keys in any order, plus\n# arbitrary other keys like source/checksum/dependencies to ignore) is reused\n# by poetry.lock, uv.lock and pdm.lock (registered by the Python task).\n#\n# HARDENING (subtable gap): name/version are only captured while INSIDE a\n# top-level [[package]] table \u2014 i.e. between a `[[package]]` header and the NEXT\n# `[`-prefixed header of ANY kind. Entering a subtable such as\n# [package.dependencies] / [package.extras] / [package.source] (or [metadata],\n# etc.) closes the capture window, so a dependency literally keyed `name` or\n# `version` inside a subtable can never leak a bogus pair.\n#\n# LOCAL PROJECTS: uv.lock lists the project being locked as a [[package]] with\n# source = { editable = "." } or { virtual = "." }; such entries are skipped.\n#\n# NORMALIZATION: when eco = pypi, package names are PEP 503-normalized\n# (lowercase; runs of - _ . collapsed to a single -) so they line up with the\n# normalized feed names. cargo names are left untouched.\nanalyze_toml_pkg_lock() {\n    local lockfile="$1"\n    local eco="${2:-cargo}"\n\n    # Track vulnerabilities found in this file\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    # Use awk to extract all packages in one pass (POSIX-compatible)\n    local packages\n    packages=$(set -o pipefail; awk \'\n    function emit_pkg() {\n        if (pkg_name != "" && pkg_version != "" && !local_pkg) {\n            print pkg_name "|" pkg_version\n        }\n        pkg_name = ""\n        pkg_version = ""\n        local_pkg = 0\n    }\n    # Start of a new [[package]] block: flush, then open the capture window.\n    /^[[:space:]]*\\[\\[package\\]\\][[:space:]]*$/ {\n        emit_pkg()\n        in_pkg = 1\n        next\n    }\n    # ANY other bracketed header (single-bracket subtable like\n    # [package.dependencies], [metadata], or a different [[...]] array) flushes\n    # and CLOSES the capture window until the next [[package]].\n    /^[[:space:]]*\\[/ {\n        emit_pkg()\n        in_pkg = 0\n        next\n    }\n    in_pkg && /^[[:space:]]*name[[:space:]]*=/ {\n        line = $0\n        sub(/^[[:space:]]*name[[:space:]]*=[[:space:]]*/, "", line)\n        gsub(/^[[:space:]]+/, "", line)\n        gsub(/[[:space:]]+$/, "", line)\n        gsub(/^"/, "", line)\n        gsub(/"$/, "", line)\n        pkg_name = line\n        next\n    }\n    # uv.lock records the project itself (and workspace members) with an\n    # editable or virtual source: local code, not a published release.\n    in_pkg && /^[[:space:]]*source[[:space:]]*=[[:space:]]*\\{.*(editable|virtual)[[:space:]]*=/ {\n        local_pkg = 1\n        next\n    }\n    in_pkg && /^[[:space:]]*version[[:space:]]*=/ {\n        line = $0\n        sub(/^[[:space:]]*version[[:space:]]*=[[:space:]]*/, "", line)\n        gsub(/^[[:space:]]+/, "", line)\n        gsub(/[[:space:]]+$/, "", line)\n        gsub(/^"/, "", line)\n        gsub(/"$/, "", line)\n        pkg_version = line\n        next\n    }\n    END { emit_pkg() }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    # Process extracted packages\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        # PEP 503 name normalization for pypi locks (cargo names untouched).\n        if [ "$eco" = "pypi" ]; then\n            _pypi_normalize_name "$pkg_name"\n            pkg_name="$PEP503_NAME"\n        fi\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    # Check if vulnerabilities were found in this file\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# Ruby (Bundler) dependency parser.\n#\n#   Gemfile.lock -> analyze_gemfile_lock\n#\n# Gemfile.lock shape (indentation is significant and exact):\n#   GIT / PATH / GEM     column-0 section headers, one or more of each\n#     remote: ...          2-space\n#     specs:                2-space\n#       name (version)        4-space  <- the installed package + version\n#         dep (~> x.y)           6-space <- a dependency CONSTRAINT, not a\n#                                            resolved package: skip it\n#   PLATFORMS / DEPENDENCIES / CHECKSUMS / BUNDLED WITH / RUBY VERSION  column-0\n#\n# ONLY the "GEM" section\'s "specs:" packages are resolved gems installed from\n# a rubygems source; GIT and PATH sections have the identical "specs:" shape\n# but pin a local/VCS gem instead (no rubygems version to check against\n# advisories), so they must be excluded the same way npm parsers skip `link:`\n# workspace deps. The state machine below re-evaluates on every column-0\n# (unindented) line: `in_gem` is set only while inside a literal "GEM"\n# header, and cleared by ANY other column-0 line (GIT, PATH, PLATFORMS,\n# DEPENDENCIES, CHECKSUMS, BUNDLED WITH, RUBY VERSION, or a second "GIT"/\n# "PATH" block) \u2014 so it also correctly re-opens across multiple GEM blocks\n# (multiple gem sources) without hardcoding every non-GEM header name.\n#\n# The exactly-4-space check (`^    [^ ]`) is what tells a resolved spec line\n# apart from a 6-space dependency-constraint line: a 6-space line still has\n# 4 leading spaces, but its 5th character is ALSO a space, so it fails to\n# match.\n#\n# Platform-suffixed versions (native gems, e.g. `nokogiri (1.16.5-arm64-darwin)`)\n# are stripped to the bare version: a version starting with a digit followed\n# by `-<tail>` where the tail contains a known gem-platform token (darwin,\n# linux, x86_64, aarch64, arm64, universal, java, mingw, mswin, freebsd) has\n# the `-<tail>` dropped. The token must be a WHOLE dash/underscore-delimited\n# segment (optionally trailed by digits, e.g. `mingw32`), anchored via\n# `(^|[-_])TOKEN[0-9]*([-_]|$)` \u2014 so `1.0.0-javascript` is NOT stripped just\n# because `java` is a substring of `javascript`. A real prerelease dash\n# (`1.0.0-rc1`) does not match any platform token either, so it is left alone\n# (RubyGems itself treats `-` as a prerelease separator; see compare_versions_gem).\nanalyze_gemfile_lock() {\n    local lockfile="$1"\n    local eco="${2:-gem}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    BEGIN { in_gem = 0 }\n    NR == 1 && substr($0, 1, 3) == "\\357\\273\\277" { $0 = substr($0, 4) }\n    # Column-0 (unindented) line: a new top-level section. Re-evaluate\n    # in_gem; every non-"GEM" header (and blank-adjacent noise) closes the\n    # capture window until the next literal "GEM" header.\n    /^[A-Za-z]/ {\n        if ($0 ~ /^GEM[[:space:]]*$/) { in_gem = 1 } else { in_gem = 0 }\n        next\n    }\n    !in_gem { next }\n    # Exactly-4-space "name (version)" spec line (6-space dependency\n    # constraints fail this match on purpose - see header comment).\n    /^    [^ ]/ {\n        line = $0\n        sub(/^    /, "", line)\n        paren = index(line, " (")\n        if (paren == 0) next\n        name = substr(line, 1, paren - 1)\n        rest = substr(line, paren + 2)\n        closepos = index(rest, ")")\n        if (closepos == 0) next\n        ver = substr(rest, 1, closepos - 1)\n        if (name == "" || ver == "") next\n\n        # Platform-suffix strip (see header comment).\n        if (ver ~ /^[0-9][0-9A-Za-z.]*-/) {\n            dash = index(ver, "-")\n            base_ver = substr(ver, 1, dash - 1)\n            suffix = substr(ver, dash + 1)\n            if (suffix ~ /(^|[-_])(x86_64|aarch64|arm64|universal|java|mingw|mswin|darwin|linux|freebsd)[0-9]*([-_]|$)/) {\n                ver = base_ver\n            }\n        }\n        print name "|" ver\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# PHP (Composer) dependency parser.\n#\n#   composer.lock -> analyze_composer_lock\n#\n# composer.lock is plain JSON (no jq available/allowed on the scan path), and\n# unlike package-lock.json\'s flat "node_modules/x": {...} map, its packages\n# live in TWO top-level arrays: "packages" (production) and "packages-dev"\n# (require-dev). Each array element is a package object with MANY sibling\n# keys beyond name/version (source, dist, require, require-dev, provide,\n# suggest, type, extra, autoload, notification-url, license, authors,\n# description, homepage, keywords, support, funding, time, ...), several of\n# which are themselves nested objects/arrays. Notably "authors" is an array\n# of {"name": ..., "email": ..., ...} objects, so a naive "capture name, then\n# capture the next version" state machine (as used for package-lock.json)\n# would risk a nested author\'s "name" clobbering the package name, or -\n# worse - would never be at risk of finding a stray "version" key deeper in\n# (composer.lock has no "version" key inside require/source/dist/authors/\n# support/funding), but relying on that emptily is fragile. Instead this\n# parser tracks JSON brace/bracket DEPTH precisely (one increment per `{`/`[`,\n# one decrement per `}`/`]`, quoted-string contents skipped so punctuation\n# inside URLs/descriptions/names never miscounts) so that "name"/"version"\n# are only captured when they are DIRECT fields of a package object (exactly\n# one level below the "packages"/"packages-dev" array) - any subtable\n# (source/dist/require/autoload/authors/support/funding/...) sits at least\n# one level deeper and is excluded, mirroring the TOML [[package]] parser\'s\n# subtable-gap hardening (src/50-ecosystems/20-rust.sh) but for JSON nesting\n# instead of TOML headers. The pending name/version pair is emitted the\n# instant the enclosing package object\'s closing brace is seen, so it does\n# not matter how many nested keys/objects a real entry has in between.\n#\n# json_structural_lines splits JSON outside strings before depth tracking,\n# so compact JSON and Composer-generated pretty JSON have the same records.\n#\n# NORMALIZATION: package names are lowercased (composer canon is\n# "vendor/package", already lowercase on the feed side - data/ghsa-composer.purl\n# / data/osv-composer.purl - so this keeps a mixed-case lockfile entry, if\n# one is ever seen in the wild, matching). Versions have a leading "v"\n# stripped (some vendors tag "v7.4.0"; compare_versions_eco routes composer\n# through the plain semver comparator, which expects a bare "7.4.0" - see\n# src/40-versions/01-dispatch.sh) and "dev-*" branch aliases (e.g.\n# "dev-master", "dev-feature/x" - not a resolvable release, no advisory can\n# target it) are skipped silently, same as npm parsers skip workspace/link\n# deps and pypi skips VCS entries without a resolvable version.\nanalyze_composer_lock() {\n    local lockfile="$1"\n    local eco="${2:-composer}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; json_structural_lines "$lockfile" | awk \'\n    function emit_pkg() {\n        if (pkg_name != "" && pkg_version != "") {\n            print pkg_name "|" pkg_version\n        }\n        pkg_name = ""\n        pkg_version = ""\n    }\n    BEGIN {\n        depth = 0\n        in_pkgs = 0\n        pkg_depth = -1\n    }\n    {\n        line = $0\n        start_depth = depth\n\n        # Enter a "packages" / "packages-dev" array at the CURRENT (pre-line)\n        # depth. Guarded by !in_pkgs so the same literal text appearing\n        # inside an already-open packages array (e.g. in a description\n        # string) cannot re-trigger this.\n        if (!in_pkgs && match(line, /"packages(-dev)?"[[:space:]]*:[[:space:]]*\\[/)) {\n            in_pkgs = 1\n            pkg_depth = start_depth + 1\n            pkg_name = ""\n            pkg_version = ""\n        }\n\n        # Only DIRECT fields of a package object (one level below the array)\n        # are candidate name/version lines; any nested object/array (source,\n        # dist, require, provide, suggest, extra, autoload, authors,\n        # support, funding, ...) sits at pkg_depth+2 or deeper and is\n        # excluded by this check.\n        if (in_pkgs && start_depth == pkg_depth + 1) {\n            if (match(line, /^[[:space:]]*"name"[[:space:]]*:[[:space:]]*"/)) {\n                temp = line\n                sub(/^[[:space:]]*"name"[[:space:]]*:[[:space:]]*"/, "", temp)\n                sub(/".*$/, "", temp)\n                if (temp != "") pkg_name = tolower(temp)\n            } else if (match(line, /^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"/)) {\n                temp = line\n                sub(/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"/, "", temp)\n                sub(/".*$/, "", temp)\n                if (temp != "" && temp !~ /^dev-/) {\n                    sub(/^v/, "", temp)\n                    pkg_version = temp\n                }\n            }\n        }\n\n        # Walk the line char-by-char (quoted-string contents skipped,\n        # backslash-escape aware) to keep `depth` exact, emitting the\n        # pending package the instant its object closes and closing the\n        # array itself once depth falls back below pkg_depth.\n        n = length(line)\n        in_str = 0\n        for (i = 1; i <= n; i++) {\n            c = substr(line, i, 1)\n            if (in_str) {\n                if (c == "\\\\") { i++ }\n                else if (c == "\\"") { in_str = 0 }\n                continue\n            }\n            if (c == "\\"") { in_str = 1; continue }\n            if (c == "{" || c == "[") {\n                depth++\n            } else if (c == "}" || c == "]") {\n                depth--\n                if (in_pkgs && depth == pkg_depth) {\n                    emit_pkg()\n                } else if (in_pkgs && depth < pkg_depth) {\n                    in_pkgs = 0\n                    pkg_depth = -1\n                    pkg_name = ""\n                    pkg_version = ""\n                }\n            }\n        }\n    }\n    END { emit_pkg() }\n    \' | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# Maven (JVM) dependency parsers.\n#\n#   gradle.lockfile -> analyze_gradle_lockfile   (Gradle\'s resolved dependency lock)\n#   pom.xml         -> analyze_pom_xml           (Maven manifest, direct deps)\n#\n# Canonical package identity is "groupId:artifactId" (the ONLY ecosystem whose\n# canonical names contain a \':\'). This matches the feed emission: the purl parser\n# canonicalizes pkg:maven/groupId/artifactId to the key "maven:groupId:artifactId"\n# (canon_purl_name joins the last two path components with \':\', see\n# src/31-parsers-purl.sh), and check_vulnerability probes "maven:<name>", so a\n# parser that emits "groupId:artifactId" lines up exactly. Versions are passed\n# through verbatim and ordered by compare_versions_maven (ComparableVersion).\n\n# Parse a gradle.lockfile. Format (one dependency per line):\n#   group:artifact:version=conf1,conf2,...\n# plus a header comment block (lines starting with \'#\') and a trailing sentinel\n#   empty=conf,...\n# listing configurations that resolved to nothing. Comments and the "empty="\n# sentinel carry no package, so they are skipped. The key (left of \'=\') splits on\n# \':\' into exactly group / artifact / version (Maven coordinates never contain a\n# \':\' in any single component), so a line that does not split into three is not a\n# coordinate and is ignored.\nanalyze_gradle_lockfile() {\n    local lockfile="$1"\n    local eco="${2:-maven}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    {\n        line = $0\n        gsub(/\\r/, "", line)                       # tolerate CRLF checkouts\n        gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)\n        if (line == "") next\n        if (line ~ /^#/) next                      # header comment lines\n        eq = index(line, "=")\n        if (eq == 0) next\n        key = substr(line, 1, eq - 1)\n        if (key == "empty") next                   # "empty=" sentinel\n        n = split(key, a, ":")\n        if (n != 3) next                           # not a group:artifact:version\n        if (a[1] == "" || a[2] == "" || a[3] == "") next\n        print a[1] ":" a[2] "|" a[3]\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n\n# Parse a pom.xml. The whole file is read into one string so tags split over\n# several lines (<version>\\n  1.2.3\\n</version>) parse like single-line ones,\n# and XML comments are removed first (a commented-out <dependency> is not a\n# dependency). Each <dependency> block yields its <groupId>, <artifactId> and\n# <version>; nested <exclusions> are cut out so their coordinates cannot\n# clobber the dependency\'s. A version "${name}" is resolved from the same\n# file\'s <properties>; anything else that is not a literal version is SKIPPED:\n# unresolved properties (parent POMs, ${project.version}), dependencyManagement\n# inheritance (no version at all) and version ranges ("[1.0,2.0)"). This is a\n# manifest-grade parser \u2014 the same class of limitation every non-lockfile\n# parser in this codebase carries; the missing and unresolved versions are\n# counted and reported once, pointing to --sbom. <dependency> blocks anywhere are accepted\n# (project <dependencies> and <dependencyManagement> alike); the opening tag is\n# matched as "<dependency" followed by a space or \'>\' so that the\n# "<dependencies>" wrapper never opens a block.\nanalyze_pom_xml() {\n    local lockfile="$1"\n    local eco="${2:-maven}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    # One streaming pass: records are split at "<", so each one is a tag\n    # followed by the text up to the next tag. A stack of open elements gives\n    # every value its place: only the direct children of a <dependency> are\n    # its coordinates (an <exclusions> block is deeper), and project-level\n    # <properties> win over those of a <profile>. Versions are resolved at the\n    # end: <properties> may follow <dependencies>. Linear in the file size.\n    packages=$(set -o pipefail; awk \'\n    BEGIN { RS = "<" }\n    function trim(v) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", v); return v }\n    # Text of the element that is currently open ("" target: ignored). Text\n    # after a comment inside an element (<version><!-- x -->1.0</version>)\n    # is appended to it.\n    function set_text(value, append) {\n        if (target == "") return\n        if (append) value = target_value[target] value\n        target_value[target] = value\n    }\n    NR == 1 { next }   # text before the first tag\n    {\n        record = $0\n        gsub(/\\r/, "", record)\n        if (in_comment || substr(record, 1, 3) == "!--") {\n            e = index(record, "-->")\n            if (substr(record, 1, 3) == "!--") {\n                e = index(substr(record, 4), "-->")\n                if (e) e += 3\n            }\n            if (e == 0) { in_comment = 1; next }\n            in_comment = 0\n            set_text(trim(substr(record, e + 3)), 1)\n            next\n        }\n        c = substr(record, 1, 1)\n        if (c == "?" || c == "!") next\n        gt = index(record, ">")\n        if (gt == 0) next\n        tag = substr(record, 1, gt - 1)\n        text = trim(substr(record, gt + 1))\n        if (c == "/") {\n            name = trim(substr(tag, 2))\n            if (depth > 0 && stack[depth] == name) {\n                if (name == "dependency" && depth == dep_depth) dep_depth = 0\n                depth--\n            }\n            target = ""\n            next\n        }\n        self_closing = (substr(tag, length(tag)) == "/")\n        name = tag\n        sub(/[[:space:]\\/].*$/, "", name)\n        if (self_closing) next\n        stack[++depth] = name\n        parent = stack[depth - 1]\n        target = ""\n        if (parent == "properties" && depth >= 3) {\n            if (depth == 3 && stack[1] == "project") target = "pp:" name\n            else if (!(("op:" name) in target_value)) target = "op:" name\n        }\n        if (name == "dependency" && dep_depth == 0) {\n            dep_depth = depth\n            n_deps++\n        } else if (dep_depth && depth == dep_depth + 1 &&\n                   (name == "groupId" || name == "artifactId" || name == "version")) {\n            target = "d" n_deps ":" name\n        }\n        set_text(text, 0)\n    }\n    END {\n        for (i = 1; i <= n_deps; i++) {\n            g = trim(target_value["d" i ":groupId"])\n            a = trim(target_value["d" i ":artifactId"])\n            v = trim(target_value["d" i ":version"])\n            if (g == "" || a == "") continue\n            if (v ~ /^\\$\\{[^}]+\\}$/) {\n                name = substr(v, 3, length(v) - 3)\n                v = ("pp:" name) in target_value ? target_value["pp:" name] : \\\n                    (("op:" name) in target_value ? target_value["op:" name] : "")\n                v = trim(v)\n            }\n            # Missing or unresolved versions come from a parent POM or a BOM.\n            if (v == "" || index(v, "${")) { unversioned++; continue }\n            # Version ranges are not installed versions.\n            if (v ~ /^[\\[(]/ || index(v, ",")) continue\n            print g ":" a "|" v\n        }\n        # "-" is never a groupId:artifactId: it carries the unversioned count.\n        if (unversioned) print "-|" unversioned\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    local unversioned=0\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        if [ "$pkg_name" = "-" ]; then unversioned="$version"; continue; fi\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    if [ "$unversioned" -gt 0 ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  $unversioned dependencies in $lockfile have no version here (managed by a parent POM or BOM): scan a CycloneDX SBOM with --sbom (cyclonedx-maven-plugin) or a gradle.lockfile to check them${NC}"\n    fi\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# NuGet dependency parser.\n#\n#   packages.lock.json -> analyze_nuget_lock\n#\n# (csproj is a tier-2 manifest \u2014 no manifest-grade property/MSBuild-condition\n# resolution is attempted anywhere else in this codebase either, see pom.xml\'s\n# ${property} skip \u2014 so it is NOT registered/parsed at all.)\n#\n# packages.lock.json is plain JSON (no jq on the scan path) shaped THREE\n# levels deep below the root: a single top-level "dependencies" object keyed\n# by target framework moniker (e.g. "net8.0"; a multi-targeted project has one\n# sibling object per TFM), each holding package-name-keyed objects with a\n# "type" ("Direct" | "Transitive" | "CentralTransitive" | "Project") and,\n# except for Project, a "resolved" version. CentralTransitive marks transitive\n# packages pinned through Central Package Management (Directory.Packages.props). This is one nesting level deeper than composer.lock\'s\n# "packages"/"packages-dev" ARRAY of objects (src/50-ecosystems/30-php.sh), so\n# the same JSON brace/bracket DEPTH-TRACKING approach is used here but against\n# TWO thresholds instead of composer\'s one: package names are only captured\n# at "framework object contents" depth (deps_depth + 1) and "type"/"resolved"\n# fields only at "package object contents" depth (deps_depth + 2). This\n# precision matters because a Transitive (or Project) entry commonly carries\n# its OWN nested "dependencies" sub-object (name -> requested-range STRING,\n# not an object with a "resolved" field) one level deeper still, e.g.:\n#   "Serilog.Sinks.Console": {\n#     "type": "Transitive", "resolved": "4.1.0",\n#     "dependencies": { "Serilog": "3.1.1" }\n#   }\n# A depth-exact parser skips straight past that nested map (it never reaches\n# the field-capture depth), so it can never be mistaken for another package\n# or clobber the enclosing entry\'s own type/resolved - the identical class of\n# hardening composer.lock\'s parser applies to "authors"/"require"/"support".\n#\n# "type": "Project" entries (an in-solution ProjectReference resolved through\n# the lock file, e.g. a referenced class library) carry NO "resolved" field\n# at all, so they are skipped by construction: emit_pkg() only prints when\n# type is Direct, Transitive or CentralTransitive AND a resolved version was\n# captured.\n#\n# NORMALIZATION: package names (the JSON keys themselves) are LOWERCASED\n# (NuGet canon - the feed side, data/ghsa-nuget.purl / data/osv-nuget.purl,\n# and canon_purl_name() in src/31-parsers-purl.sh, both lowercase nuget names\n# already; composer/githubactions share this same canon). Versions are passed\n# through verbatim - real "resolved" values are always a bare\n# Major.Minor.Patch[.Revision][-prerelease] with no "v" prefix, ordered by\n# compare_versions_nuget (src/40-versions/25-nuget.sh).\n#\n# DEDUPE: a multi-targeted project (TargetFrameworks with more than one TFM)\n# repeats every package once per framework block; identical name|version\n# pairs collapse via the same `sort -u` every other parser in this codebase\n# uses, so a package resolving to the SAME version under both frameworks is\n# reported (and checked) exactly once.\nanalyze_nuget_lock() {\n    local lockfile="$1"\n    local eco="${2:-nuget}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; json_structural_lines "$lockfile" | awk \'\n    function emit_pkg() {\n        if (pkg_name != "" && pkg_version != "" && (pkg_type == "Direct" || pkg_type == "Transitive" || pkg_type == "CentralTransitive")) {\n            print pkg_name "|" pkg_version\n        }\n        pkg_name = ""\n        pkg_type = ""\n        pkg_version = ""\n    }\n    BEGIN {\n        depth = 0\n        in_deps = 0\n        deps_depth = -1\n    }\n    {\n        line = $0\n        gsub(/\\r/, "", line)                        # tolerate CRLF checkouts\n        start_depth = depth\n\n        # Enter the top-level "dependencies" object at the CURRENT (pre-line)\n        # depth. Guarded by !in_deps so a package\'\\\'\'s own nested "dependencies"\n        # sub-object (requested-range strings, no "type"/"resolved" fields -\n        # see header) cannot re-trigger this once already inside.\n        if (!in_deps && match(line, /"dependencies"[[:space:]]*:[[:space:]]*\\{/)) {\n            in_deps = 1\n            deps_depth = start_depth + 1\n            pkg_name = ""\n            pkg_type = ""\n            pkg_version = ""\n        }\n\n        # Package-name keys live one level inside each framework object\n        # (deps_depth + 1): "PackageId": { opens a new package entry.\n        if (in_deps && start_depth == deps_depth + 1) {\n            if (match(line, /^[[:space:]]*"[^"]+"[[:space:]]*:[[:space:]]*\\{/)) {\n                temp = line\n                sub(/^[[:space:]]*"/, "", temp)\n                sub(/"[[:space:]]*:[[:space:]]*\\{.*$/, "", temp)\n                if (temp != "") {\n                    pkg_name = tolower(temp)\n                    pkg_type = ""\n                    pkg_version = ""\n                }\n            }\n        }\n\n        # "type"/"resolved" are DIRECT fields of a package object, one level\n        # deeper still (deps_depth + 2); a nested per-package "dependencies"\n        # map (see header) sits at deps_depth + 3 and is excluded by this\n        # check regardless of its own key names.\n        if (in_deps && start_depth == deps_depth + 2) {\n            if (match(line, /^[[:space:]]*"type"[[:space:]]*:[[:space:]]*"/)) {\n                temp = line\n                sub(/^[[:space:]]*"type"[[:space:]]*:[[:space:]]*"/, "", temp)\n                sub(/".*$/, "", temp)\n                if (temp != "") pkg_type = temp\n            } else if (match(line, /^[[:space:]]*"resolved"[[:space:]]*:[[:space:]]*"/)) {\n                temp = line\n                sub(/^[[:space:]]*"resolved"[[:space:]]*:[[:space:]]*"/, "", temp)\n                sub(/".*$/, "", temp)\n                if (temp != "") pkg_version = temp\n            }\n        }\n\n        # Walk the line char-by-char (quoted-string contents skipped,\n        # backslash-escape aware) to keep `depth` exact, emitting the pending\n        # package the instant its object closes (back to deps_depth + 1),\n        # resetting stray state when a framework object closes (deps_depth),\n        # and closing "dependencies" itself once depth falls below deps_depth.\n        n = length(line)\n        in_str = 0\n        for (i = 1; i <= n; i++) {\n            c = substr(line, i, 1)\n            if (in_str) {\n                if (c == "\\\\") { i++ }\n                else if (c == "\\"") { in_str = 0 }\n                continue\n            }\n            if (c == "\\"") { in_str = 1; continue }\n            if (c == "{" || c == "[") {\n                depth++\n            } else if (c == "}" || c == "]") {\n                depth--\n                if (in_deps && depth == deps_depth + 1) {\n                    emit_pkg()\n                } else if (in_deps && depth == deps_depth) {\n                    pkg_name = ""\n                    pkg_type = ""\n                    pkg_version = ""\n                } else if (in_deps && depth < deps_depth) {\n                    in_deps = 0\n                    deps_depth = -1\n                    pkg_name = ""\n                    pkg_type = ""\n                    pkg_version = ""\n                }\n            }\n        }\n    }\n    END { emit_pkg() }\n    \' | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# Dart/Flutter (pub) dependency parser.\n#\n#   pubspec.lock -> analyze_pubspec_lock\n#\n# pubspec.lock is YAML, generated by `dart pub get` / `flutter pub get`. Shape\n# (indentation is significant and exact, 2 spaces per level):\n#\n#   packages:                        column-0, opens the block we care about\n#     dio:                             2-space  <- package name key\n#       dependency: "direct main"        4-space\n#       description:                     4-space\n#         name: dio                        6-space (nested map, ignored)\n#         sha256: "\u2026"                      6-space\n#         url: "https://pub.dev"           6-space\n#       source: hosted                   4-space  <- HOSTED packages only\n#       version: "4.0.6"                  4-space  <- always double-quoted\n#   sdks:                             column-0, closes the block\n#     dart: ">=3.0.0 <4.0.0"\n#     flutter: ">=3.10.0"\n#\n# Only `source: hosted` packages (pulled from pub.dev, or a self-hosted pub\n# server) resolve to a checkable name+version pair. `source: git` (a VCS\n# dependency pinned by commit, description holds url/ref/resolved-ref instead\n# of name/sha256/url) and `source: path` (a local filesystem dependency) are\n# both skipped the same way npm/ruby parsers skip link:/git-sourced deps \u2014 no\n# pub.dev release to compare against advisories. `source: sdk` (the `flutter`\n# and `dart` pseudo-packages the SDK itself provides) is skipped for the same\n# reason. Because the emit only fires when source == "hosted" was seen, all\n# three are excluded by construction; no explicit skip-list needed.\n#\n# The exactly-4-space checks (`^    source:` / `^    version:`) are what tell\n# a package\'s OWN source/version apart from anything nested inside its\n# 6-space "description:" sub-map: a 6-space line still starts with 4 spaces,\n# but its 5th character is ALSO a space, so it fails to match the literal\n# "source:"/"version:" that follows the 4-space prefix in the regex.\n#\n# The block ends at the next 2-space package key (flush + start a new one) or\n# at the top-level "sdks:" key (flush + stop): both close the currently-open\n# package the same way a `[[package]]` header change flushes Cargo.lock\'s\n# TOML parser.\nanalyze_pubspec_lock() {\n    local lockfile="$1"\n    local eco="${2:-pub}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    function emit_pkg() {\n        if (pkg_name != "" && pkg_source == "hosted" && pkg_version != "") {\n            print pkg_name "|" pkg_version\n        }\n        pkg_name = ""\n        pkg_source = ""\n        pkg_version = ""\n    }\n    BEGIN { in_packages = 0 }\n    {\n        gsub(/\\r/, "", $0)                     # tolerate CRLF checkouts\n    }\n    # Top-level "packages:" key opens the block we scan.\n    /^packages:[[:space:]]*$/ {\n        in_packages = 1\n        next\n    }\n    # Any OTHER column-0 (unindented) line \u2014 "sdks:" in practice, but treated\n    # generically like every other YAML-block parser in this codebase \u2014 flushes\n    # the pending package and closes the block for good.\n    in_packages && /^[A-Za-z]/ {\n        emit_pkg()\n        in_packages = 0\n        next\n    }\n    !in_packages { next }\n    # 2-space package-name key: flush the previous package, start this one.\n    /^  [A-Za-z0-9_]+:[[:space:]]*$/ {\n        emit_pkg()\n        line = $0\n        sub(/^  /, "", line)\n        sub(/:[[:space:]]*$/, "", line)\n        pkg_name = line\n        next\n    }\n    # 4-space "source: hosted" \u2014 git/path/sdk sources are simply never set,\n    # so emit_pkg()s guard (pkg_source == "hosted") skips them by construction.\n    /^    source:[[:space:]]*hosted[[:space:]]*$/ {\n        pkg_source = "hosted"\n        next\n    }\n    # 4-space "version: \\"x.y.z\\"" \u2014 always double-quoted in a real lockfile.\n    /^    version:[[:space:]]*"/ {\n        line = $0\n        sub(/^    version:[[:space:]]*"/, "", line)\n        sub(/".*$/, "", line)\n        pkg_version = line\n        next\n    }\n    END { emit_pkg() }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# Hex (Elixir/Erlang) dependency parser.\n#\n#   mix.lock -> analyze_mix_lock\n#\n# mix.lock is a literal Elixir map, generated by `mix deps.get`, ONE entry per\n# line (Mix always emits it pre-sorted and pre-formatted this way; hand-edits\n# are never expected to survive `mix deps.get` re-running). Shape:\n#\n#   %{\n#     "jason": {:hex, :jason, "1.4.1", "<64-hex outer checksum>", [:mix], [{:decimal, "~> 1.0", [hex: :decimal, repo: "hexpm", optional: true]}], "hexpm", "<64-hex inner checksum>"},\n#     "internal_auth": {:git, "https://github.com/example-org/internal_auth.git", "<40-hex commit sha>", []},\n#   }\n#\n# Unlike every other lockfile in this codebase, this is NOT a block/indent\n# structure to track \u2014 each dependency is already a complete, self-contained\n# line, so a single per-line regex match is enough (no BEGIN/state-machine,\n# no emit_pkg() flush-on-boundary dance).\n#\n# Only `{:hex, ...}` tuples (packages resolved from the hex.pm/private hex\n# registry) are checkable. `{:git, ...}` tuples (and, per the same Mix\n# resolver, `{:path, ...}` / `{:in_umbrella, ...}` \u2014 not modeled here since\n# they never even reach a `{:hex,`-shaped line) pin a VCS ref or local sibling\n# app instead, with no hex.pm release to compare against advisories \u2014 skipped\n# the same way npm/ruby/dart parsers skip link:/git/path-sourced deps. Because\n# the match anchor below REQUIRES the literal `{:hex,` immediately after the\n# name key, git/path lines simply never match; no explicit skip-list needed.\n#\n# EXTRACTION: the second tuple element is the Hex package name. The map key\n# is the application name and may differ when a dependency uses :hex. The\n# version is the FIRST quoted string AFTER the\n# literal `{:hex,` tuple tag and its `:atom_name,` element \u2014 i.e. the 3rd\n# tuple element, `"1.2.3"` in `{:hex, :name, "1.2.3", ...}`. The checksum\n# fields, `[:mix]` build-tools list, and dependency sub-list are all ignored.\n#\n# NORMALIZATION: none. Hex package names are used as-is (same canon as\n# npm/golang/cargo/gem/pub \u2014 see canon_purl_name() in src/31-parsers-purl.sh),\n# matching hex.pm\'s own case-sensitive package naming.\nanalyze_mix_lock() {\n    local lockfile="$1"\n    local eco="${2:-hex}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    # Anchor: a quoted map key followed by a literal `{:hex,` tuple tag.\n    # `{:git, ...}` (and any other non-hex tuple) lines simply never match\n    # this pattern, so they are excluded by construction.\n    /^[[:space:]]*"[^"]+"[[:space:]]*:[[:space:]]*\\{:hex,/ {\n        line = $0\n\n        # Walk past "{:hex," then past the ":atom_name," element to reach\n        # the tuple\'\\\'\'s 3rd element, whose FIRST quoted string is the version.\n        hexpos = index(line, "{:hex,")\n        if (hexpos == 0) next\n        rest = substr(line, hexpos + 6)\n        commapos = index(rest, ",")\n        if (commapos == 0) next\n        name = substr(rest, 1, commapos - 1)\n        gsub(/^[[:space:]]*:|[[:space:]]+$/, "", name)\n        gsub(/^"|"$/, "", name)\n        rest = substr(rest, commapos + 1)\n        if (!match(rest, /"[^"]+"/)) next\n        ver = substr(rest, RSTART + 1, RLENGTH - 2)\n\n        if (name != "" && ver != "") print name "|" ver\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# Swift Package Manager dependency parser.\n#\n#   Package.resolved -> analyze_package_resolved\n#\n# Package.resolved is plain JSON, in ONE of two shapes depending on the\n# swift-tools-version that generated it:\n#\n#   v2/v3 (Swift 5.4+): pins live directly at the top level.\n#     {\n#       "pins" : [\n#         {\n#           "identity" : "swift-nio",\n#           "kind" : "remoteSourceControl",\n#           "location" : "https://github.com/apple/swift-nio.git",\n#           "state" : { "revision" : "...", "version" : "2.10.0" }\n#         }\n#       ],\n#       "version" : 2\n#     }\n#\n#   v1 (swift-tools-version < 5.4): pins are nested one level deeper, under\n#   "object", and the URL field is named "repositoryURL" instead of\n#   "location" ("identity" is spelled "package" too, but neither name field\n#   is ever read \u2014 see NORMALIZATION below).\n#     {\n#       "object" : { "pins" : [\n#         { "package" : "swift-nio", "repositoryURL" : "https://github.com/apple/swift-nio.git",\n#           "state" : { "branch" : null, "revision" : "...", "version" : "2.10.0" } }\n#       ] },\n#       "version" : 1\n#     }\n#\n# Rather than branching on the top-level "version" field, this parser tracks\n# brace/bracket DEPTH (the same technique packages.lock.json\'s parser uses,\n# src/50-ecosystems/40-nuget.sh) starting from wherever the "pins" key is\n# found \u2014 v1\'s extra "object" nesting simply shifts every depth down by one,\n# which the relative tracking below absorbs for free, so both shapes are\n# handled by ONE code path with no format sniffing. A pin\'s own direct\n# fields (identity/package, kind, location/repositoryURL) are captured one\n# level inside the array; its "state" sub-object is captured one level\n# deeper still, where \u2014 matching either format \u2014 a `"version": "..."`\n# QUOTED STRING field is required.\n#\n# Branch/revision-only pins (no released version \u2014 e.g. a dependency pinned\n# to a branch or an exact commit) carry `"version": null` (v1) or omit the\n# key entirely (v2/v3): neither satisfies the quoted-string match above, so\n# ver stays empty and emit_pkg() skips the pin by construction \u2014 exactly\n# like npm/dart/hex skip git/path/sdk-sourced deps that have no registry\n# release to compare against advisories.\n#\n# NORMALIZATION (CRITICAL \u2014 must exactly match canon_purl_name\'s swift\n# branch in src/31-parsers-purl.sh, and the feed emission in src/60-feeds.sh,\n# since check_vulnerability performs no canonicalization of its own \u2014 see\n# src/45-matching.sh): the package "name" checked against advisories is NOT\n# the "identity"/"package" field (a short, human-picked label with no\n# guaranteed uniqueness) but the resolved repository URL itself,\n# canonicalized the same way GHSA/OSV swift feed rows are: strip a leading\n# scheme ("https://", "ssh://git@"), rewrite the scp-like "git@host:owner/repo"\n# form to "host/owner/repo", strip a trailing "/" and ".git", lowercase the\n# rest. E.g. "https://GitHub.com/Apple/Swift-NIO.git" becomes\n# "github.com/apple/swift-nio". This makes matching resilient to\n# mixed-case GitHub URLs (GitHub itself is case-insensitive) and to\n# scheme/suffix variations across manifests.\n#\n# Versions fall through compare_versions_eco\'s default (npm-semver) branch \u2014\n# swift has no dedicated comparator, src/40-versions/01-dispatch.sh \u2014 with a\n# leading "v" stripped first, same as go.sum/go.mod tags\n# (src/50-ecosystems/15-go.sh), since Package.swift dependency pins commonly\n# resolve against tags like "v2.10.0".\nanalyze_package_resolved() {\n    local lockfile="$1"\n    local eco="${2:-swift}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; json_structural_lines "$lockfile" | awk \'\n    function emit_pkg() {\n        if (url != "" && ver != "") {\n            canon = url\n            # https://host/o/r(.git)(/), ssh://git@host/o/r and the scp-like\n            # git@host:o/r all name the same repository: host/o/r.\n            if (sub(/^[A-Za-z][A-Za-z0-9+.-]*:\\/\\//, "", canon)) {\n                sub(/^[^@\\/]*@/, "", canon)\n            } else if (sub(/^[^@\\/:]*@/, "", canon)) {\n                sub(/:/, "/", canon)\n            }\n            sub(/\\/+$/, "", canon)\n            sub(/\\.git$/, "", canon)\n            canon = tolower(canon)\n            v = ver\n            sub(/^v/, "", v)\n            if (canon != "" && v != "") print canon "|" v\n        }\n        url = ""\n        ver = ""\n    }\n    BEGIN {\n        depth = 0\n        in_pins = 0\n        pins_depth = -1\n    }\n    {\n        line = $0\n        gsub(/\\r/, "", line)                        # tolerate CRLF checkouts\n        start_depth = depth\n\n        # Enter the "pins" array wherever it appears (top level for v2/v3,\n        # one level inside "object" for v1) \u2014 see header for why relative\n        # depth tracking makes the two formats interchangeable here.\n        if (!in_pins && match(line, /"pins"[[:space:]]*:[[:space:]]*\\[/)) {\n            in_pins = 1\n            pins_depth = start_depth + 1\n            url = ""\n            ver = ""\n        }\n\n        # A pin object own direct fields, one level inside the array:\n        # "location" (v2/v3) or "repositoryURL" (v1) carry the repo URL.\n        if (in_pins && start_depth == pins_depth + 1) {\n            if (match(line, /"location"[[:space:]]*:[[:space:]]*"/)) {\n                temp = line\n                sub(/^.*"location"[[:space:]]*:[[:space:]]*"/, "", temp)\n                sub(/".*$/, "", temp)\n                if (temp != "") url = temp\n            } else if (match(line, /"repositoryURL"[[:space:]]*:[[:space:]]*"/)) {\n                temp = line\n                sub(/^.*"repositoryURL"[[:space:]]*:[[:space:]]*"/, "", temp)\n                sub(/".*$/, "", temp)\n                if (temp != "") url = temp\n            }\n        }\n\n        # The pin nested "state" object, one level deeper still: only a\n        # QUOTED "version" string counts \u2014 branch-only pins carry\n        # "version": null (v1) or omit the key (v2/v3), neither of which\n        # matches, so those pins fall through unresolved (see header).\n        if (in_pins && start_depth == pins_depth + 2) {\n            if (match(line, /"version"[[:space:]]*:[[:space:]]*"/)) {\n                temp = line\n                sub(/^.*"version"[[:space:]]*:[[:space:]]*"/, "", temp)\n                sub(/".*$/, "", temp)\n                if (temp != "") ver = temp\n            }\n        }\n\n        # Walk the line char-by-char (quoted-string contents skipped,\n        # backslash-escape aware) to keep `depth` exact, emitting the\n        # pending pin the instant its object closes (back to pins_depth),\n        # and closing the "pins" array itself once depth falls below it.\n        n = length(line)\n        in_str = 0\n        for (i = 1; i <= n; i++) {\n            c = substr(line, i, 1)\n            if (in_str) {\n                if (c == "\\\\") { i++ }\n                else if (c == "\\"") { in_str = 0 }\n                continue\n            }\n            if (c == "\\"") { in_str = 1; continue }\n            if (c == "{" || c == "[") {\n                depth++\n            } else if (c == "}" || c == "]") {\n                depth--\n                if (in_pins && depth == pins_depth) {\n                    emit_pkg()\n                } else if (in_pins && depth < pins_depth) {\n                    in_pins = 0\n                    pins_depth = -1\n                    url = ""\n                    ver = ""\n                }\n            }\n        }\n    }\n    \' | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        # Primary probe: the canonical repo-URL name (github.com/owner/repo).\n        local before_probe=${#VULNERABLE_PACKAGES[@]}\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n        # A few GHSA/OSV Swift advisories record the package under a bare\n        # identifier (e.g. "swift-crypto") instead of the repo URL every\n        # other advisory uses. Those can never match the URL-form name, so\n        # when the primary probe found nothing, retry with the bare last\n        # path segment as a fallback (guarded so URL-form matches always win\n        # and we never double-count the same pin).\n        if [ "${#VULNERABLE_PACKAGES[@]}" -eq "$before_probe" ] && [ "${pkg_name##*/}" != "$pkg_name" ]; then\n            check_vulnerability "$eco" "${pkg_name##*/}" "$version" "$lockfile" || true\n        fi\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# GitHub Actions workflow parser.\n#\n#   .github/workflows/*.yml | *.yaml -> analyze_github_workflow\n#\n# UNIQUE DISCOVERY: unlike every other ecosystem in this tool, GitHub Actions is\n# selected by PATH, not by a lockfile basename \u2014 workflow files live at a\n# well-known location (.github/workflows/) under arbitrary names. That hook is\n# declared ONCE in PATH_ECOSYSTEM_REGISTRY (src/50-ecosystems/01-registry.sh);\n# discover_project_files finds the files and the main() analysis loop routes\n# them here via path_ecosystem_match(). This file only implements the analyzer.\n#\n# WHAT IS CHECKED: the `uses:` step references that pin a published action, i.e.\n# `owner/repo@ref` or `owner/repo/subpath@ref` (the latter covers subpath\n# actions and reusable-workflow calls like `org/repo/.github/workflows/x.yml@ref`).\n# The plain mapping key (`uses: ...`), the list-item form (`- uses: ...`) and a\n# single-line flow mapping (`- {name: x, uses: ...}`) are handled, quoted\n# ("...") or unquoted.\n#\n# SKIPPED by construction:\n#   * local actions  \u2014 `./path` or `../path` (no published version to check)\n#   * docker images  \u2014 `docker://image:tag` (not a GitHub Action release)\n#   * versionless    \u2014 `uses: owner/repo` with no `@ref` (nothing to compare)\n#   * non-action     \u2014 a value with no `owner/repo`-shaped `/` before the `@`\n#\n# NORMALIZATION (must match canon_purl_name\'s githubactions branch in\n# src/31-parsers-purl.sh, which lowercases, and the feed emission): the name is\n# `owner/repo[/subpath]` LOWERCASED. The version is the ref with a leading `v`\n# stripped when it precedes a digit (`v4.1.1` -> `4.1.1`), matching go.sum/swift\n# tag handling and the semver comparator (githubactions falls through\n# compare_versions_eco\'s default npm-semver branch, src/40-versions/01-dispatch.sh).\n# Branch refs (main, release) and 40-hex commit SHAs pass through unchanged; a\n# SHA-pinned ref can then only ever EXACT-match a feed entry pinned to that same\n# SHA \u2014 which is fine.\n#\n# LIMITATIONS (documented, intentional):\n#   * The `uses: owner/repo@<sha> # vX.Y.Z` version-comment convention is NOT\n#     parsed \u2014 the trailing comment is stripped and the SHA is used verbatim, so\n#     a SHA-pinned action is only matched by an exact-SHA advisory, not by the\n#     commented semver. Keeping comment parsing out avoids a brittle heuristic.\n#   * A subpath ref (`github/codeql-action/analyze@v3`) is keyed by its FULL\n#     `owner/repo/subpath` name; advisories published against the base repo\n#     (`github/codeql-action`) therefore do not match a subpathed `uses:`.\n#   * Floating tags with fewer than three parts (`@v4`, `@v4.1`) are skipped:\n#     they track the latest release of that line, so the resolved version is\n#     unknown and comparing `4` against `<4.0.1` would be a false positive.\n#   * Best-effort line matching: a literal `uses: owner/repo@ref` line buried\n#     inside a `run:` shell block would be treated as a step reference. This\n#     mirrors the line-oriented approach of the other lockfile parsers.\nanalyze_github_workflow() {\n    local lockfile="$1"\n    local eco="${2:-githubactions}"\n\n    local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n    local packages\n    packages=$(set -o pipefail; awk \'\n    {\n        line = $0\n        gsub(/\\r/, "", line)                    # tolerate CRLF checkouts\n\n        if (line ~ /^[[:space:]]*-?[[:space:]]*\\{/ &&\n            match(line, /[{,][[:space:]]*uses[[:space:]]*:[[:space:]]*/)) {\n            # Flow mapping step: `- {name: x, uses: owner/repo@ref, with: {..}}`.\n            # The value ends at its closing quote, or at the next "," or "}".\n            val = substr(line, RSTART + RLENGTH)\n            quote = substr(val, 1, 1)\n            if (quote == "\\"" || quote == "\'\\\'\'") {\n                closing = index(substr(val, 2), quote)\n                if (closing == 0) next\n                val = substr(val, 2, closing - 1)\n            } else {\n                sub(/[[:space:]]*[,}].*$/, "", val)\n            }\n        } else {\n            # Only lines whose key is `uses:` (optionally a `- uses:` list item).\n            if (line !~ /^[[:space:]]*-?[[:space:]]*uses[[:space:]]*:/) next\n\n            # Strip everything up to and including the `uses:` key.\n            val = line\n            sub(/^[[:space:]]*-?[[:space:]]*uses[[:space:]]*:[[:space:]]*/, "", val)\n        }\n\n        # Strip a trailing YAML comment (whitespace + # to EOL). Action refs\n        # never contain a literal " #"; SHA-pin version comments are discarded.\n        sub(/[[:space:]]+#.*$/, "", val)\n\n        # Trim surrounding whitespace.\n        gsub(/^[[:space:]]+|[[:space:]]+$/, "", val)\n\n        # Strip one layer of surrounding quotes (double or single).\n        if (length(val) >= 2) {\n            first = substr(val, 1, 1)\n            last  = substr(val, length(val), 1)\n            if ((first == "\\"" && last == "\\"") || (first == "\'\\\'\'" && last == "\'\\\'\'")) {\n                val = substr(val, 2, length(val) - 2)\n                gsub(/^[[:space:]]+|[[:space:]]+$/, "", val)\n            }\n        }\n\n        if (val == "") next\n\n        # Skip local actions (./ or ../) and docker image references.\n        if (val ~ /^\\.\\.?\\//) next\n        if (val ~ /^docker:\\/\\//) next\n\n        # Need an @ref to resolve a version; split at the LAST @ (refs never\n        # contain @, and this is robust to any future name oddities).\n        at = 0\n        for (i = length(val); i >= 1; i--) {\n            if (substr(val, i, 1) == "@") { at = i; break }\n        }\n        if (at <= 1) next\n        name = substr(val, 1, at - 1)\n        ref  = substr(val, at + 1)\n        if (name == "" || ref == "") next\n\n        # A real action reference is owner/repo[/subpath] \u2014 require the slash.\n        # This drops stray `uses:` lines that are not action references.\n        if (index(name, "/") == 0) next\n\n        # Canonical GitHub Actions name: lowercased owner/repo[/subpath].\n        name = tolower(name)\n\n        # Version tag: strip a leading `v` before a digit (v1.2.3 -> 1.2.3).\n        # Branch names and 40-hex commit SHAs pass through unchanged.\n        if (ref ~ /^v[0-9]/) sub(/^v/, "", ref)\n\n        # Floating major/minor tags (@v4, @v4.1) move with every release: the\n        # commit they resolve to is unknown here, so comparing "46" against\n        # "<46.0.1" would flag every user of a long-patched action. Skip them.\n        if (ref ~ /^[0-9]+(\\.[0-9]+)?$/) next\n\n        if (name != "" && ref != "") print name "|" ref\n    }\n    \' "$lockfile" 2>/dev/null | sort -u) || { report_parser_failure "$lockfile"; return 0; }\n\n    while IFS=\'|\' read -r pkg_name version; do\n        [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n        check_vulnerability "$eco" "$pkg_name" "$version" "$lockfile" || true\n    done <<< "$packages"\n\n    local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n    if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n        echo -e "${GREEN}\u2713 [$lockfile] No vulnerabilities found${NC}"\n    fi\n}\n# ============================================================================\n# Runtime version check (Node.js, PHP)\n#\n# A project also targets a runtime: .nvmrc, a Docker base image, the PHP\n# version composer resolves for... Those versions are checked against the\n# runtime feed (data/osv-runtime.purl, lines pkg:runtime/<node|php>@<range>,\n# see fetch_runtime in src/60-feeds.sh).\n#\n#   * an exact version (22.1.0) is a normal finding: [runtime] node@22.1.0;\n#   * a release line (20, 8.3, node:20-alpine) floats to its latest release:\n#     it is reported only when no release of the line is fixed (EOL line);\n#   * a range (>=18, ^8.1) is reported when its lowest admitted version is\n#     vulnerable.\n# Lines and ranges are yellow warnings only: they never change the exit code.\n# Values that name no version (lts/*, latest, ${NODE_VERSION}) are ignored.\n#\n# Runtime files are discovered with the lockfiles (discover_project_files) but\n# are not ecosystem registry rows: they select no GHSA/OSV feed.\n# ============================================================================\n\n# find -name patterns of the runtime version files (package.json and the\n# GitHub Actions workflows are matched separately by discover_project_files).\nRUNTIME_FILE_NAMES=(.nvmrc .node-version .tool-versions .php-version composer.json composer.lock \'Dockerfile*\' \'*.Dockerfile\' \'*.dockerfile\')\n\n# Warnings printed again in the summary (one line per file and runtime).\nRUNTIME_WARNINGS=()\n\n# A line any file naming a runtime version contains (a superset of what\n# runtime_specs reads): most package.json files have no engines and must not\n# pull the runtime feed.\nRUNTIME_HINT_RE=\'"(engines|volta)"[[:space:]]*:|"php"[[:space:]]*:|"platform-overrides"|(node|php)-version[[:space:]]*:|^[[:space:]]*[Ff][Rr][Oo][Mm][[:space:]].*(node|php)|^(nodejs|node|php)[[:space:]]|^[[:space:]]*[vV]?[0-9]\'\n\n# Print the files of a newline-separated list that may name a runtime version\n# (one grep for all of them).\nruntime_files_with_versions() {\n    [ -n "$1" ] || return 0\n    printf \'%s\\n\' "$1" | tr \'\\n\' \'\\0\' | xargs -0 grep -lE -- "$RUNTIME_HINT_RE" 2>/dev/null || true\n}\n\n# Classify a discovered file. Sets RUNTIME_KIND; returns 1 when the file names\n# no runtime version.\nruntime_file_kind() {\n    local file="$1"\n    case "${file##*/}" in\n        .nvmrc|.node-version) RUNTIME_KIND=node_version ;;\n        .php-version) RUNTIME_KIND=php_version ;;\n        .tool-versions) RUNTIME_KIND=tool_versions ;;\n        package.json) RUNTIME_KIND=package_json ;;\n        composer.json) RUNTIME_KIND=composer_json ;;\n        composer.lock) RUNTIME_KIND=composer_lock ;;\n        Dockerfile*|*.Dockerfile|*.dockerfile) RUNTIME_KIND=dockerfile ;;\n        *.yml|*.yaml)\n            [[ "$file" == */.github/workflows/* ]] || return 1\n            RUNTIME_KIND=workflow ;;\n        *) return 1 ;;\n    esac\n}\n\n# Print "runtime|spec" for every runtime version a file names, raw (quotes\n# and comments removed).\n#\n# json_runtime_values FILE RUNTIME PATH...: print "RUNTIME|value" for the\n# string or number at each slash PATH of a JSON file, in PATH order, in one\n# pass (paths are member names from the root object).\njson_runtime_values() {\n    local file="$1" runtime="$2"\n    shift 2\n    # AWK_JSON_PATH calls AWK_FEED_LIB functions: mawk rejects a program\n    # referencing undefined functions, even uncalled ones.\n    json_structural_lines "$file" 2>/dev/null | awk -v runtime="$runtime" -v wanted="$*" "$AWK_FEED_LIB$AWK_JSON_PATH"\'\n    BEGIN { n = split(wanted, order, " ") }\n    {\n        jp_step($0)\n        if (JP_EVENT != "scalar" || JP_VAL == "null" || JP_VAL == "") next\n        path = JP_PATH "/" JP_KEY\n        sub(/^\\/#/, "", path)\n        if (!(path in found)) found[path] = JP_VAL\n    }\n    END { for (i = 1; i <= n; i++) if (order[i] in found) print runtime "|" found[order[i]] }\n    \'\n}\n\nruntime_specs() {\n    local file="$1"\n    runtime_file_kind "$file" || return 0\n    case "$RUNTIME_KIND" in\n        node_version|php_version)\n            local rt=node\n            [ "$RUNTIME_KIND" = node_version ] || rt=php\n            awk -v rt="$rt" \'{ sub(/\\r$/, ""); sub(/#.*/, "") } NF { print rt "|" $1; exit }\' "$file"\n            ;;\n        tool_versions)\n            # asdf / mise: "nodejs 22.1.0 20.0.0" (every listed version is installed)\n            awk \'{ sub(/\\r$/, ""); sub(/#.*/, "") }\n                $1 == "nodejs" || $1 == "node" || $1 == "php" {\n                    rt = ($1 == "php") ? "php" : "node"\n                    for (i = 2; i <= NF; i++) print rt "|" $i\n                }\' "$file"\n            ;;\n        package_json)\n            grep -qE \'"(engines|volta)"[[:space:]]*:\' "$file" || return 0\n            json_runtime_values "$file" node /engines/node /volta/node\n            ;;\n        composer_json)\n            grep -q \'"php"\' "$file" || return 0\n            # config.platform.php: the PHP version composer resolves for\n            json_runtime_values "$file" php /config/platform/php /require/php\n            ;;\n        composer_lock)\n            grep -q \'"platform-overrides"\' "$file" || return 0\n            json_runtime_values "$file" php /platform-overrides/php\n            ;;\n        dockerfile)\n            # FROM [--platform=...] [registry/][library/]node:TAG[@digest] [AS name]\n            awk \'{ sub(/\\r$/, "") }\n                toupper($1) == "FROM" {\n                    i = 2\n                    while (i <= NF && substr($i, 1, 2) == "--") i++\n                    image = $i\n                    sub(/@.*/, "", image)\n                    colon = 0\n                    for (j = length(image); j > 0; j--) {\n                        c = substr(image, j, 1)\n                        if (c == "/") break\n                        if (c == ":") { colon = j; break }\n                    }\n                    if (colon == 0) next\n                    name = tolower(substr(image, 1, colon - 1))\n                    tag = substr(image, colon + 1)\n                    sub(/^(index\\.)?docker\\.io\\//, "", name)\n                    sub(/^library\\//, "", name)\n                    if (name != "node" && name != "php") next\n                    # Variant suffixes name no version: 20-alpine, 8.3.10-fpm-bookworm\n                    if (match(tag, /^[vV]?[0-9]+(\\.[0-9]+)*/) && (RLENGTH == length(tag) || substr(tag, RLENGTH + 1, 1) == "-"))\n                        tag = substr(tag, 1, RLENGTH)\n                    print name "|" tag\n                }\' "$file"\n            ;;\n        workflow)\n            # node-version: 22.1.0 | [18, 20] | a block list; php-version: likewise\n            awk \'\n            function emit(rt, v) {\n                gsub(/^[[:space:]"\\047]+|[[:space:]"\\047]+$/, "", v)\n                if (v != "") print rt "|" v\n            }\n            { sub(/\\r$/, "") }\n            list_rt != "" {\n                if (match($0, /^[[:space:]]*-[[:space:]]+/) && RLENGTH > list_indent) {\n                    v = substr($0, RLENGTH + 1)\n                    sub(/[[:space:]]+#.*/, "", v)\n                    emit(list_rt, v)\n                    next\n                }\n                if ($0 !~ /^[[:space:]]*(#.*)?$/) list_rt = ""\n            }\n            match($0, /^[[:space:]]*(-[[:space:]]+)?(node|php)-version:/) {\n                key_indent = RLENGTH\n                rt = ($0 ~ /php-version:/) ? "php" : "node"\n                v = substr($0, RLENGTH + 1)\n                sub(/[[:space:]]+#.*/, "", v)\n                gsub(/^[[:space:]]+|[[:space:]]+$/, "", v)\n                if (v == "") { list_rt = rt; list_indent = key_indent - length(rt "-version:"); next }\n                if (substr(v, 1, 1) == "[") {\n                    gsub(/[][]/, "", v)\n                    n = split(v, items, ",")\n                    for (k = 1; k <= n; k++) emit(rt, items[k])\n                } else emit(rt, v)\n            }\' "$file"\n            ;;\n    esac\n}\n\n# Normalize a raw spec: no quotes or blanks at the ends, no "v" before a\n# version, ".x" / ".*" wildcards dropped (20.x -> 20). Sets RT_SPEC.\nruntime_normalize_spec() {\n    local s="$1"\n    s="${s#"${s%%[![:space:]\\"\\\']*}"}"\n    s="${s%"${s##*[![:space:]\\"\\\']}"}"\n    [[ "$s" == [vV][0-9]* ]] && s="${s:1}"\n    while [[ "$s" == *.[xX*] ]]; do s="${s%.?}"; done\n    RT_SPEC="$s"\n}\n\n# Lowest version a range admits, padded to x.y.z (>=18 -> 18.0.0,\n# ^8.1 || ^7.4 -> 7.4.0). Alternatives without a lower bound (<20, *) are\n# skipped. Sets RT_FLOOR (empty when no alternative has one).\nruntime_range_floor() {\n    local spec="${1//||/|}" alt token v\n    local -a alts tokens parts\n    RT_FLOOR=""\n    IFS=\'|\' read -ra alts <<< "$spec"\n    for alt in "${alts[@]}"; do\n        alt="${alt//,/ }"\n        # Glue a detached operator to its version: ">= 18" -> ">=18"\n        while [[ "$alt" =~ ^(.*)(\\>=|\\>|~\\>|~=|\\^|~|==|=)[[:space:]]+(.*)$ ]]; do\n            alt="${BASH_REMATCH[1]}${BASH_REMATCH[2]}${BASH_REMATCH[3]}"\n        done\n        read -ra tokens <<< "$alt"\n        v=""\n        for token in "${tokens[@]}"; do\n            if [[ "$token" =~ ^(\\>=|\\>|~\\>|~=|\\^|~|==|=)?[vV]?([0-9]+(\\.[0-9xX*]+)*)$ ]]; then\n                v="${BASH_REMATCH[2]}"\n                break\n            fi\n        done\n        [ -n "$v" ] || continue\n        while [[ "$v" == *.[xX*] ]]; do v="${v%.?}"; done\n        IFS=\'.\' read -ra parts <<< "$v"\n        v="${parts[0]}.${parts[1]:-0}.${parts[2]:-0}"\n        if [ -z "$RT_FLOOR" ]; then\n            RT_FLOOR="$v"\n        else\n            compare_versions "$v" "$RT_FLOOR"\n            [ "$COMPARE_RESULT" != -1 ] || RT_FLOOR="$v"\n        fi\n    done\n}\n\n# Integer key of a plain x.y.z version (missing parts count as 0), ordered\n# like compare_versions for such versions. Sets RT_KEY; returns 1 for any\n# other version (pre-release, 6+ digit minor or patch).\n_rt_numeric_key() {\n    [[ "$1" =~ ^[vV]?([0-9]{1,8})(\\.([0-9]{1,5}))?(\\.([0-9]{1,5}))?$ ]] || return 1\n    RT_KEY=$(( 10#${BASH_REMATCH[1]} * 10000000000 + 10#${BASH_REMATCH[3]:-0} * 100000 + 10#${BASH_REMATCH[5]:-0} ))\n}\n\n# Per runtime, the loaded feed indexed once (runtime_index): RT_INDEX[rt]\n# holds one "range|ident|fix_key|fix" row per advisory record, RT_COND\n# ["rt|range"] the range as integer comparators ("op key op key", "*" or "!";\n# empty when a bound is not plain x.y.z: version_in_range decides).\ndeclare -A RT_INDEX=() RT_COND=() RT_AFFECTED_CACHE=()\n\nruntime_index() {\n    local rt="$1" key="runtime:$1" range rec recs rows="" cond parsed i ok\n    local ghsa cve fix id ident fix_key\n    local -a tokens\n    while IFS= read -r range; do\n        [ -n "$range" ] || continue\n        cond=""\n        case "$range" in\n            # Alternatives and intervals: version_in_range decides.\n            *"|"*|*"["*|*"("*) ;;\n            *)\n                [ -n "${RANGE_CACHE[runtime|$range]+x}" ] || _prepare_range "$range" "runtime|$range"\n                parsed="${RANGE_CACHE[runtime|$range]}"\n                # Exclusions (!=1.3.*) and version lists: version_in_range decides.\n                [ -z "${RANGE_EXCLUDES[runtime|$range]+x}" ] || parsed="anyof"\n                case "$parsed" in\n                    "anyof"*) ;;\n                    "*"|"!") cond="$parsed" ;;\n                    *)\n                        ok=true\n                        read -ra tokens <<< "$parsed"\n                        for (( i = 0; i < ${#tokens[@]}; i += 2 )); do\n                            _rt_numeric_key "${tokens[i + 1]}" || { ok=false; break; }\n                            cond+="${tokens[i]} $RT_KEY "\n                        done\n                        [ "$ok" = true ] || cond="" ;;\n                esac ;;\n        esac\n        RT_COND["$rt|$range"]="${cond% }"\n        recs="${VULN_RECORDS[$key:$range]:-}"\n        while [ -n "$recs" ]; do\n            # "severity;ghsa;cve;source;fix;id", split without a subshell\n            rec="${recs%%$\'\\n\'*}"\n            recs="${recs#*$\'\\n\'}"\n            [ "$rec" != "$recs" ] || recs=""\n            rec="${rec#*;}"; ghsa="${rec%%;*}"\n            rec="${rec#*;}"; cve="${rec%%;*}"\n            rec="${rec#*;}"; rec="${rec#*;}"; fix="${rec%%;*}"\n            id="${rec#*;}"\n            ident="${cve:-${ghsa:-$id}}"\n            [ -n "$ident" ] || continue\n            fix_key=""\n            [ -z "$fix" ] || ! _rt_numeric_key "$fix" || fix_key="$RT_KEY"\n            rows+="$range|$ident|$fix_key|$fix"$\'\\n\'\n        done\n    done <<< "${VULN_RANGE_LOOKUP[$key]:-}"\n    RT_INDEX["$rt"]="$rows"\n}\n\n# Advisories of a runtime that affect one version. Sets RT_IDS (sorted,\n# space-separated CVE or advisory ids) and RT_FIX (for each advisory, the\n# lowest fixed version above VERSION; the highest of those, so that one\n# upgrade fixes them all). Returns 1 when no advisory affects VERSION.\n# Results are cached per version: workflows repeat the same lines.\nruntime_affected() {\n    local rt="$1" version="$2" cached="$1|$2"\n    if [ -n "${RT_AFFECTED_CACHE[$cached]+x}" ]; then\n        cached="${RT_AFFECTED_CACHE[$cached]}"\n        [ -n "$cached" ] || return 1\n        RT_IDS="${cached%%|*}" RT_FIX="${cached#*|}"\n        return 0\n    fi\n    [ -n "${RT_INDEX[$rt]+x}" ] || runtime_index "$rt"\n    local key="runtime:$1" range ident fix_key fix cond vkey="" i matched candidate rec lk lf\n    local severity ghsa cve source id\n    local -A hit=() lowest_key=() lowest_fix=() range_hit=()\n    local -a c exacts\n    RT_IDS="" RT_FIX=""\n    CHECK_ECO=runtime\n    ! _rt_numeric_key "$version" || vkey="$RT_KEY"\n    while IFS=\'|\' read -r range ident fix_key fix; do\n        [ -n "$range" ] || continue\n        if [ -z "${range_hit[$range]+x}" ]; then\n            cond="${RT_COND[$rt|$range]}"\n            matched=0\n            if [ -n "$vkey" ] && [ -n "$cond" ]; then\n                case "$cond" in\n                    "*") matched=1 ;;\n                    "!") ;;\n                    *)\n                        matched=1\n                        read -ra c <<< "$cond"\n                        for (( i = 0; i < ${#c[@]}; i += 2 )); do\n                            case "${c[i]}" in\n                                ">=") (( vkey >= c[i + 1] )) ;;\n                                ">") (( vkey > c[i + 1] )) ;;\n                                "<") (( vkey < c[i + 1] )) ;;\n                                "<=") (( vkey <= c[i + 1] )) ;;\n                                "=") (( vkey == c[i + 1] )) ;;\n                                "!=") (( vkey != c[i + 1] )) ;;\n                            esac || { matched=0; break; }\n                        done ;;\n                esac\n            elif version_in_range "$version" "$range"; then\n                matched=1\n            fi\n            range_hit["$range"]=$matched\n        fi\n        [ "${range_hit[$range]}" = 0 ] || hit["$ident"]=1\n        [ -n "$fix" ] || continue\n        # Lowest fix above VERSION, per advisory (integer keys when both\n        # sides are plain x.y.z, compare_versions otherwise).\n        lk="${lowest_key[$ident]:-}" lf="${lowest_fix[$ident]:-}"\n        if [ -n "$vkey" ] && [ -n "$fix_key" ]; then\n            (( fix_key > vkey )) || continue\n            if [ -n "$lk" ]; then\n                (( fix_key < lk )) || continue\n            elif [ -n "$lf" ]; then\n                compare_versions "$fix" "$lf"\n                [ "$COMPARE_RESULT" = -1 ] || continue\n            fi\n        else\n            compare_versions "$fix" "$version"\n            [ "$COMPARE_RESULT" = 1 ] || continue\n            if [ -n "$lf" ]; then\n                compare_versions "$fix" "$lf"\n                [ "$COMPARE_RESULT" = -1 ] || continue\n            fi\n        fi\n        lowest_key["$ident"]="$fix_key"\n        lowest_fix["$ident"]="$fix"\n    done <<< "${RT_INDEX[$rt]}"\n    IFS=\'|\' read -ra exacts <<< "${VULN_EXACT_LOOKUP[$key]:-}"\n    for candidate in "${exacts[@]}"; do\n        [ -n "$candidate" ] && version_matches_vulnerable "$version" "$candidate" || continue\n        while IFS= read -r rec; do\n            IFS=\';\' read -r severity ghsa cve source fix id <<< "$rec"\n            ident="${cve:-${ghsa:-$id}}"\n            [ -z "$ident" ] || hit["$ident"]=1\n        done <<< "${VULN_RECORDS[$key@$candidate]:-}"\n    done\n    if [ ${#hit[@]} -eq 0 ]; then\n        RT_AFFECTED_CACHE["$rt|$version"]=""\n        return 1\n    fi\n    RT_IDS=$(printf \'%s\\n\' "${!hit[@]}" | sort | tr \'\\n\' \' \')\n    RT_IDS="${RT_IDS% }"\n    for ident in "${!hit[@]}"; do\n        fix="${lowest_fix[$ident]:-}"\n        [ -n "$fix" ] || continue\n        if [ -n "$RT_FIX" ]; then\n            compare_versions "$fix" "$RT_FIX"\n            [ "$COMPARE_RESULT" = 1 ] || continue\n        fi\n        RT_FIX="$fix"\n    done\n    RT_AFFECTED_CACHE["$rt|$version"]="$RT_IDS|$RT_FIX"\n    return 0\n}\n\nruntime_display_name() {\n    case "$1" in\n        node) echo "Node.js" ;;\n        php) echo "PHP" ;;\n        *) echo "$1" ;;\n    esac\n}\n\n# Check the runtime versions of every RUNTIME_FILES entry (see the header).\nscan_runtimes() {\n    local file rt spec probe kind count before=${#VULNERABLE_PACKAGES[@]} warned=0\n    local -A seen=() warn_specs=() warn_ids=() warn_fix=() warn_kind=()\n    local ids n message label\n    # Monorepos repeat the same spec ("engines": {"node": ">=18"}) in every\n    # package: its advisory id list is formatted once (5 processes).\n    local -A ids_cache=()\n    count=$(printf \'%s\\n\' "$RUNTIME_FILES" | wc -l | tr -d \' \')\n    echo "\u{1F9E9} Checking runtime versions in $count file(s)..."\n    while IFS= read -r file; do\n        # Unreadable files never get here (runtime_files_with_versions).\n        [ -n "$file" ] || continue\n        # Per runtime: the specs to warn about, their advisories, the fix.\n        warn_specs=() warn_ids=() warn_fix=() warn_kind=()\n        while IFS=\'|\' read -r rt spec; do\n            [ -n "$rt" ] || continue\n            runtime_normalize_spec "$spec"\n            spec="$RT_SPEC"\n            [ -z "${seen[$file|$rt|$spec]+x}" ] || continue\n            seen["$file|$rt|$spec"]=1\n            if [[ "$spec" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then\n                check_vulnerability "runtime" "$rt" "$spec" "$file" || true\n                continue\n            fi\n            # Warnings belong to full scans, not to a --package-name lookup.\n            [ -z "${PACKAGE_FILTER:-}" ] || continue\n            if [[ "$spec" =~ ^[0-9]+$ ]]; then\n                probe="$spec.99999.99999" kind=line\n            elif [[ "$spec" =~ ^[0-9]+\\.[0-9]+$ ]]; then\n                probe="$spec.99999" kind=line\n            elif [[ "$spec" =~ [\\<\\>=^~|,*\\ ] ]]; then\n                runtime_range_floor "$spec"\n                [ -n "$RT_FLOOR" ] || continue\n                probe="$RT_FLOOR" kind=range\n            else\n                continue\n            fi\n            runtime_affected "$rt" "$probe" || continue\n            warn_specs["$rt"]+="${warn_specs[$rt]:+, }$spec"\n            warn_ids["$rt"]+="${warn_ids[$rt]:+ }$RT_IDS"\n            [ "$kind" = line ] && [ -n "${warn_kind[$rt]:-}" ] || warn_kind["$rt"]="$kind"\n            if [ -n "$RT_FIX" ]; then\n                if [ -z "${warn_fix[$rt]:-}" ]; then\n                    warn_fix["$rt"]="$RT_FIX"\n                else\n                    compare_versions "$RT_FIX" "${warn_fix[$rt]}"\n                    [ "$COMPARE_RESULT" != 1 ] || warn_fix["$rt"]="$RT_FIX"\n                fi\n            fi\n        done < <(runtime_specs "$file")\n\n        for rt in "${!warn_specs[@]}"; do\n            if [ -z "${ids_cache[${warn_ids[$rt]}]+x}" ]; then\n                # Newest advisories first (CVE-YYYY-NNNN).\n                # shellcheck disable=SC2086 # space-separated advisory ids\n                ids=$(printf \'%s\\n\' ${warn_ids[$rt]} | sort -u | sort -t- -k2,2nr -k3,3nr)\n                n=$(printf \'%s\\n\' "$ids" | wc -l | tr -d \' \')\n                ids=$(printf \'%s\\n\' "$ids" | head -n 3 | tr \'\\n\' \' \')\n                ids="${ids% }"\n                ids="${ids// /, }"\n                [ "$n" -le 3 ] || ids+=" (+$((n - 3)) more)"\n                ids_cache["${warn_ids[$rt]}"]="$ids"\n            fi\n            ids="${ids_cache[${warn_ids[$rt]}]}"\n            label="$(runtime_display_name "$rt") ${warn_specs[$rt]}"\n            if [ "${warn_kind[$rt]}" = line ]; then\n                message="$label: no release of this line fixes $ids"\n                [ -z "${warn_fix[$rt]:-}" ] || message+="; move to >= ${warn_fix[$rt]}"\n            else\n                message="$label allows vulnerable versions ($ids)"\n                [ -z "${warn_fix[$rt]:-}" ] || message+="; raise the minimum to >= ${warn_fix[$rt]}"\n            fi\n            echo -e "${YELLOW}\u26A0\uFE0F  [$file] $message${NC}"\n            RUNTIME_WARNINGS+=("[$file] $message")\n            warned=$((warned + 1))\n        done\n    done <<< "$RUNTIME_FILES"\n\n    if [ "${#VULNERABLE_PACKAGES[@]}" -eq "$before" ] && [ "$warned" -eq 0 ]; then\n        echo -e "${GREEN}\u2713 Runtime versions: no known vulnerability${NC}"\n    fi\n}\n# Write a JSON string without a subshell or a runtime JSON dependency.\njson_print_string() {\n    local value="$1" code char escaped\n    value="${value//\\\\/\\\\\\\\}"\n    value="${value//\\"/\\\\\\"}"\n    if [[ "$value" == *[$\'\\001\'-$\'\\037\']* ]]; then\n        for ((code = 1; code < 32; code++)); do\n            printf -v escaped \'\\\\%03o\' "$code"\n            printf -v char \'%b\' "$escaped"\n            printf -v escaped \'\\\\u%04x\' "$code"\n            value="${value//"$char"/"$escaped"}"\n        done\n    fi\n    printf \'"%s"\' "$value"\n}\n\n# Summary metadata of one finding: the most severe advisory\'s fields, the\n# version that fixes every advisory (see finalize_advisories) and, with\n# --go-reachability, whether the code calls it.\nexport_metadata() {\n    local eco="$1" pkg="$2" file="$3"\n    local key="${eco}:${pkg}"\n    severity="${VULN_METADATA_SEVERITY[$key]:-}"\n    ghsa="${VULN_METADATA_GHSA[$key]:-}"\n    cve="${VULN_METADATA_CVE[$key]:-}"\n    source="${VULN_METADATA_SOURCE[$key]:-}"\n    fixed_in="${VULN_METADATA_FIX[$key]:-}"\n    reachability_of "$file" "$key"\n    reachability="$REACHABILITY"\n}\n\n# The report is written even when nothing is vulnerable, so a CI job never\n# picks up a stale report from an earlier run.\nexport_vulnerabilities_json() {\n    local output_file="${1:-vulnerabilities.json}"\n    local vuln file eco pkg severity ghsa cve source fixed_in reachability field first=true\n    local advisories advisory a_first a_sev a_ghsa a_cve a_source a_fix a_id\n    local -A unique=()\n    {\n        printf \'{\\n  "vulnerabilities": [\'\n        for vuln in "${VULNERABLE_PACKAGES[@]}"; do\n            IFS=\'|\' read -r file eco pkg <<< "$vuln"\n            unique["${eco}:${pkg}"]=1\n            if [ "$first" = true ]; then first=false; printf \'\\n\'; else printf \',\\n\'; fi\n            export_metadata "$eco" "$pkg" "$file"\n            printf \'    {"package": \'; json_print_string "$pkg"\n            printf \', "name": \'; json_print_string "${pkg%@*}"\n            printf \', "version": \'; json_print_string "${pkg##*@}"\n            printf \', "file": \'; json_print_string "$file"\n            printf \', "ecosystem": \'; json_print_string "$eco"\n            for field in severity ghsa cve source fixed_in reachability; do\n                if [ -n "${!field}" ]; then\n                    printf \', "%s": \' "$field"\n                    json_print_string "${!field}"\n                fi\n            done\n            printf \', "advisories": [\'\n            advisories="${VULN_ADVISORIES[$eco:$pkg]:-}"\n            a_first=true\n            while [ -n "$advisories" ]; do\n                advisory="${advisories%%||*}"\n                if [ "$advisory" = "$advisories" ]; then advisories=""; else advisories="${advisories#*||}"; fi\n                IFS=\';\' read -r a_sev a_ghsa a_cve a_source a_fix a_id <<< "$advisory"\n                [ -n "$a_sev$a_ghsa$a_cve$a_source$a_fix$a_id" ] || continue\n                if [ "$a_first" = true ]; then a_first=false; else printf \', \'; fi\n                printf \'{"severity": \'; json_print_string "$a_sev"\n                printf \', "ghsa": \'; json_print_string "$a_ghsa"\n                printf \', "cve": \'; json_print_string "$a_cve"\n                printf \', "id": \'; json_print_string "$a_id"\n                printf \', "source": \'; json_print_string "$a_source"\n                printf \', "fix": \'; json_print_string "$a_fix"\n                printf \'}\'\n            done\n            printf \']}\'\n        done\n        [ "$first" = true ] || printf \'\\n  \'\n        printf \'],\\n  "summary": {\\n\'\n        printf \'    "total_unique_vulnerabilities": %s,\\n\' "${#unique[@]}"\n        printf \'    "total_occurrences": %s\\n\' "${#VULNERABLE_PACKAGES[@]}"\n        printf \'  },\\n\'\n        export_scan_status_json\n        printf \'}\\n\'\n    } > "$output_file" || return 1\n    echo -e "${GREEN}\u2713 JSON report exported to: $output_file${NC}"\n}\n\n# Print a JSON array of strings (no trailing newline).\njson_print_string_array() {\n    local item first=true\n    printf \'[\'\n    for item in "$@"; do\n        if [ "$first" = true ]; then first=false; else printf \', \'; fi\n        json_print_string "$item"\n    done\n    printf \']\'\n}\n\n# Completeness of the scan, appended to the JSON report: "incomplete" and its\n# reasons, one "sources" entry per data source (requested feeds that are\n# missing included) and the project files scanned or not (see FEED_SOURCES).\nexport_scan_status_json() {\n    local incomplete=false record first=true\n    local kind eco file name status origin entries date age stale\n    [ ${#INCOMPLETE_REASONS[@]} -eq 0 ] || incomplete=true\n    printf \'  "incomplete": %s,\\n\' "$incomplete"\n    printf \'  "incomplete_reasons": \'\n    json_print_string_array ${INCOMPLETE_REASONS[@]+"${INCOMPLETE_REASONS[@]}"}\n    printf \',\\n  "sources": [\'\n    for record in ${FEED_SOURCES[@]+"${FEED_SOURCES[@]}"}; do\n        # -d \'\': the whole record, a path with a newline included; the\n        # here-string adds one newline at the end of the last field.\n        IFS=$\'\\x1f\' read -r -d \'\' kind eco file name status origin entries date age stale <<< "$record" || true\n        stale="${stale%$\'\\n\'}"\n        if [ "$first" = true ]; then first=false; printf \'\\n\'; else printf \',\\n\'; fi\n        printf \'    {"kind": \'; json_print_string "$kind"\n        printf \', "ecosystem": \'; if [ -n "$eco" ]; then json_print_string "$eco"; else printf \'null\'; fi\n        printf \', "file": \'; if [ -n "$file" ]; then json_print_string "$file"; else printf \'null\'; fi\n        printf \', "name": \'; json_print_string "$name"\n        printf \', "status": \'; json_print_string "$status"\n        printf \', "origin": \'; if [ -n "$origin" ]; then json_print_string "$origin"; else printf \'null\'; fi\n        printf \', "origin_type": \'\n        if [ -z "$origin" ]; then printf \'null\'\n        elif [[ "$origin" =~ ^(https?|ftp):// ]]; then printf \'"remote"\'\n        else printf \'"local"\'; fi\n        printf \', "entries": %s\' "${entries:-0}"\n        printf \', "date": \'; if [ -n "$date" ]; then json_print_string "$date"; else printf \'null\'; fi\n        printf \', "age_days": %s\' "${age:-null}"\n        printf \', "stale": %s}\' "${stale:-false}"\n    done\n    [ "$first" = true ] || printf \'\\n  \'\n    printf \'],\\n  "files": {\\n\'\n    printf \'    "gitignored_scanned": %s,\\n\' "${GITIGNORED_SCANNED:-0}"\n    printf \'    "gitignored_skipped": %s,\\n\' "${GITIGNORED_SKIPPED:-0}"\n    printf \'    "unreadable": \'\n    json_print_string_array ${UNREADABLE_FILES[@]+"${UNREADABLE_FILES[@]}"}\n    printf \',\\n    "unsupported": \'\n    json_print_string_array ${UNSUPPORTED_FILES[@]+"${UNSUPPORTED_FILES[@]}"}\n    printf \',\\n    "pruned": \'\n    json_print_string_array ${PRUNED_DIRS[@]+"${PRUNED_DIRS[@]}"}\n    printf \'\\n  }\\n\'\n}\n\n# Quote one CSV cell. A cell starting with = + - @ (or a tab/CR) is a formula\n# in spreadsheet applications: prefix it with an apostrophe.\ncsv_cell() {\n    local value="$1"\n    case "$value" in\n        [=+@-]*|$\'\\t\'*|$\'\\r\'*) value="\'$value" ;;\n    esac\n    printf \'"%s"\' "${value//\\"/\\"\\"}"\n}\n\nexport_vulnerabilities_csv() {\n    local output_file="${1:-vulnerabilities.csv}"\n    local vuln file eco pkg severity ghsa cve source fixed_in reachability value first\n    {\n        printf \'package,file,severity,ghsa,cve,source,ecosystem,version,fix,reachability\\n\'\n        for vuln in "${VULNERABLE_PACKAGES[@]}"; do\n            IFS=\'|\' read -r file eco pkg <<< "$vuln"\n            export_metadata "$eco" "$pkg" "$file"\n            first=true\n            for value in "$pkg" "$file" "$severity" "$ghsa" "$cve" "$source" "$eco" "${pkg##*@}" "$fixed_in" "$reachability"; do\n                if [ "$first" = true ]; then first=false; else printf \',\'; fi\n                csv_cell "$value"\n            done\n            printf \'\\n\'\n        done\n    } > "$output_file" || return 1\n    echo -e "${GREEN}\u2713 CSV report exported to: $output_file${NC}"\n}\n# ============================================================================\n# Vulnerability Feed Generation Functions\n# ============================================================================\n#\n# Feeds are generated from two upstream sources, both using the OSV schema:\n#   - GHSA:  a single sparse clone of github/advisory-database, scanned once,\n#            emitting PURL lines for every supported ecosystem at once.\n#   - OSV:   one all.zip per ecosystem from the OSV GCS bucket.\n#   - Runtime: the Node.js / PHP advisories of the OSV "Bitnami" ecosystem\n#            (fetch_runtime), checked against the runtime a project targets.\n#\n# jq is REQUIRED here (fetch path only); the scan path stays jq-free.\n#\n# FEED_ECOSYSTEM_MAP is the single source of truth mapping:\n#   purl-type | OSV/GHSA ecosystem string | OSV zip directory (URL-encoded)\n#\n# The "ecosystem string" is matched against .affected[].package.ecosystem in the\n# advisory JSON; the "zip directory" is the path segment used to fetch\n# https://osv-vulnerabilities.storage.googleapis.com/<dir>/all.zip .\n#\n# Empirically verified (HEAD requests to the OSV bucket + ecosystems.txt index +\n# real advisory JSON): all 12 directories return 200 and the ecosystem strings\n# below match the upstream data exactly (notably "SwiftURL" and "GitHub Actions").\n# ============================================================================\nFEED_ECOSYSTEM_MAP=(\n    "npm|npm|npm"\n    "pypi|PyPI|PyPI"\n    "golang|Go|Go"\n    "maven|Maven|Maven"\n    "cargo|crates.io|crates.io"\n    "gem|RubyGems|RubyGems"\n    "composer|Packagist|Packagist"\n    "nuget|NuGet|NuGet"\n    "pub|Pub|Pub"\n    "hex|Hex|Hex"\n    "swift|SwiftURL|SwiftURL"\n    "githubactions|GitHub Actions|GitHub%20Actions"\n)\n\n# Space-separated list of every supported purl type, in table order.\nfeed_all_types() {\n    local entry types=""\n    for entry in "${FEED_ECOSYSTEM_MAP[@]}"; do\n        types="${types:+$types }${entry%%|*}"\n    done\n    printf \'%s\' "$types"\n}\n\n# Print the OSV/GHSA ecosystem string for a purl type (empty if unsupported).\nfeed_eco_string() {\n    local type="$1" entry t eco dir\n    for entry in "${FEED_ECOSYSTEM_MAP[@]}"; do\n        IFS=\'|\' read -r t eco dir <<< "$entry"\n        if [ "$t" = "$type" ]; then printf \'%s\' "$eco"; return 0; fi\n    done\n    return 0\n}\n\n# Print the OSV zip directory (URL-encoded) for a purl type.\nfeed_osv_dir() {\n    local type="$1" entry t eco dir\n    for entry in "${FEED_ECOSYSTEM_MAP[@]}"; do\n        IFS=\'|\' read -r t eco dir <<< "$entry"\n        if [ "$t" = "$type" ]; then printf \'%s\' "$dir"; return 0; fi\n    done\n    return 0\n}\n\n# Build a JSON object mapping {ecosystem-string: purl-type} for the given purl\n# types, consumed by the shared jq program via --argjson. Ecosystem strings are\n# simple ASCII (no quotes/backslashes) so hand-building the JSON is safe.\nfeed_build_ecomap() {\n    local out="{" first=1 t eco\n    for t in "$@"; do\n        [ -z "$t" ] && continue\n        eco=$(feed_eco_string "$t")\n        [ -z "$eco" ] && continue\n        [ "$first" -eq 0 ] && out="$out,"\n        out="$out\\"$eco\\":\\"$t\\""\n        first=0\n    done\n    printf \'%s}\' "$out"\n}\n\n# Shared jq program. Emits one PURL line per affected package/range for every\n# ecosystem present in $ecomap. Reproduces the legacy npm emission byte-for-byte\n# (npm\'s transform is identity and $ecomap={"npm":"npm"} matches the old filter),\n# while adding per-type name canonicalization that MUST match canon_purl_name in\n# the scan-side parser (src/31-parsers-purl.sh):\n#   pypi           -> lowercase, collapse runs of [-_.] to a single \'-\'\n#   maven          -> groupId:artifactId emitted as groupId/artifactId\n#   composer/nuget -> lowercase\n#   githubactions  -> strip any scheme and "github.com/", lowercase\n#   swift          -> strip any scheme, trailing "/" and ".git", lowercase\n#   npm/golang/cargo/gem/pub/hex -> name as-is\n# $source is "ghsa" or "osv" (the source= param). Severity: the advisory\'s own\n# (GHSA database_specific), else the CVSS 3.x base score computed from the\n# first CVSS_V3 vector, MAL- (malicious package) advisories being critical.\n# shellcheck disable=SC2089,SC2090 # a jq program, passed through the environment\nFEED_JQ_PROGRAM=\'\ndef emit_name($type; $name):\n    if $type == "pypi" then ($name | ascii_downcase | gsub("[-_.]+"; "-"))\n    elif $type == "maven" then ($name | gsub(":"; "/"))\n    elif ($type == "composer" or $type == "nuget") then ($name | ascii_downcase)\n    elif $type == "githubactions" then ($name | sub("^[A-Za-z][A-Za-z0-9+.-]*://"; "") | sub("^github\\\\.com/"; "") | sub("/+$"; "") | ascii_downcase)\n    elif $type == "swift" then ($name | sub("^[A-Za-z][A-Za-z0-9+.-]*://"; "") | sub("/+$"; "") | sub("\\\\.git$"; "") | ascii_downcase)\n    else $name end;\n\n# CVSS 3.x base score of a vector ("CVSS:3.1/AV:N/AC:L/..."), null when the\n# vector is not a complete 3.x one. Roundup as defined by CVSS 3.1.\ndef roundup: ((. * 100000) | round) as $i\n    | if ($i % 10000) == 0 then $i / 100000 else (($i / 10000 | floor) + 1) / 10 end;\ndef cvss3_score:\n    if (type == "string" and test("^CVSS:3\\\\.[01]/")) then\n        # A missing metric reads as "" so the lookups give null, never an error.\n        ((split("/")[1:] | map(split(":") | {(.[0]): (.[1] // "")}) | add) // {}) as $m\n        | ({"U": false, "C": true}[$m.S // ""]) as $changed\n        | ({"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2}[$m.AV // ""]) as $av\n        | ({"L": 0.77, "H": 0.44}[$m.AC // ""]) as $ac\n        | (if $changed then {"N": 0.85, "L": 0.68, "H": 0.5} else {"N": 0.85, "L": 0.62, "H": 0.27} end)[$m.PR // ""] as $pr\n        | ({"N": 0.85, "R": 0.62}[$m.UI // ""]) as $ui\n        | ([$m.C, $m.I, $m.A] | map({"H": 0.56, "L": 0.22, "N": 0}[. // ""])) as $cia\n        | if ([$av, $ac, $pr, $ui, $changed] + $cia | any(. == null)) then null else\n            (1 - ((1 - $cia[0]) * (1 - $cia[1]) * (1 - $cia[2]))) as $iss\n            | (if $changed then 7.52 * ($iss - 0.029) - 3.25 * pow($iss - 0.02; 15) else 6.42 * $iss end) as $impact\n            | (8.22 * $av * $ac * $pr * $ui) as $exploit\n            | if $impact <= 0 then 0\n              elif $changed then ([1.08 * ($impact + $exploit), 10] | min | roundup)\n              else ([$impact + $exploit, 10] | min | roundup) end\n          end\n    elif (type == "string" and test("^[0-9]+(\\\\.[0-9]+)?$")) then tonumber\n    else null end;\ndef score_severity:\n    if . >= 9.0 then "CRITICAL"\n    elif . >= 7.0 then "HIGH"\n    elif . >= 4.0 then "MODERATE"\n    elif . > 0 then "LOW"\n    else null end;\n\n# Every field is read through a type guard: one malformed value must not\n# make jq fail, which would drop every package of the advisory file.\nselect(type == "object" and .withdrawn == null) |\n(.id | strings // "") as $id |\n(if ($id | startswith("MAL-")) then "CRITICAL"\n else ((.database_specific | objects | .severity | strings) //\n       first(.severity[]? | objects | select(.type == "CVSS_V3") | .score | cvss3_score | numbers | score_severity | strings) //\n       "UNKNOWN") end) as $severity |\n\n[.aliases[]? | strings] as $aliases |\n# The GHSA id is the advisory id itself (GHSA feed, and OSV copies of GHSA\n# advisories) or else a GHSA alias. Any other non-CVE id (PYSEC-, GO-,\n# RUSTSEC-, MAL-, ...) is kept as id=.\n(if ($id | startswith("GHSA-")) then $id\n else ($aliases | map(select(startswith("GHSA-"))) | .[0] // "") end) as $ghsa |\n(if ($id | startswith("CVE-")) then $id\n else ($aliases | map(select(startswith("CVE-"))) | .[0] // "") end) as $cve |\n(if ($id | startswith("GHSA-") or startswith("CVE-")) then "" else $id end) as $other_id |\n([\n    ("severity=" + ($severity | ascii_downcase)),\n    (if $ghsa != "" then "ghsa=" + $ghsa else empty end),\n    (if $cve != "" then "cve=" + $cve else empty end),\n    (if $other_id != "" then "id=" + $other_id else empty end),\n    ("source=" + $source)\n] | join("&")) as $params |\n\n.affected[]? | objects |\n((.package | objects | .ecosystem | strings) // "") as $e |\n($ecomap[$e] // "") as $type |\nselect($type != "") |\n((.package.name | strings) // "") as $name |\nselect($name != "") |\n# RustSec informational notices "unmaintained" and "notice" are warnings\n# about a crate, not vulnerabilities of its versions (cargo audit reports them\n# apart): listing them would flag every version as vulnerable. "unsound"\n# notices describe a defect of specific versions and are kept.\nselect(((.database_specific | objects | .informational) // null) as $info\n       | $info == null or $info == "unsound") |\n(emit_name($type; $name)) as $pkg |\n# GHSA records the upper bound of an interval with no known fix here\n# ("< 3.0.0", "<= 2.26.11"): it bounds the open interval, but is no fix.\n((.database_specific | objects | .last_known_affected_version_range | strings) // "" | gsub(" "; "")\n | if test("^<=?[0-9A-Za-z]") then . else "" end) as $last_known |\n# Ranges that define an interval (a range with only "limit" events does not).\n[.ranges[]? | objects | select(.type == "SEMVER" or .type == "ECOSYSTEM")\n | select([.events[]? | objects | select(.introduced or .fixed or .last_affected)] | length > 0)] as $ranges |\n(\n    ($ranges[] |\n        [.events[]? | objects] |\n        ([.[] | select(.limit) | .limit | strings] | if length == 0 then ["*"] else . end) as $limits |\n        map(select(.introduced or .fixed or .last_affected)) |\n        if length > 0 then\n            reduce .[] as $event (\n                {current: {}, intervals: []};\n                if $event.introduced then\n                    # A second "introduced" inside an open interval changes\n                    # nothing: the versions since the first one stay affected.\n                    if .current.introduced then . else .current = {introduced: $event.introduced} end\n                elif $event.fixed then\n                    .intervals += [(.current + {fixed: $event.fixed})] |\n                    .current = {}\n                elif $event.last_affected then\n                    .intervals += [(.current + {last_affected: $event.last_affected})] |\n                    .current = {}\n                else . end\n            ) |\n            (.intervals + (if .current.introduced then [.current] else [] end))[] |\n            . as $interval |\n            ($interval.fixed == null and $interval.last_affected == null and $last_known != "") as $bounded |\n            ([\n                (if .introduced then ">=" + .introduced else empty end),\n                (if .fixed then "<" + .fixed else empty end),\n                (if .last_affected then "<=" + .last_affected else empty end),\n                (if $bounded then $last_known else empty end)\n            ] | join(" ")) as $bounds |\n            $limits[] as $limit |\n            (if $limit == "*" then "" else " <" + $limit end) as $cap |\n            # A limit or a last-known bound is an applicability boundary, not a\n            # known patched version.\n            (if ($limit != "*" or $bounded) and ($interval.fixed == null) then "&fixed=" else "" end) as $fix_override |\n            "pkg:\\($type)/\\($pkg)@\\($bounds)\\($cap)?\\($params)\\($fix_override)"\n        else empty end\n    ),\n    # Exact versions only for entries without a SEMVER/ECOSYSTEM interval (e.g.\n    # MAL advisories, or ranges with only "limit" events): OSV enumerates every\n    # version a range covers, so emitting them alongside ranges is redundant and\n    # pushes feeds past the GitHub 100 MB file limit.\n    (if ($ranges | length) == 0 then\n        .versions[]? | strings | select(. != "") |\n        "pkg:\\($type)/\\($pkg)@\\(.)?\\($params)"\n    else empty end)\n)\'\n\n# Run FEED_JQ_PROGRAM over every *.json file under an input directory, in\n# parallel, and append the raw (unsorted) PURL lines to a combined file.\n#   $1 input dir   $2 source ("ghsa"|"osv")   $3 ecomap JSON   $4 combined out\n#\n# Robustness: 8 parallel workers each write to their OWN temp file \u2014 never a\n# shared pipe \u2014 because concurrent jq processes writing to one pipe interleave\n# non-atomically and tear PURL lines (observed frequently under load). Each\n# worker runs jq once per batch of 400 files (one process start instead of\n# 400); a batch that jq cannot process is redone file by file, so a malformed\n# advisory is isolated: it is skipped and counted (its partial output\n# discarded) instead of failing the whole ecosystem. A failed write, a failed\n# worker, no input file, or every file failing prevents replacement of the\n# existing feed. Callers sort/split the combined file (LC_ALL=C for locale\n# stability).\nfeed_emit_raw() {\n    local in_dir="$1" src="$2" ecomap="$3" combined="$4"\n    [ -d "$in_dir" ] && command -v jq >/dev/null 2>&1 || return 1\n    local parts_dir total skipped\n    total=$(find "$in_dir" -name "*.json" -type f | wc -l | tr -d \' \')\n    if [ "$total" -eq 0 ]; then\n        echo "Error: no advisory file found in $in_dir; previous output preserved" >&2\n        return 1\n    fi\n    parts_dir=$(mktemp -d) || return 1\n    # shellcheck disable=SC2090\n    export FEED_JQ_PROGRAM\n    if ! (set -o pipefail; find "$in_dir" -name "*.json" -type f -print0 | \\\n        FEED_SRC="$src" FEED_ECOMAP="$ecomap" PARTS_DIR="$parts_dir" \\\n        xargs -0 -P 8 -n 400 sh -c \'\n            out=$(mktemp "$PARTS_DIR/part.XXXXXX") || exit 1\n            bad=$(mktemp "$PARTS_DIR/bad.XXXXXX") || exit 1\n            emit() { jq -r --arg source "$FEED_SRC" --argjson ecomap "$FEED_ECOMAP" "$FEED_JQ_PROGRAM" "$@" 2>/dev/null; }\n            if ! emit "$@" > "$out"; then\n                : > "$out" || exit 1\n                for f in "$@"; do\n                    if lines=$(emit "$f"); then\n                        if [ -n "$lines" ]; then printf "%s\\n" "$lines" >> "$out" || exit 1; fi\n                    else\n                        printf "%s\\n" "$f" >> "$bad" || exit 1\n                    fi\n                done\n            fi\n        \' _); then\n        echo "Error: Failed to generate feed; previous output preserved" >&2\n        rm -rf "$parts_dir"\n        return 1\n    fi\n    skipped=$(cat "$parts_dir"/bad.* 2>/dev/null | wc -l | tr -d \' \')\n    if [ "$skipped" -gt 0 ]; then\n        echo "\u26A0\uFE0F  Skipped $skipped of $total advisory file(s) that jq could not process" >&2\n        if [ "$skipped" -ge "$total" ]; then\n            echo "Error: no advisory could be processed; previous output preserved" >&2\n            rm -rf "$parts_dir"\n            return 1\n        fi\n    fi\n    if ! cat "$parts_dir"/part.* > "$combined"; then\n        echo "Error: unable to write $combined; previous output preserved" >&2\n        rm -rf "$parts_dir"\n        return 1\n    fi\n    rm -rf "$parts_dir"\n}\n\n# First line of a generated feed: "# generated: <UTC ISO 8601>", the same\n# for every feed of one run (see feed_file_meta).\nfeed_generated_header() {\n    if [ -z "${FEED_GENERATED_AT:-}" ]; then\n        feed_clock\n        epoch_to_iso "$NOW_EPOCH"\n        FEED_GENERATED_AT="$EPOCH_ISO"\n    fi\n    printf \'# generated: %s\\n\' "$FEED_GENERATED_AT"\n}\n\n# Replace a feed file with a staged one, atomically, only when the staged file\n# holds advisories: an empty result means a broken download or parse, not a\n# feed with no advisory. Feed files are world-readable like committed ones (mktemp\n# creates them 0600). Returns non-zero when the previous file was kept.\nfeed_install() {\n    local staged="$1" out_file="$2"\n    # Only purl lines, comments and blank lines: an HTML page (proxy block\n    # page, captive portal) served with 200 is not a feed.\n    if grep -qvE \'^(pkg:|#|$)\' "$staged"; then\n        echo "\u26A0\uFE0F  ${out_file##*/} is not a purl feed; previous file preserved" >&2\n        rm -f "$staged"\n        return 1\n    fi\n    if ! grep -q \'^pkg:\' "$staged"; then\n        echo "\u26A0\uFE0F  No entry for ${out_file##*/}; previous file preserved" >&2\n        rm -f "$staged"\n        return 1\n    fi\n    chmod 644 "$staged" && mv "$staged" "$out_file" && return 0\n    rm -f "$staged"\n    return 1\n}\n\n# Purl types requested on the command line (--fetch-ghsa / --fetch-osv):\n# lockfile aliases (go, rust, python...) map to their purl type. Sets\n# FEED_TYPES; returns non-zero, after an error message, when a token is not\n# a supported ecosystem.\nfeed_resolve_types() {\n    FEED_TYPES=()\n    local token type\n    for token in "$@"; do\n        [ -n "$token" ] || continue\n        type=$(ecosystem_alias_to_purl "$token")\n        if [ -z "$(feed_eco_string "$type")" ]; then\n            echo "Error: unknown ecosystem \'$token\' (supported: $(feed_all_types))" >&2\n            return 1\n        fi\n        case " ${FEED_TYPES[*]} " in *" $type "*) ;; *) FEED_TYPES+=("$type") ;; esac\n    done\n}\n\n# Create (if needed) and print the absolute feed output directory.\nfeed_output_dir() {\n    local dir="${FEED_OUTPUT_DIR:-data}"\n    mkdir -p "$dir" && (cd "$dir" && pwd)\n}\n\n# Fetch GitHub Security Advisory data for the requested ecosystems.\n# Usage: fetch_ghsa [purl-type ...]   (default: all supported types)\n# Writes data/ghsa.purl (npm, legacy name) and data/ghsa-<type>.purl (others)\n# into ${FEED_OUTPUT_DIR:-data}. Performs a SINGLE sparse clone and a SINGLE\n# parallel jq pass over the advisory files, then splits the combined output by\n# pkg:<type>/ prefix \u2014 never cloning or scanning per ecosystem.\nfetch_ghsa() {\n    command -v jq >/dev/null 2>&1 || { echo "Error: jq is required to generate feeds" >&2; return 1; }\n    local -a types=("$@")\n    if [ "${#types[@]}" -eq 0 ]; then\n        read -ra types <<< "$(feed_all_types)"\n    fi\n\n    feed_resolve_types "${types[@]}" || return 1\n    local -a valid_types=("${FEED_TYPES[@]}")\n    if [ "${#valid_types[@]}" -eq 0 ]; then\n        echo "Error: no ecosystem to fetch" >&2\n        return 1\n    fi\n\n    local out_dir\n    out_dir=$(feed_output_dir) || { echo "Error: unable to create the feed directory" >&2; return 1; }\n\n    local ecomap t\n    ecomap=$(feed_build_ecomap "${valid_types[@]}")\n\n    local ghsa_tmp\n    ghsa_tmp=$(mktemp -d) || return 1\n    register_temp_dir "$ghsa_tmp"\n    local GHSA_REPO="https://github.com/github/advisory-database.git"\n    local CLONE_DIR="$ghsa_tmp/advisory-database"\n\n    echo "Cloning GitHub Advisory Database (all reviewed advisories)..." >&2\n\n    # Shallow clone with sparse checkout for all reviewed advisories\n    if ! git clone --filter=blob:none --no-checkout --depth 1 "$GHSA_REPO" "$CLONE_DIR" > "$ghsa_tmp/clone.log" 2>&1 || ! (\n        cd "$CLONE_DIR" || exit 1\n        git sparse-checkout init --cone &&\n        git sparse-checkout set advisories/github-reviewed &&\n        git checkout\n    ) > "$ghsa_tmp/checkout.log" 2>&1; then\n        echo "Error: Failed to fetch GHSA database; previous feeds preserved" >&2\n        rm -rf "$ghsa_tmp"\n        return 1\n    fi\n\n    echo "Processing GHSA advisories for: ${valid_types[*]}" >&2\n\n    local file_count\n    file_count=$(find "$CLONE_DIR/advisories/github-reviewed" -name "*.json" -type f | wc -l | tr -d \' \')\n    echo "Found $file_count advisory files" >&2\n    echo "Using parallel processing (single pass, all ecosystems)..." >&2\n\n    # SINGLE parallel jq pass emitting PURLs for every requested ecosystem.\n    local combined="$ghsa_tmp/combined.purl"\n    if ! feed_emit_raw "$CLONE_DIR/advisories/github-reviewed" "ghsa" "$ecomap" "$combined"; then\n        rm -rf "$ghsa_tmp"\n        return 1\n    fi\n\n    # Split combined output by pkg:<type>/ prefix into per-ecosystem files.\n    local base out_file line_count staged failed=0\n    for t in "${valid_types[@]}"; do\n        base=$(default_feed_filename "ghsa" "$t")\n        out_file="$out_dir/$base"\n        # LC_ALL=C: deterministic byte-order sort, reproducible across locales\n        # (matches the CI runner and keeps committed feed diffs to real churn).\n        if ! staged=$(mktemp "$out_file.tmp.XXXXXX"); then\n            failed=1\n            continue\n        fi\n        if ! { feed_generated_header && { grep "^pkg:$t/" "$combined" || true; } | LC_ALL=C sort -u; } > "$staged" ||\n            ! feed_install "$staged" "$out_file"; then\n            rm -f "$staged"\n            failed=1\n            continue\n        fi\n        line_count=$(grep -c \'^pkg:\' "$out_file")\n        echo "  \u2192 $base: $line_count entries" >&2\n    done\n\n    rm -rf "$ghsa_tmp"\n    echo "GHSA processing complete" >&2\n    return "$failed"\n}\n\n# Fetch OSV vulnerability data for the requested ecosystems.\n# Usage: fetch_osv [purl-type ...]   (default: all supported types)\n# Writes data/osv.purl (npm, legacy name) and data/osv-<type>.purl (others)\n# into ${FEED_OUTPUT_DIR:-data}. Downloads one all.zip per ecosystem and reuses\n# the shared jq emission via the existing xargs -P 8 parallel pattern.\nfetch_osv() {\n    command -v jq >/dev/null 2>&1 || { echo "Error: jq is required to generate feeds" >&2; return 1; }\n    local failed=0\n    local -a types=("$@")\n    if [ "${#types[@]}" -eq 0 ]; then\n        read -ra types <<< "$(feed_all_types)"\n    fi\n\n    feed_resolve_types "${types[@]}" || return 1\n    types=("${FEED_TYPES[@]}")\n    if [ "${#types[@]}" -eq 0 ]; then\n        echo "Error: no ecosystem to fetch" >&2\n        return 1\n    fi\n\n    local out_dir\n    out_dir=$(feed_output_dir) || { echo "Error: unable to create the feed directory" >&2; return 1; }\n\n    local t eco_string osv_dir ecomap zip_file eco_tmp out_file base file_count line_count\n    for t in "${types[@]}"; do\n        eco_string=$(feed_eco_string "$t")\n        osv_dir=$(feed_osv_dir "$t")\n        ecomap=$(feed_build_ecomap "$t")\n        base=$(default_feed_filename "osv" "$t")\n        out_file="$out_dir/$base"\n\n        if ! eco_tmp=$(mktemp -d); then\n            failed=1\n            continue\n        fi\n        register_temp_dir "$eco_tmp"\n        zip_file="$eco_tmp/all.zip"\n\n        echo "Fetching OSV $eco_string vulnerabilities..." >&2\n        if ! curl -fsSL --connect-timeout 10 --max-time 300 "https://osv-vulnerabilities.storage.googleapis.com/${osv_dir}/all.zip" -o "$zip_file"; then\n            echo "\u26A0\uFE0F  Failed to download OSV feed for $t; skipping" >&2\n            rm -rf "$eco_tmp"\n            failed=1\n            continue\n        fi\n\n        echo "Extracting $eco_string vulnerabilities..." >&2\n        if ! unzip -q "$zip_file" -d "$eco_tmp" 2>/dev/null; then\n            echo "\u26A0\uFE0F  Failed to extract OSV feed for $t; skipping" >&2\n            rm -rf "$eco_tmp"\n            failed=1\n            continue\n        fi\n\n        file_count=$(find "$eco_tmp" -name "*.json" -type f | wc -l | tr -d \' \')\n        echo "Processing $file_count $eco_string files (parallel)..." >&2\n\n        # Robust parallel emission, then deterministic C-locale sort/dedupe.\n        local combined="$eco_tmp/combined.purl"\n        local staged\n        if ! feed_emit_raw "$eco_tmp" "osv" "$ecomap" "$combined"; then\n            rm -rf "$eco_tmp"\n            failed=1\n            continue\n        fi\n        if ! staged=$(mktemp "$out_file.tmp.XXXXXX"); then\n            rm -rf "$eco_tmp"\n            failed=1\n            continue\n        fi\n        if ! { feed_generated_header && LC_ALL=C sort -u "$combined"; } > "$staged" || ! feed_install "$staged" "$out_file"; then\n            rm -f "$staged"\n            rm -rf "$eco_tmp"\n            failed=1\n            continue\n        fi\n\n        line_count=$(grep -c \'^pkg:\' "$out_file")\n        echo "  \u2192 $base: $line_count entries" >&2\n\n        rm -rf "$eco_tmp"\n    done\n\n    echo "OSV processing complete" >&2\n    return "$failed"\n}\n\n# Runtimes whose own advisories are tracked (purl type "runtime"). The names\n# are Bitnami package names; add one here to cover another runtime.\nRUNTIME_FEED_PACKAGES="node php"\n\n# Fetch runtime advisories (Node.js, PHP, ...) from the OSV Bitnami ecosystem,\n# which carries the upstream version ranges of each runtime CVE.\n# Writes ${FEED_OUTPUT_DIR:-data}/osv-runtime.purl (pkg:runtime/<name>@<range>).\n# Only BIT-<name>-<year>-* advisories are extracted: the BIT-<name>-min-*\n# copies describe the same CVEs for Bitnami\'s minimal images.\nfetch_runtime() {\n    command -v jq >/dev/null 2>&1 || { echo "Error: jq is required to generate feeds" >&2; return 1; }\n    local out_dir\n    out_dir=$(feed_output_dir) || { echo "Error: unable to create the feed directory" >&2; return 1; }\n\n    local out_file="$out_dir/osv-runtime.purl" tmp pkg names="" staged line_count\n    local -a patterns=()\n    for pkg in $RUNTIME_FEED_PACKAGES; do\n        patterns+=("BIT-$pkg-[0-9]*")\n        names="${names:+$names|}$pkg"\n    done\n    tmp=$(mktemp -d) || return 1\n    register_temp_dir "$tmp"\n\n    echo "Fetching OSV Bitnami runtime vulnerabilities ($RUNTIME_FEED_PACKAGES)..." >&2\n    if ! curl -fsSL --connect-timeout 10 --max-time 300 "https://osv-vulnerabilities.storage.googleapis.com/Bitnami/all.zip" -o "$tmp/all.zip"; then\n        echo "\u26A0\uFE0F  Failed to download the OSV Bitnami feed; previous runtime feed preserved" >&2\n        rm -rf "$tmp"\n        return 1\n    fi\n    mkdir "$tmp/advisories"\n    if ! unzip -q "$tmp/all.zip" "${patterns[@]}" -d "$tmp/advisories" 2>/dev/null; then\n        echo "\u26A0\uFE0F  Failed to extract the runtime advisories; previous runtime feed preserved" >&2\n        rm -rf "$tmp"\n        return 1\n    fi\n\n    if ! feed_emit_raw "$tmp/advisories" "osv" \'{"Bitnami":"runtime"}\' "$tmp/combined.purl"; then\n        rm -rf "$tmp"\n        return 1\n    fi\n    staged=$(mktemp "$out_file.tmp.XXXXXX") || { rm -rf "$tmp"; return 1; }\n    # Other Bitnami packages listed in the same advisories are dropped.\n    if ! { feed_generated_header && { grep -E "^pkg:runtime/($names)@" "$tmp/combined.purl" || true; } | LC_ALL=C sort -u; } > "$staged" ||\n        ! feed_install "$staged" "$out_file"; then\n        echo "\u26A0\uFE0F  No runtime advisory could be generated; previous runtime feed preserved" >&2\n        rm -f "$staged"\n        rm -rf "$tmp"\n        return 1\n    fi\n    rm -rf "$tmp"\n    line_count=$(grep -c \'^pkg:\' "$out_file")\n    echo "  \u2192 osv-runtime.purl: $line_count entries" >&2\n}\n\n# Main orchestration function to fetch all PURL vulnerability feeds\n# (GHSA + OSV) for every supported ecosystem.\nfetch_all() {\n    local output_dir="${1:-data}"\n\n    echo "========================================="\n    echo "Vulnerability PURL Feed Generator"\n    echo "========================================="\n    echo ""\n\n    mkdir -p "$output_dir" || return 1\n\n    export FEED_OUTPUT_DIR="$output_dir"\n    # One "# generated:" date for every feed of this run.\n    FEED_GENERATED_AT=""\n    feed_generated_header > /dev/null\n\n    # An OSV failure must not prevent the GHSA feeds: run both, report both.\n    local status=0\n\n    # Generate OSV feeds (one zip per ecosystem)\n    echo "Generating OSV feeds for all ecosystems..."\n    fetch_osv || status=1\n    echo ""\n\n    # Generate GHSA feeds (single clone, single pass, split per ecosystem)\n    echo "Generating GHSA feeds for all ecosystems..."\n    fetch_ghsa || status=1\n    echo ""\n\n    # Generate the runtime feed (Node.js, PHP: OSV Bitnami advisories)\n    echo "Generating the runtime feed..."\n    fetch_runtime || status=1\n    echo ""\n\n    unset FEED_OUTPUT_DIR\n\n    echo "========================================="\n    echo "Feed generation complete!"\n    echo "========================================="\n    echo "Per-ecosystem totals:"\n    local f count total=0\n    for f in "$output_dir"/*.purl; do\n        [ -e "$f" ] || continue\n        count=$(grep -c \'^pkg:\' "$f") || count=0\n        total=$((total + count))\n        printf \'  - %-24s %s\\n\' "$(basename "$f")" "$count"\n    done\n    echo "  ---------------------------------------"\n    printf \'  - %-24s %s\\n\' "TOTAL" "$total"\n    echo ""\n    [ "$status" -eq 0 ] || echo "\u26A0\uFE0F  Some feeds could not be generated; previous files were kept" >&2\n    return "$status"\n}\n\n# ---- Feed dates and freshness ----\n# A published feed starts with "# generated: <UTC ISO 8601>" (when the\n# update-feeds workflow built it); a copy this script downloads also carries\n# "# fetched: <UTC ISO 8601>". Both are comments to every parser, old ones\n# included. The content date (JSON "date"/"age_days") is the generated date,\n# else the fetched date, else the file mtime (feeds without a header). A copy\n# is fresh while its newest known date is within --max-feed-age: a months-old\n# feed copied or checked out today is stale, and a copy fetched today of a\n# feed the workflow did not rebuild is not downloaded again.\n# Dates are computed in bash arithmetic: no date or stat process per feed.\n\n# Days since 1970-01-01 of a proleptic Gregorian date. Sets DAYS_FROM_CIVIL.\ndays_from_civil() {\n    local y="$1" m="$2" d="$3" era yoe doy doe\n    [ "$m" -gt 2 ] || y=$((y - 1))\n    era=$(( (y >= 0 ? y : y - 399) / 400 ))\n    yoe=$(( y - era * 400 ))\n    doy=$(( (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + d - 1 ))\n    doe=$(( yoe * 365 + yoe / 4 - yoe / 100 + doy ))\n    DAYS_FROM_CIVIL=$(( era * 146097 + doe - 719468 ))\n}\n\n# Epoch seconds of a "YYYY-MM-DDTHH:MM:SSZ" time. Sets ISO_EPOCH; non-zero\n# when the text has another shape.\niso_to_epoch() {\n    ISO_EPOCH=""\n    [[ "$1" =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})Z$ ]] || return 1\n    local hh=$((10#${BASH_REMATCH[4]})) mm=$((10#${BASH_REMATCH[5]})) ss=$((10#${BASH_REMATCH[6]}))\n    days_from_civil $((10#${BASH_REMATCH[1]})) $((10#${BASH_REMATCH[2]})) $((10#${BASH_REMATCH[3]}))\n    ISO_EPOCH=$(( DAYS_FROM_CIVIL * 86400 + hh * 3600 + mm * 60 + ss ))\n}\n\n# UTC ISO 8601 form of an epoch time (>= 0). Sets EPOCH_ISO.\nepoch_to_iso() {\n    local t="$1" z era doe yoe y doy mp d m s\n    z=$(( t / 86400 + 719468 ))\n    s=$(( t % 86400 ))\n    era=$(( z / 146097 ))\n    doe=$(( z - era * 146097 ))\n    yoe=$(( (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365 ))\n    doy=$(( doe - (365 * yoe + yoe / 4 - yoe / 100) ))\n    mp=$(( (5 * doy + 2) / 153 ))\n    d=$(( doy - (153 * mp + 2) / 5 + 1 ))\n    m=$(( mp < 10 ? mp + 3 : mp - 9 ))\n    y=$(( yoe + era * 400 + (m <= 2 ? 1 : 0) ))\n    printf -v EPOCH_ISO \'%04d-%02d-%02dT%02d:%02d:%02dZ\' "$y" "$m" "$d" $((s / 3600)) $((s % 3600 / 60)) $((s % 60))\n}\n\n# The current time, read once per run (printf builtin: no process). Sets\n# NOW_EPOCH.\nfeed_clock() {\n    [ -z "${NOW_EPOCH:-}" ] || return 0\n    printf -v NOW_EPOCH \'%(%s)T\' -1 2>/dev/null || NOW_EPOCH=""\n    case "$NOW_EPOCH" in \'\'|*[!0-9]*) NOW_EPOCH=$(date +%s) ;; esac\n}\n\n# Modification time of a file in seconds since the epoch (GNU, BSD and\n# busybox stat; the flavour is probed once). Sets FILE_MTIME, empty when it\n# cannot be read.\nfile_mtime_epoch() {\n    FILE_MTIME=""\n    if [ -z "${STAT_FLAVOR:-}" ]; then\n        if stat -c %Y / > /dev/null 2>&1; then STAT_FLAVOR=gnu; else STAT_FLAVOR=bsd; fi\n    fi\n    if [ "$STAT_FLAVOR" = gnu ]; then\n        FILE_MTIME=$(stat -c %Y "$1" 2>/dev/null) || FILE_MTIME=""\n    else\n        FILE_MTIME=$(stat -f %m "$1" 2>/dev/null) || FILE_MTIME=""\n    fi\n    case "$FILE_MTIME" in *[!0-9]*) FILE_MTIME="" ;; esac\n}\n\n# Dates of one feed file. Sets FEED_META_DATE (content date, ISO),\n# FEED_META_AGE (its age in whole days) and FEED_META_REF (the newest known\n# date, epoch, for freshness); all empty when unknown.\nfeed_file_meta() {\n    local file="$1" line n=0 generated="" fetched="" content\n    FEED_META_DATE="" FEED_META_AGE="" FEED_META_REF=""\n    feed_clock\n    if [ -r "$file" ]; then\n        # Header comments come first: read a few lines with the builtin.\n        while [ "$n" -lt 4 ] && IFS= read -r line; do\n            n=$((n + 1))\n            case "$line" in\n                \'# generated: \'*) ! iso_to_epoch "${line#\\# generated: }" || generated="$ISO_EPOCH" ;;\n                \'# fetched: \'*) ! iso_to_epoch "${line#\\# fetched: }" || fetched="$ISO_EPOCH" ;;\n                \'#\'*) ;;\n                *) break ;;\n            esac\n        done < "$file"\n    fi\n    content="${generated:-$fetched}"\n    if [ -z "$content" ]; then\n        file_mtime_epoch "$file"\n        content="$FILE_MTIME"\n    fi\n    [ -n "$content" ] || return 0\n    FEED_META_REF="$content"\n    [ -z "$fetched" ] || [ "$fetched" -le "$content" ] || FEED_META_REF="$fetched"\n    epoch_to_iso "$content"\n    FEED_META_DATE="$EPOCH_ISO"\n    FEED_META_AGE=$(( (NOW_EPOCH - content) / 86400 ))\n    [ "$FEED_META_AGE" -ge 0 ] || FEED_META_AGE=0\n}\n\n# True when the file last described by feed_file_meta is within\n# --max-feed-age (always with 0, or when its date is unknown).\nfeed_meta_fresh() {\n    [ "$MAX_FEED_AGE_DAYS" -gt 0 ] && [ -n "$FEED_META_REF" ] || return 0\n    [ $((NOW_EPOCH - FEED_META_REF)) -le $((MAX_FEED_AGE_DAYS * 86400)) ]\n}\n\n# Base URL of the published feeds (refreshed by the update-feeds workflow).\nFEED_REMOTE_BASE="https://raw.githubusercontent.com/maxgfr/package-checker.sh/refs/heads/main/data"\n\n# Per-user directory where downloaded feeds are kept between runs (when no\n# writable --data-dir is given): PACKAGE_CHECKER_CACHE_DIR, else\n# ${XDG_CACHE_HOME:-$HOME/.cache}/package-checker/feeds. Sets FEED_CACHE_DIR\n# (empty when there is none).\nresolve_feed_cache_dir() {\n    [ -z "${FEED_CACHE_DIR+x}" ] || return 0\n    FEED_CACHE_DIR="${PACKAGE_CHECKER_CACHE_DIR:-}"\n    if [ -z "$FEED_CACHE_DIR" ]; then\n        local base="${XDG_CACHE_HOME:-}"\n        case "$base" in /*) ;; *) base="${HOME:+$HOME/.cache}" ;; esac\n        [ -z "$base" ] || FEED_CACHE_DIR="$base/package-checker/feeds"\n    fi\n    FEED_CACHE_DIR="${FEED_CACHE_DIR%/}"\n}\n\n# Resolve, once and in the calling shell, what the feed lookup needs: the\n# clock, the script\'s own directory and the cache directory (brew --prefix is\n# only asked when a feed has no fresh copy before the Homebrew directory).\nprepare_default_source_lookup() {\n    feed_clock\n    resolve_script_home\n    resolve_feed_cache_dir\n}\n\n# Directory a downloaded feed is written to, chosen once: --data-dir when it\n# is writable, else the cache directory, else a temporary directory (the\n# download then serves this run only). Leftover staging files of a killed\n# run are removed. Sets FEED_WRITE_DIR.\nresolve_feed_write_dir() {\n    [ -z "${FEED_WRITE_DIR:-}" ] || return 0\n    local dir\n    for dir in "${FEED_DATA_DIR%/}" "$FEED_CACHE_DIR"; do\n        [ -n "$dir" ] || continue\n        if [ "$dir" = "$FEED_CACHE_DIR" ]; then mkdir -p "$dir" 2>/dev/null || continue; fi\n        if [ -d "$dir" ] && [ -w "$dir" ]; then\n            FEED_WRITE_DIR="$dir"\n            feed_remove_stale_staging "$dir"\n            return 0\n        fi\n    done\n    FEED_WRITE_DIR=$(mktemp -d) || return 1\n    register_temp_dir "$FEED_WRITE_DIR"\n}\n\n# Staging files (.<feed>.purl.tmp.XXXXXX) left by a run killed during a\n# download (SIGKILL skips the cleanup trap). 15 minutes exceeds the longest\n# download, so a concurrent run is not disturbed.\nfeed_remove_stale_staging() {\n    find "$1" -maxdepth 1 -name \'.*.purl.tmp.*\' -type f -mmin +15 -exec rm -f {} + 2>/dev/null || true\n}\n\n# Download one published feed into DIR (atomic: a staging file renamed over\n# the previous copy only when it is a complete purl feed), with a\n# "# fetched:" header. Arguments: feed name, directory, curl --max-time and\n# --connect-timeout (default 10). Sets FEED_FETCH_STATUS to curl\'s exit\n# status (0 when the download itself succeeded).\nfeed_fetch_into() {\n    local name="$1" dir="$2" max_time="$3" connect_timeout="${4:-10}" staged stamp\n    FEED_FETCH_STATUS=0\n    feed_clock\n    epoch_to_iso "$NOW_EPOCH"\n    stamp="$EPOCH_ISO"\n    staged=$(mktemp "$dir/.$name.tmp.XXXXXX") || return 1\n    register_temp_file "$staged"\n    { printf \'# fetched: %s\\n\' "$stamp" &&\n        curl -fsSL --connect-timeout "$connect_timeout" --max-time "$max_time" "$FEED_REMOTE_BASE/$name"; } > "$staged" ||\n        FEED_FETCH_STATUS=$?\n    if [ "$FEED_FETCH_STATUS" -ne 0 ]; then\n        rm -f "$staged"\n        return 1\n    fi\n    feed_install "$staged" "$dir/$name"\n}\n\n# Remember, for the rest of the run, a curl failure that is not an HTTP\n# error (22): GitHub could not be reached or did not answer in time.\nfeed_note_remote_failure() {\n    case "$1" in\n        0|22) ;;\n        *) FEED_REMOTE_UNREACHABLE=true ;;\n    esac\n}\n\n# Resolve one default feed (e.g. "ghsa.purl", "osv-pypi.purl"), in the\n# calling shell. Local copies, in order:\n# 1. --data-dir / PACKAGE_CHECKER_DATA_DIR\n# 2. the data/ directory next to this script (symlinks resolved: a git\n#    checkout, a release, Homebrew or Docker through their symlinks)\n# 3. the Homebrew installation path\n# 4. the Docker /app/data/ directory\n# 5. the download cache (see resolve_feed_cache_dir)\n# The first fresh copy (see feed_file_meta) wins. Otherwise the published\n# feed is downloaded and kept (resolve_feed_write_dir), so the next runs use\n# it; when the download fails, the newest stale copy is used, with a warning.\n# A connection failure or timeout is remembered for the run\n# (FEED_REMOTE_UNREACHABLE): the next feeds are not tried again.\n# With no local copy at all and GitHub unreachable, ./data/ in the current\n# directory is a last resort (offline piped run), with a warning: the scanned\n# project is usually the current directory, and its own data/ must never\n# replace the built-in feeds while those can be reached.\n# Sets FEED_PATH (the file to read, empty when none), FEED_ORIGIN (the path,\n# or the URL of a download), FEED_STALE (true when a stale copy is used) and,\n# when FEED_PATH is empty, FEED_FAILURE (missing or failed). Returns non-zero\n# when no copy can be used.\nresolve_default_feed() {\n    local name="$1" dir file data_dir="${FEED_DATA_DIR%/}"\n    local stale="" stale_ref=-1 stale_age="" data_dir_note=""\n    FEED_PATH="" FEED_ORIGIN="" FEED_STALE=false FEED_FAILURE=missing\n    prepare_default_source_lookup\n\n    local -a dirs=()\n    [ -z "$data_dir" ] || dirs+=("$data_dir")\n    [ -z "$SCRIPT_HOME" ] || dirs+=("$SCRIPT_HOME/data")\n    dirs+=(@brew /app/data)\n    [ -z "$FEED_CACHE_DIR" ] || dirs+=("$FEED_CACHE_DIR")\n\n    for dir in "${dirs[@]}"; do\n        if [ "$dir" = @brew ]; then\n            resolve_brew_prefix\n            [ -n "$BREW_PREFIX" ] || continue\n            dir="$BREW_PREFIX/share/package-checker/data"\n        fi\n        file="$dir/$name"\n        if [ ! -f "$file" ]; then\n            [ "$dir" != "$data_dir" ] || data_dir_note="$data_dir has no $name"\n            continue\n        fi\n        feed_file_meta "$file"\n        if feed_meta_fresh; then\n            [ -z "$data_dir_note" ] ||\n                echo -e "${YELLOW}\u26A0\uFE0F  Warning: $data_dir_note; using $file${NC}" >&2\n            FEED_PATH="$file" FEED_ORIGIN="$file"\n            return 0\n        fi\n        [ "$dir" != "$data_dir" ] || data_dir_note="$file is ${FEED_META_AGE:-?} day(s) old"\n        if [ "${FEED_META_REF:-0}" -gt "$stale_ref" ]; then\n            stale="$file" stale_ref="${FEED_META_REF:-0}" stale_age="${FEED_META_AGE:-?}"\n        fi\n    done\n\n    local url="$FEED_REMOTE_BASE/$name" probe=0 connect_timeout=10\n    if [ -z "$stale" ]; then\n        if [ "$FEED_REMOTE_UNREACHABLE" = true ]; then\n            probe=1\n        else\n            curl --output /dev/null --silent --head --fail --connect-timeout 10 --max-time 30 "$url" 2>/dev/null || probe=$?\n            feed_note_remote_failure "$probe"\n        fi\n        if [ "$probe" -ne 0 ]; then\n            if [ -f "./data/$name" ]; then\n                echo -e "${YELLOW}\u26A0\uFE0F  Warning: built-in feeds unreachable; using ./data/$name from the current directory${NC}" >&2\n                FEED_PATH="./data/$name" FEED_ORIGIN="./data/$name"\n                return 0\n            fi\n            [ -z "$data_dir_note" ] || echo -e "${YELLOW}\u26A0\uFE0F  Warning: $data_dir_note${NC}" >&2\n            return 1\n        fi\n    elif [ "$FEED_REMOTE_UNREACHABLE" = true ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  Warning: using $stale, $stale_age day(s) old (--max-feed-age $MAX_FEED_AGE_DAYS): GitHub could not be reached earlier in this run; refresh it with --update-feeds --data-dir DIR${NC}" >&2\n        FEED_PATH="$stale" FEED_ORIGIN="$stale" FEED_STALE=true\n        return 0\n    else\n        echo -e "${YELLOW}\u26A0\uFE0F  Warning: $stale is $stale_age day(s) old (older than $MAX_FEED_AGE_DAYS day(s)); downloading the current feed${NC}" >&2\n        # A usable copy is at hand: do not wait long for a connection.\n        connect_timeout=5\n    fi\n\n    FEED_FETCH_STATUS=0\n    if resolve_feed_write_dir && feed_fetch_into "$name" "$FEED_WRITE_DIR" 120 "$connect_timeout"; then\n        FEED_PATH="$FEED_WRITE_DIR/$name" FEED_ORIGIN="$url"\n        return 0\n    fi\n    feed_note_remote_failure "$FEED_FETCH_STATUS"\n    echo -e "${RED}\u274C Error: Unable to download from $url${NC}" >&2\n    if [ -n "$stale" ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  Warning: using $stale, $stale_age day(s) old (--max-feed-age $MAX_FEED_AGE_DAYS): the current feed could not be downloaded; refresh it with --update-feeds --data-dir DIR${NC}" >&2\n        FEED_PATH="$stale" FEED_ORIGIN="$stale" FEED_STALE=true\n        return 0\n    fi\n    FEED_FAILURE=failed FEED_ORIGIN="$url"\n    return 1\n}\n\n# "Using ... source" line of the feed resolve_default_feed chose.\nfeed_using_line() {\n    if [ "$FEED_ORIGIN" != "$FEED_PATH" ]; then\n        echo -e "${GREEN}\u2713 Using $1 source: $FEED_ORIGIN (downloaded to $FEED_PATH)${NC}"\n    else\n        echo -e "${GREEN}\u2713 Using $1 source: $FEED_PATH${NC}"\n    fi\n    echo ""\n}\n\n# Print the file resolve_default_feed would read for one feed (diagnostics\n# and tests); non-zero when there is none.\nfind_default_source() {\n    resolve_default_feed "$1" || return 1\n    printf \'%s\\n\' "$FEED_PATH"\n}\n\n# Record one data source for the JSON report ("sources"). Arguments: kind,\n# ecosystem, feed file name, display name, status, origin (path or URL),\n# entry count, the local file read (for its dates; default: the origin) and\n# whether a stale copy was used. A remote custom source is dated now.\nrecord_feed_source() {\n    local kind="$1" eco="$2" file="$3" name="$4" status="$5" origin="$6" entries="${7:-0}"\n    local meta_file="${8:-$6}" stale="${9:-false}" date="" age=""\n    if [ "$status" = loaded ]; then\n        if [ -f "$meta_file" ]; then\n            feed_file_meta "$meta_file"\n            date="$FEED_META_DATE" age="$FEED_META_AGE"\n        elif [[ "$origin" =~ ^(https?|ftp):// ]]; then\n            feed_clock\n            epoch_to_iso "$NOW_EPOCH"\n            date="$EPOCH_ISO" age=0\n        fi\n    fi\n    [ "$kind" != custom ] || stale=false\n    local sep=$\'\\x1f\'\n    FEED_SOURCES+=("$kind$sep$eco$sep$file$sep$name$sep$status$sep$origin$sep$entries$sep$date$sep$age$sep$stale")\n}\n\n# --update-feeds: download the published feeds (GHSA + OSV for the given purl\n# types, plus the runtime feed) into DIR, each written to a temp file in DIR\n# and renamed over the old copy only when the download is a complete purl\n# feed. Returns non-zero when a feed could not be refreshed (its previous\n# copy is kept).\nupdate_feeds() {\n    local dir="$1" feed_types="$2" t feed name failed=0 count=0\n    if ! mkdir -p "$dir" 2>/dev/null || [ ! -w "$dir" ]; then\n        echo -e "${RED}\u274C Error: unable to write the feed directory $dir${NC}" >&2\n        return 2\n    fi\n    feed_remove_stale_staging "$dir"\n    local -a names=()\n    for t in $feed_types; do\n        for feed in ghsa osv; do\n            names+=("$(default_feed_filename "$feed" "$t")")\n        done\n    done\n    names+=("osv-runtime.purl")\n    for name in "${names[@]}"; do\n        if feed_fetch_into "$name" "$dir" 600; then\n            count=$((count + 1))\n            echo "  \u2713 $name: $(grep -c \'^pkg:\' "$dir/$name") entries"\n        else\n            echo -e "${YELLOW}\u26A0\uFE0F  Unable to download $name; previous copy kept${NC}" >&2\n            failed=1\n        fi\n    done\n    echo "Updated $count of ${#names[@]} feed(s) in $dir"\n    return "$failed"\n}\n\n# Main execution\n# ============================================================================\n# Per-ecosystem remediation snippets for GitHub issue bodies.\n#\n# The GitHub issue builders in src/90-main.sh used to hardcode npm remediation\n# (`npm update` / `npm audit`). These helpers make the "how do I fix this"\n# guidance ecosystem-aware so a Cargo, Go, PyPI, \u2026 finding gets the command a\n# developer on THAT stack would actually run. npm keeps its historical\n# update/audit guidance so npm-only issues read essentially as before.\n# ============================================================================\n\n# Emit the shell/command lines that fix a vulnerable package, for one ecosystem.\n# Args:\n#   $1 eco     purl type (npm, cargo, golang, pypi, gem, composer, maven,\n#              nuget, pub, hex, swift, githubactions, runtime)\n#   $2 pkg     package name (or a placeholder like "<package-name>" for the\n#              consolidated issue, which is not per-package)\n#   $3 indent  optional prefix prepended to every line (e.g. "   " to sit inside\n#              a numbered-list code fence). Defaults to no indentation.\n# The output is the BODY of a ```bash block; the caller supplies the fence.\nfix_commands_for_eco() {\n    local eco="$1" pkg="$2" ind="${3:-}"\n    case "$eco" in\n        npm)\n            printf \'%snpm update %s\\n\' "$ind" "$pkg"\n            printf \'%s# or yarn upgrade %s\\n\' "$ind" "$pkg"\n            printf \'%s# or pnpm update %s\\n\' "$ind" "$pkg"\n            printf \'%s# auto-fix all advisories: npm audit fix\\n\' "$ind"\n            ;;\n        cargo)\n            printf \'%scargo update -p %s\\n\' "$ind" "$pkg"\n            ;;\n        golang)\n            printf \'%sgo get %s@latest && go mod tidy\\n\' "$ind" "$pkg"\n            ;;\n        pypi)\n            printf \'%spip install --upgrade %s\\n\' "$ind" "$pkg"\n            printf \'%s# or with Poetry: poetry update %s\\n\' "$ind" "$pkg"\n            printf \'%s# or with uv:     uv lock --upgrade-package %s\\n\' "$ind" "$pkg"\n            ;;\n        gem)\n            printf \'%sbundle update %s\\n\' "$ind" "$pkg"\n            ;;\n        composer)\n            printf \'%scomposer update %s\\n\' "$ind" "$pkg"\n            ;;\n        maven)\n            printf \'%s# Bump %s to the patched version in pom.xml (or build.gradle).\\n\' "$ind" "$pkg"\n            printf \'%s# For Gradle lockfiles, refresh them: ./gradlew dependencies --write-locks\\n\' "$ind"\n            ;;\n        nuget)\n            printf \'%sdotnet add package %s\\n\' "$ind" "$pkg"\n            ;;\n        pub)\n            printf \'%sdart pub upgrade %s\\n\' "$ind" "$pkg"\n            ;;\n        hex)\n            printf \'%smix deps.update %s\\n\' "$ind" "$pkg"\n            ;;\n        swift)\n            # SwiftPM takes the package identity (the last URL component),\n            # not the repository URL the findings are keyed by.\n            printf \'%sswift package update %s\\n\' "$ind" "${pkg##*/}"\n            ;;\n        githubactions)\n            printf \'%s# Bump the `uses:` ref to the patched tag, e.g. %s@<patched-tag>\\n\' "$ind" "$pkg"\n            ;;\n        runtime)\n            printf \'%s# Upgrade the %s runtime to the fixed version (or later): update\\n\' "$ind" "$pkg"\n            printf \'%s# .nvmrc / .node-version / .php-version / .tool-versions, the Docker\\n\' "$ind"\n            printf \'%s# base image tag, and composer.json config.platform.php.\\n\' "$ind"\n            ;;\n        *)\n            printf \'%s# Update %s to the latest patched version.\\n\' "$ind" "$pkg"\n            ;;\n    esac\n}\n\n# Emit the one-line command that re-verifies an ecosystem after updating, used\n# as inline code in the issue "Run a security audit" step. Ecosystems without a\n# ubiquitous audit tool return a short guidance comment instead.\nverify_command_for_eco() {\n    case "$1" in\n        npm)           echo "npm audit" ;;\n        cargo)         echo "cargo audit" ;;\n        golang)        echo "govulncheck ./..." ;;\n        pypi)          echo "pip-audit" ;;\n        gem)           echo "bundle audit check --update  # needs bundler-audit: gem install bundler-audit" ;;\n        composer)      echo "composer audit" ;;\n        maven)         echo "# re-run your SCA scan (e.g. OWASP dependency-check, Trivy)" ;;\n        nuget)         echo "dotnet list package --vulnerable" ;;\n        pub)           echo "dart pub outdated" ;;\n        hex)           echo "mix deps.audit  # needs mix_audit; mix hex.audit only lists retired packages" ;;\n        swift)         echo "# re-resolve and re-scan Package.resolved" ;;\n        githubactions) echo "# re-run package-checker (or pin to the patched commit SHA)" ;;\n        runtime)       echo "node --version  # or php --version, then re-run package-checker" ;;\n        *)             echo "# re-run package-checker after updating" ;;\n    esac\n}\n\n# Human-readable ecosystem label for issue section headings.\neco_display_name() {\n    case "$1" in\n        npm)           echo "npm / Node.js" ;;\n        pypi)          echo "Python (pip / Poetry / uv)" ;;\n        golang)        echo "Go modules" ;;\n        maven)         echo "Maven / Gradle (JVM)" ;;\n        cargo)         echo "Rust (Cargo)" ;;\n        gem)           echo "Ruby (Bundler)" ;;\n        composer)      echo "PHP (Composer)" ;;\n        nuget)         echo "NuGet (.NET)" ;;\n        pub)           echo "Dart / Flutter (pub)" ;;\n        hex)           echo "Elixir (Hex)" ;;\n        swift)         echo "Swift (SwiftPM)" ;;\n        githubactions) echo "GitHub Actions" ;;\n        runtime)       echo "Runtime (Node.js / PHP)" ;;\n        *)             echo "$1" ;;\n    esac\n}\n# Validate a comma/space-separated ecosystems list (for --ecosystems). Every\n# token must be a known lockfile-type alias or a supported purl type.\nvalidate_ecosystems_list() {\n    local list="$1"\n    list="${list//,/ }"\n    local token\n    for token in $list; do\n        [ -z "$token" ] && continue\n        case " $KNOWN_LOCKFILE_ALIASES " in\n            *" $token "*) continue ;;\n        esac\n        case "$token" in\n            npm|pypi|golang|maven|cargo|gem|composer|nuget|pub|hex|swift|githubactions|runtime) continue ;;\n        esac\n        echo -e "${RED}\u274C Error: Unknown ecosystem \'$token\' in --ecosystems${NC}"\n        echo "Valid values: aliases (${KNOWN_LOCKFILE_ALIASES// /, }) or purl types (npm, pypi, golang, maven, cargo, gem, composer, nuget, pub, hex, swift, githubactions, runtime)"\n        return 1\n    done\n    return 0\n}\n\n# Emit the space-separated ecosystems (purl types) to load default feeds for.\n# Precedence: --ecosystems override > config (CONFIG_ECOSYSTEMS) > auto-detected\n# (DETECTED_ECOSYSTEMS). Falls back to npm when nothing was detected so the\n# legacy "npm feed always available" behavior is preserved.\nresolve_feed_ecosystems() {\n    local cli_override="$1"\n    local raw=""\n    if [ -n "$cli_override" ]; then\n        raw="$cli_override"\n    elif [ -n "$CONFIG_ECOSYSTEMS" ]; then\n        raw="$CONFIG_ECOSYSTEMS"\n    fi\n\n    local ecos="" item eco e\n    if [ -n "$raw" ]; then\n        raw="${raw//,/ }"\n        for item in $raw; do\n            [ -z "$item" ] && continue\n            eco=$(ecosystem_alias_to_purl "$item")\n            case " $ecos " in *" $eco "*) ;; *) ecos="${ecos:+$ecos }$eco" ;; esac\n        done\n    else\n        for e in "${!DETECTED_ECOSYSTEMS[@]}"; do\n            ecos="${ecos:+$ecos }$e"\n        done\n    fi\n\n    [ -z "$ecos" ] && ecos="npm"\n    printf \'%s\\n\' "$ecos"\n}\n\n# Write the name tokens of every discovered project file (plus extra names\n# given as arguments) to a temp file and point PREFILTER_TOKENS_FILE at it, so\n# parse_purl_to_lookup_eval keeps only the feed entries this project can\n# match. A token is a run of [A-Za-z0-9._-] (and each of its dot-separated\n# parts), lowercased with runs of - _ . collapsed to "-". One awk pass reads\n# every file; split() keeps it linear on minified one-line lockfiles.\n# PACKAGE_CHECKER_NO_PREFILTER=1 disables the filter (diagnostics).\nbuild_project_tokens() {\n    PREFILTER_TOKENS_FILE=""\n    [ "${PACKAGE_CHECKER_NO_PREFILTER:-}" != 1 ] || return 0\n    local tokens_file\n    tokens_file=$(mktemp) || return 0\n    register_temp_file "$tokens_file"\n    # awk reads the files itself (no argument list to overflow). A file it\n    # cannot read leaves the filter off: a partial token list would silently\n    # drop real findings.\n    token_source_files | awk -v names="$*" \'\n    function scan(line,   cnt, w) {\n        cnt = split(line, words, /[^A-Za-z0-9._-]+/)\n        for (w = 1; w <= cnt; w++) add(words[w])\n        # go.sum escapes capitals ("base64!captcha" is base64Captcha): add\n        # the unescaped words too, which lowercase like the feed names.\n        if (index(line, "!")) {\n            gsub(/!/, "", line)\n            cnt = split(line, words, /[^A-Za-z0-9._-]+/)\n            for (w = 1; w <= cnt; w++) add(words[w])\n        }\n    }\n    function add(t,   n, parts, cnt, i) {\n        if (t == "" || length(t) > 214) return\n        n = tolower(t)\n        gsub(/[-_.]+/, "-", n)\n        seen[n] = 1\n        if (index(t, ".")) {\n            cnt = split(t, parts, ".")\n            for (i = 1; i <= cnt; i++) {\n                n = tolower(parts[i])\n                gsub(/[-_]+/, "-", n)\n                if (n != "") seen[n] = 1\n            }\n        }\n    }\n    BEGIN { scan(names) }\n    $0 != "" {\n        file = $0\n        while ((status = (getline line < file)) > 0) scan(line)\n        if (status < 0) exit 1\n        close(file)\n    }\n    END { for (t in seen) print t }\n    \' > "$tokens_file" || return 0\n    PREFILTER_TOKENS_FILE="$tokens_file"\n}\n\n# Files the pre-filter reads: the project files, a bun.lockb through its\n# text form (a binary file would give wrong tokens; see prepare_bun_lockbs).\ntoken_source_files() {\n    local f\n    case "$LOCKFILES" in\n        *bun.lockb*) ;;\n        *) printf \'%s\\n\' "${LOCKFILES}${LOCKFILES:+$\'\\n\'}${PACKAGE_JSON_FILES}"; return 0 ;;\n    esac\n    while IFS= read -r f; do\n        if [ "${f##*/}" != bun.lockb ]; then\n            printf \'%s\\n\' "$f"\n        elif [ -n "${BUN_LOCKB_TEXT[$f]+x}" ]; then\n            printf \'%s\\n\' "${BUN_LOCKB_TEXT[$f]}"\n        fi\n    done <<< "${LOCKFILES}${LOCKFILES:+$\'\\n\'}${PACKAGE_JSON_FILES}"\n}\n\n# True when DIR declares workspaces (npm/yarn/bun "workspaces", pnpm\n# pnpm-workspace.yaml, deno "workspace"): its lockfile then pins the\n# dependencies of every member package.json below it.\nis_workspace_root() {\n    local dir="$1"\n    [ -f "$dir/pnpm-workspace.yaml" ] && return 0\n    [ -f "$dir/package.json" ] && grep -q \'"workspaces"[[:space:]]*:\' "$dir/package.json" && return 0\n    local deno\n    for deno in "$dir/deno.json" "$dir/deno.jsonc"; do\n        [ -f "$deno" ] && grep -q \'"workspace"[[:space:]]*:\' "$deno" && return 0\n    done\n    return 1\n}\n\n# Print the path, as find reports it under DIR, of the macOS ~/Library when\n# the home directory is DIR or below it; non-zero otherwise.\nhome_library_path() {\n    local dir="$1" phys home rel base\n    [ -n "${HOME:-}" ] && [ -d "$HOME/Library" ] || return 1\n    phys=$(cd "$dir" 2>/dev/null && pwd -P) || return 1\n    home=$(cd "$HOME" 2>/dev/null && pwd -P) || return 1\n    case "$home" in\n        "$phys") rel="" ;;\n        "${phys%/}"/*) rel="${home#"${phys%/}"/}" ;;\n        *) return 1 ;;\n    esac\n    base="${dir%/}"\n    [ -z "$rel" ] || base="$base/$rel"\n    printf \'%s/Library\\n\' "$base"\n}\n\n# Discover lockfiles and package.json files under the scan directory, populate\n# the LOCKFILES / PACKAGE_JSON_FILES globals, and record which ecosystems are\n# present in DETECTED_ECOSYSTEMS. Runs BEFORE feed loading so detection can\n# drive which default feeds are pulled. Reads main()\'s locals (target_path,\n# lockfile_types, only_package_json, only_lockfiles, use_github, sbom_files)\n# via bash dynamic scope; sets SEARCH_DIR/LOCKFILES/PACKAGE_JSON_FILES/\n# SBOM_FILES as globals.\ndiscover_project_files() {\n    # Determine the (global) search directory (no trailing slash, so found\n    # paths share an exact prefix)\n    SEARCH_DIR="${target_path:-.}"\n    while [ "${#SEARCH_DIR}" -gt 1 ] && [ "${SEARCH_DIR%/}" != "$SEARCH_DIR" ]; do\n        SEARCH_DIR="${SEARCH_DIR%/}"\n    done\n    if [ "$use_github" = true ] && [ -d "$GITHUB_OUTPUT_DIR" ]; then\n        SEARCH_DIR="$GITHUB_OUTPUT_DIR"\n    elif [ -n "$target_path" ]; then\n        if [ ! -d "$SEARCH_DIR" ]; then\n            echo -e "${RED}\u274C Error: Target path does not exist: $target_path${NC}"\n            exit "$EXIT_ERROR"\n        fi\n    fi\n\n    # Resolve the lockfile basenames to search for (validates --lockfile-types\n    # against the registry-derived alias list). selected_path_entries mirrors\n    # selected_basenames for PATH-discovered ecosystems (e.g. GitHub Actions\n    # workflows), which are selected by the same --lockfile-types aliases but\n    # found via a path predicate instead of a basename (see PATH_ECOSYSTEM_REGISTRY).\n    local selected_basenames=()\n    local selected_path_entries=()\n    local entry bn eco parser alias\n    if [ -n "$lockfile_types" ]; then\n        local requested=" " t\n        local _requested_types\n        IFS=\',\' read -ra _requested_types <<< "$lockfile_types"\n        for t in "${_requested_types[@]}"; do\n            t="${t//[[:space:]]/}"\n            [ -z "$t" ] && continue\n            case " $KNOWN_LOCKFILE_ALIASES " in\n                *" $t "*) ;;\n                *)\n                    echo -e "${RED}\u274C Unknown lockfile type: $t${NC}"\n                    echo "Valid types: ${KNOWN_LOCKFILE_ALIASES// /, }"\n                    exit "$EXIT_ERROR" ;;\n            esac\n            requested="$requested$t "\n        done\n        for entry in "${ECOSYSTEM_REGISTRY[@]}"; do\n            IFS=\'|\' read -r bn eco parser alias <<< "$entry"\n            case "$requested" in\n                *" $alias "*) selected_basenames+=("$bn") ;;\n            esac\n        done\n        for entry in "${PATH_ECOSYSTEM_REGISTRY[@]}"; do\n            alias="${entry##*|}"\n            case "$requested" in\n                *" $alias "*) selected_path_entries+=("$entry") ;;\n            esac\n        done\n    else\n        for entry in "${ECOSYSTEM_REGISTRY[@]}"; do\n            selected_basenames+=("${entry%%|*}")\n        done\n        selected_path_entries=("${PATH_ECOSYSTEM_REGISTRY[@]}")\n    fi\n\n    # ---- One find for every candidate file ----\n    # Ignored directories are pruned (never descended into), and a single\n    # traversal collects lockfiles, PATH-discovered files (GitHub Actions\n    # workflows, split requirements files) and package.json files.\n    local want_locks=false want_pj=false\n    [ "$only_package_json" = false ] && want_locks=true\n    [ "$only_lockfiles" = false ] && want_pj=true\n    local -a match_args=()\n    if [ "$want_locks" = true ]; then\n        for bn in "${selected_basenames[@]}"; do\n            [ ${#match_args[@]} -gt 0 ] && match_args+=( -o )\n            match_args+=( -name "$bn" )\n        done\n        local pentry pglob nglobs ng gi\n        local -a nglob_arr\n        for pentry in "${selected_path_entries[@]}"; do\n            # eco/parser/alias are unused here (dispatch happens later).\n            IFS=\'|\' read -r pglob nglobs _ <<< "$pentry"\n            [ ${#match_args[@]} -gt 0 ] && match_args+=( -o )\n            match_args+=( \'(\' -path "$pglob" \'(\' )\n            IFS=\',\' read -ra nglob_arr <<< "$nglobs"\n            gi=0\n            for ng in "${nglob_arr[@]}"; do\n                [ "$gi" -gt 0 ] && match_args+=( -o )\n                match_args+=( -name "$ng" )\n                gi=$((gi + 1))\n            done\n            match_args+=( \')\' \')\' )\n        done\n    fi\n    # Runtime version files (src/50-ecosystems/65-runtimes.sh) ride on the same\n    # traversal, whatever --only-lockfiles / --lockfile-types select.\n    local want_runtime=true\n    [ "$runtime_check" != false ] || want_runtime=false\n    if [ "$want_pj" = true ] || [ "$want_runtime" = true ]; then\n        [ ${#match_args[@]} -gt 0 ] && match_args+=( -o )\n        match_args+=( -name "package.json" )\n    fi\n    if [ "$want_runtime" = true ]; then\n        local rname\n        for rname in "${RUNTIME_FILE_NAMES[@]}"; do\n            match_args+=( -o -name "$rname" )\n        done\n        match_args+=( -o \'(\' -path \'*/.github/workflows/*\' \'(\' -name \'*.yml\' -o -name \'*.yaml\' \')\' \')\' )\n    fi\n\n    local found=""\n    local -a default_prune_args=()\n    if [ ${#match_args[@]} -gt 0 ]; then\n        # -H: a scan root given as a symlink is followed (nothing below it).\n        # -mindepth 1: the prune rules apply below the scan root, never to\n        # the root itself (scanning ./.cache or ios/Pods on purpose).\n        local -a find_args=( -H "$SEARCH_DIR" -mindepth 1 )\n        local ignore_path home_library\n        # Empty entries ("ignore_paths": [""]) are dropped first: an empty\n        # "( )" group is a find syntax error that would hide every file.\n        local -a prune_args=()\n        for ignore_path in "${CONFIG_IGNORE_PATHS[@]}"; do\n            ignore_path="${ignore_path%/}"\n            [ -n "$ignore_path" ] || continue\n            [ ${#prune_args[@]} -eq 0 ] || prune_args+=( -o )\n            prune_args+=( -path "*/$ignore_path" )\n        done\n        # The default prune list is printed (-print) so the skipped trees can\n        # be counted and listed; ignore_paths are pruned silently.\n        if [ "$DEFAULT_PRUNE" = true ]; then\n            for ignore_path in "${DEFAULT_PRUNE_PATHS[@]}"; do\n                [ ${#default_prune_args[@]} -eq 0 ] || default_prune_args+=( -o )\n                default_prune_args+=( -path "*/$ignore_path" )\n            done\n            # ~/Library: its children, except iCloud Drive (Mobile Documents)\n            # and CloudStorage (Dropbox, Google Drive, OneDrive...), which\n            # hold the user\'s own folders.\n            if home_library=$(home_library_path "$SEARCH_DIR"); then\n                default_prune_args+=( -o \'(\' -path "$home_library/*" ! -path "$home_library/*/*"\n                    ! -path "$home_library/Mobile Documents" ! -path "$home_library/CloudStorage" \')\' )\n            fi\n        fi\n        if [ ${#prune_args[@]} -gt 0 ]; then\n            find_args+=( \'(\' "${prune_args[@]}" \')\' -prune -o )\n        fi\n        if [ ${#default_prune_args[@]} -gt 0 ]; then\n            find_args+=( \'(\' "${default_prune_args[@]}" \')\' -type d -prune -print0 -o )\n        fi\n        find_args+=( \'(\' "${match_args[@]}" \')\' -type f -print0 )\n        # NUL-separated: a default-pruned directory (printed so the skipped\n        # trees can be listed) is told from a project file (a regular file)\n        # even when its path holds a newline. An unreadable directory must\n        # not abort the scan (set -e): report it and keep whatever was\n        # found. A failure that found no project file is not a scan: stop\n        # instead of reporting a clean project.\n        local find_list find_status=0 entry\n        find_list=$(mktemp) || exit "$EXIT_ERROR"\n        register_temp_file "$find_list"\n        find "${find_args[@]}" > "$find_list" 2>/dev/null || find_status=$?\n        while IFS= read -r -d \'\' entry; do\n            if [ ${#default_prune_args[@]} -gt 0 ] && [ -d "$entry" ]; then\n                PRUNED_DIRS+=("$entry")\n            else\n                found+="${found:+$\'\\n\'}$entry"\n            fi\n        done < "$find_list"\n        rm -f -- "$find_list"\n        if [ "$find_status" -ne 0 ]; then\n            if [ -z "$found" ]; then\n                echo -e "${RED}\u274C Error: unable to search $SEARCH_DIR for project files${NC}" >&2\n                exit "$EXIT_ERROR"\n            fi\n            echo -e "${YELLOW}\u26A0\uFE0F  Warning: some directories under $SEARCH_DIR could not be read; results may be incomplete${NC}" >&2\n            INCOMPLETE_REASONS+=("some directories under $SEARCH_DIR could not be read")\n        fi\n    fi\n\n    # ---- Default-pruned directories ----\n    # Split from the project files while reading find\'s output.\n    if [ ${#PRUNED_DIRS[@]} -gt 0 ]; then\n        echo -e "${BLUE}\u2139\uFE0F  Skipping ${#PRUNED_DIRS[@]} cache, package-store or build directory(ies) (use --no-default-prune to scan them):${NC}"\n        printf \'      %s\\n\' "${PRUNED_DIRS[@]:0:10}"\n        [ ${#PRUNED_DIRS[@]} -le 10 ] || echo "      ... and $(( ${#PRUNED_DIRS[@]} - 10 )) more"\n        echo ""\n    fi\n\n    # ---- Git-ignored files ----\n    # A git-ignored lockfile is often what is installed (libraries ignore\n    # their lockfile): they are scanned, and counted. --exclude-gitignored\n    # skips and lists them. The repository is the one containing the scanned\n    # directory (not the current one), checked once for all files. Files\n    # fetched from GitHub are never filtered: the output directory itself is\n    # often git-ignored.\n    if [ -n "$found" ] && [ "$SEARCH_DIR" != "$GITHUB_OUTPUT_DIR" ] &&\n        git -C "$SEARCH_DIR" rev-parse --is-inside-work-tree > /dev/null 2>&1; then\n        # NUL-separated in and out (-z): git would C-quote names with quotes\n        # or non-ASCII characters ("caf\\303\\251/..."), which then match no\n        # discovered path.\n        local prefix="${SEARCH_DIR%/}/" f rel\n        local -a ignored=()\n        local -A ignored_set=()\n        while IFS= read -r -d \'\' rel; do\n            ignored+=("$rel")\n            ignored_set["$rel"]=1\n        done < <(while IFS= read -r f; do printf \'%s\\0\' "${f#"$prefix"}"; done <<< "$found" |\n            git -C "$SEARCH_DIR" check-ignore -z --stdin 2>/dev/null || true)\n        if [ ${#ignored[@]} -gt 0 ]; then\n            if [ "$exclude_gitignored" = true ]; then\n                local kept_found="" skipped=0\n                while IFS= read -r f; do\n                    rel="${f#"$prefix"}"\n                    if [ -n "${ignored_set[$rel]+x}" ]; then\n                        skipped=$((skipped + 1))\n                    else\n                        kept_found+="${kept_found:+$\'\\n\'}$f"\n                    fi\n                done <<< "$found"\n                found="$kept_found"\n                GITIGNORED_SKIPPED="$skipped"\n                echo -e "${YELLOW}\u26A0\uFE0F  Skipping $skipped git-ignored file(s) (--exclude-gitignored):${NC}"\n            else\n                GITIGNORED_SCANNED="${#ignored[@]}"\n                echo -e "${BLUE}\u2139\uFE0F  Scanning ${#ignored[@]} git-ignored file(s) (use --exclude-gitignored to skip them):${NC}"\n            fi\n            printf \'      %s\\n\' "${ignored[@]:0:10}"\n            [ ${#ignored[@]} -le 10 ] || echo "      ... and $(( ${#ignored[@]} - 10 )) more"\n            echo ""\n        fi\n    fi\n\n    # ---- Split lockfiles, package.json files and runtime version files ----\n    # A runtime pattern may also find a file no lockfile selection asked for\n    # (composer.lock under --lockfile-types npm): only selected names and\n    # paths become lockfiles.\n    LOCKFILES=""\n    PACKAGE_JSON_FILES=""\n    RUNTIME_FILES=""\n    local -A lock_basenames=()\n    for bn in "${selected_basenames[@]}"; do lock_basenames["$bn"]=1; done\n    local file base is_runtime is_lock pentry pglob nglobs ng\n    while IFS= read -r file; do\n        [ -n "$file" ] || continue\n        base="${file##*/}"\n        is_runtime=false\n        if [ "$want_runtime" = true ] && runtime_file_kind "$file"; then\n            RUNTIME_FILES+="${RUNTIME_FILES:+$\'\\n\'}$file"\n            is_runtime=true\n        fi\n        if [ "$base" = "package.json" ]; then\n            [ "$want_pj" = false ] || PACKAGE_JSON_FILES+="${PACKAGE_JSON_FILES:+$\'\\n\'}$file"\n            continue\n        fi\n        [ "$want_locks" = true ] || continue\n        is_lock=true\n        if [ "$is_runtime" = true ] && [ -z "${lock_basenames[$base]+x}" ]; then\n            is_lock=false\n            for pentry in "${selected_path_entries[@]}"; do\n                IFS=\'|\' read -r pglob nglobs _ _ _ <<< "$pentry"\n                # shellcheck disable=SC2053 # glob patterns from the registry\n                [[ "$file" == $pglob ]] || continue\n                IFS=\',\' read -ra nglob_arr <<< "$nglobs"\n                for ng in "${nglob_arr[@]}"; do\n                    # shellcheck disable=SC2053\n                    if [[ "$base" == $ng ]]; then is_lock=true; break 2; fi\n                done\n            done\n        fi\n        [ "$is_lock" = false ] || LOCKFILES+="${LOCKFILES:+$\'\\n\'}$file"\n    done <<< "$found"\n    RUNTIME_FILES=$(runtime_files_with_versions "$RUNTIME_FILES")\n\n    # ---- CycloneDX SBOMs given with --sbom ----\n    # Scanned like lockfiles, whatever their name or location (often a\n    # git-ignored build output such as target/bom.json).\n    local sbom\n    for sbom in "${sbom_files[@]}"; do\n        [ -n "${SBOM_FILES[$sbom]+x}" ] && continue\n        SBOM_FILES["$sbom"]=1\n        LOCKFILES+="${LOCKFILES:+$\'\\n\'}$sbom"\n    done\n\n    # bun.lockb files are converted to text first: one that cannot be read\n    # does not cover its package.json (below).\n    prepare_bun_lockbs\n\n    # ---- package.json files already covered by a lockfile ----\n    # A lockfile pins what is installed; the manifest only declares ranges\n    # (lodash ^4.17.0 would be checked as 4.17.0 while the lock has 4.18.1).\n    # Skip a package.json whose directory holds an npm-family lockfile, or\n    # whose ancestor (up to the scan root) is a workspace root with one. A\n    # lockfile that cannot be read (unreadable, or a bun.lockb bun could not\n    # print) covers nothing: the manifest is scanned instead, and the\n    # lockfile is still reported as not scanned.\n    SKIPPED_PACKAGE_JSON_COUNT=0\n    if [ -n "$PACKAGE_JSON_FILES" ] && [ -n "$LOCKFILES" ]; then\n        local -A npm_lock_dirs=()\n        local lf\n        while IFS= read -r lf; do\n            [ -r "$lf" ] || continue\n            case "${lf##*/}" in\n                bun.lockb)\n                    [ -z "${BUN_LOCKB_TEXT[$lf]+x}" ] || npm_lock_dirs["${lf%/*}"]=1 ;;\n                package-lock.json|npm-shrinkwrap.json|yarn.lock|pnpm-lock.yaml|bun.lock|deno.lock)\n                    npm_lock_dirs["${lf%/*}"]=1 ;;\n            esac\n        done <<< "$LOCKFILES"\n        if [ ${#npm_lock_dirs[@]} -gt 0 ]; then\n            local kept="" pj dir covered\n            while IFS= read -r pj; do\n                [ -n "$pj" ] || continue\n                dir="${pj%/*}"\n                covered=false\n                if [ -n "${npm_lock_dirs[$dir]+x}" ]; then\n                    covered=true\n                else\n                    while [ "$dir" != "$SEARCH_DIR" ] && [[ "$dir" == */* ]]; do\n                        dir="${dir%/*}"\n                        if [ -n "${npm_lock_dirs[$dir]+x}" ] && is_workspace_root "$dir"; then\n                            covered=true\n                            break\n                        fi\n                    done\n                fi\n                if [ "$covered" = true ]; then\n                    SKIPPED_PACKAGE_JSON_COUNT=$((SKIPPED_PACKAGE_JSON_COUNT + 1))\n                else\n                    kept+="${kept:+$\'\\n\'}$pj"\n                fi\n            done <<< "$PACKAGE_JSON_FILES"\n            PACKAGE_JSON_FILES="$kept"\n        fi\n    fi\n\n    # ---- Record detected ecosystems ----\n    if [ -n "$LOCKFILES" ]; then\n        local lfile b e _pe\n        while IFS= read -r lfile; do\n            [ -z "$lfile" ] && continue\n            if [ -n "${SBOM_FILES[$lfile]+x}" ]; then\n                # Parsed once: analyze_cyclonedx_inventory reuses the list.\n                SBOM_COMPONENTS["$lfile"]=$(cyclonedx_components "$lfile")\n                for e in $(printf \'%s\\n\' "${SBOM_COMPONENTS[$lfile]}" | cut -d\'|\' -f1 | sort -u); do\n                    case "$e" in\n                        npm|pypi|golang|maven|cargo|gem|composer|nuget|pub|hex|swift|githubactions)\n                            DETECTED_ECOSYSTEMS["$e"]=1 ;;\n                    esac\n                done\n                continue\n            fi\n            b="${lfile##*/}"\n            e="${LOCKFILE_ECO[$b]:-}"\n            # Path-discovered files (workflows) have no basename row; resolve\n            # their ecosystem by path so detection pulls the right default feed.\n            if [ -z "$e" ] && _pe=$(path_ecosystem_match "$lfile"); then\n                e="${_pe#*|}"; e="${e%%|*}"\n            fi\n            [ -n "$e" ] && DETECTED_ECOSYSTEMS["$e"]=1\n        done <<< "$LOCKFILES"\n    fi\n    if [ -n "$PACKAGE_JSON_FILES" ]; then\n        DETECTED_ECOSYSTEMS["npm"]=1\n    fi\n}\n\n# Report a project file that cannot be read: it was not scanned, so the run\n# cannot end with a clean result (see the end of main).\nreport_unreadable_file() {\n    echo -e "${RED}\u274C [$1] Cannot read this file: it was not scanned${NC}"\n    UNREADABLE_FILE_COUNT=$((UNREADABLE_FILE_COUNT + 1))\n    UNREADABLE_FILES+=("$1")\n}\n\n# A parser that fails (awk or sort killed, out of memory) read nothing\n# reliable: the file was not scanned. Listed with the unreadable files, with\n# its own reason; the "no package could be read" warning is not added.\nreport_parser_failure() {\n    echo -e "${RED}\u274C [$1] Could not be parsed (the parser failed): it was not scanned${NC}"\n    LOCKFILE_SKIPPED=1\n    UNREADABLE_FILES+=("$1")\n    INCOMPLETE_REASONS+=("$1 could not be parsed: it was not scanned")\n}\n\n# Print the merged advisories of one finding ("rec||rec", each record\n# "severity;ghsa;cve;source;fix;id"). Returns non-zero when nothing was printed.\nprint_advisories() {\n    local advisories="$1" advisory severity ghsa cve source fix id color printed=1\n    while [ -n "$advisories" ]; do\n        advisory="${advisories%%||*}"\n        if [ "$advisory" = "$advisories" ]; then advisories=""; else advisories="${advisories#*||}"; fi\n        IFS=\';\' read -r severity ghsa cve source fix id <<< "$advisory"\n        if [ -n "$severity" ]; then\n            severity_rank "$severity"\n            case "$SEV_RANK" in\n                4) color="$RED" ;;\n                3) color="$YELLOW" ;;\n                2) color="$BLUE" ;;\n                *) color="$NC" ;;\n            esac\n            echo -e "      ${color}Severity: $severity${NC}"\n            printed=0\n        fi\n        if [ -n "$ghsa" ]; then\n            case ", $source, " in\n                *", ghsa, "*) echo -e "      ${BLUE}GHSA: $ghsa (https://github.com/advisories/$ghsa)${NC}" ;;\n                *", osv, "*) echo -e "      ${BLUE}GHSA: $ghsa (https://osv.dev/vulnerability/$ghsa)${NC}" ;;\n                *) echo -e "      ${BLUE}GHSA: $ghsa${NC}" ;;\n            esac\n            printed=0\n        fi\n        if [ -n "$cve" ]; then\n            echo -e "      ${BLUE}CVE: $cve (https://nvd.nist.gov/vuln/detail/$cve)${NC}"\n            printed=0\n        fi\n        if [ -n "$id" ]; then\n            echo -e "      ${BLUE}ID: $id (https://osv.dev/vulnerability/$id)${NC}"\n            printed=0\n        fi\n        if [ -n "$source" ]; then\n            echo -e "      ${BLUE}Source: $source${NC}"\n            printed=0\n        fi\n        if [ -n "$fix" ]; then\n            echo -e "      ${GREEN}Fix: upgrade to >= $fix${NC}"\n            printed=0\n        fi\n    done\n    return "$printed"\n}\n\nmain() {\n    local use_config=true\n    local cli_sources=false\n    local custom_config=""\n    local custom_sources=()\n    local use_github=false\n    local name=""\n    local package_version=""\n    local ecosystem="npm"\n    local export_json_file=""\n    local export_csv_file=""\n    local only_package_json=false\n    local only_lockfiles=false\n    local lockfile_types=""\n    local target_path=""\n    local default_feeds=""\n    local cli_ecosystems=""\n    local sbom_files=()\n    local go_reachability=false\n    local runtime_check=""   # "" = not set on the command line (config decides)\n    local exclude_gitignored=false\n    local update_feeds_requested=false data_dir_flag=false max_feed_age_flag=false\n\n    # Any unexpected failure that aborts the run (set -e) exits with\n    # EXIT_ERROR, never with 1, which means "vulnerable packages found".\n    # Command substitutions keep their usual non-fatal behavior.\n    set -E\n    trap \'[ "$BASH_SUBSHELL" -ne 0 ] || exit "$EXIT_ERROR"\' ERR\n\n    # Parse command line arguments\n    while [[ $# -gt 0 ]]; do\n        case "$1" in\n            -s|--source|-f|--format|--csv-columns|-c|--config|--github-org|--github-repo|--github-token|--github-output|--package-name|--package-version|--ecosystem|--ecosystems|--lockfile-types|--sbom|--data-dir|--max-feed-age)\n                if [ "$#" -lt 2 ] || [ -z "$2" ] || [[ "$2" == --* ]]; then\n                    echo "Error: $1 requires a value"\n                    exit "$EXIT_ERROR"\n                fi\n                ;;\n        esac\n        case $1 in\n            -h|--help)\n                if [[ "$2" == "format" ]]; then\n                    show_format_help\n                else\n                    show_help\n                fi\n                ;;\n            --help-ai)\n                show_ai_help "$2"\n                ;;\n            -v|--version)\n                show_version\n                ;;\n            -s|--source)\n                custom_sources+=("$2|")\n                cli_sources=true\n                shift 2\n                ;;\n            --default-source-ghsa|--default-source-osv|--default-source-ghsa-osv)\n                # Record intent; the feed is resolved per detected ecosystem\n                # after project discovery (see the source-loading section).\n                # The flags add up: --default-source-ghsa --default-source-osv\n                # loads both feeds.\n                local wanted_feed\n                for wanted_feed in ghsa osv; do\n                    case "$1" in *"-$wanted_feed"*) ;; *) continue ;; esac\n                    case " $default_feeds " in\n                        *" $wanted_feed "*) ;;\n                        *) default_feeds="${default_feeds:+$default_feeds }$wanted_feed" ;;\n                    esac\n                done\n                cli_sources=true\n                shift\n                ;;\n            -f|--format|--csv-columns)\n                # Both qualify the preceding -s/--source, in either order:\n                # rebuild its "url|format|columns" entry from its parts.\n                if [ ${#custom_sources[@]} -eq 0 ]; then\n                    echo -e "${RED}\u274C Error: $1 must follow the -s/--source it applies to${NC}"\n                    exit "$EXIT_ERROR"\n                fi\n                local last_idx=$((${#custom_sources[@]} - 1))\n                local src_url src_format src_columns\n                IFS=\'|\' read -r src_url src_format src_columns <<< "${custom_sources[$last_idx]}"\n                if [ "$1" = "--csv-columns" ]; then\n                    src_columns="$2"\n                else\n                    src_format="$2"\n                fi\n                custom_sources[$last_idx]="$src_url|$src_format|$src_columns"\n                shift 2\n                ;;\n            -c|--config)\n                custom_config="$2"\n                shift 2\n                ;;\n            --no-config)\n                use_config=false\n                shift\n                ;;\n            --github-org)\n                GITHUB_ORG="$2"\n                use_github=true\n                shift 2\n                ;;\n            --github-repo)\n                GITHUB_REPO="$2"\n                use_github=true\n                shift 2\n                ;;\n            --github-token)\n                GITHUB_TOKEN="$2"\n                shift 2\n                ;;\n            --github-output)\n                GITHUB_OUTPUT_DIR="$2"\n                shift 2\n                ;;\n            --github-only)\n                GITHUB_ONLY=true\n                use_github=true\n                shift\n                ;;\n            --create-multiple-issues)\n                CREATE_GITHUB_ISSUE=true\n                shift\n                ;;\n            --create-single-issue)\n                CREATE_SINGLE_ISSUE=true\n                shift\n                ;;\n            --package-name)\n                name="$2"\n                shift 2\n                ;;\n            --package-version)\n                package_version="$2"\n                shift 2\n                ;;\n            --ecosystem)\n                ecosystem="$2"\n                shift 2\n                ;;\n            --export-json|--export-csv)\n                # The file name is optional: a following option or an existing\n                # directory (the scan PATH) is not taken as the file name.\n                local export_option="$1" export_file="vulnerabilities.${1#--export-}"\n                if [ -n "${2:-}" ] && [[ "$2" != -* ]] && [ ! -d "$2" ]; then\n                    export_file="$2"\n                    shift\n                fi\n                if [ "$export_option" = "--export-json" ]; then\n                    export_json_file="$export_file"\n                else\n                    export_csv_file="$export_file"\n                fi\n                shift\n                ;;\n            --fetch-all)\n                # Optional DIR argument (default: data). Generates GHSA + OSV\n                # feeds for ALL supported ecosystems.\n                check_dependencies curl jq git unzip\n                local fetch_dir="data"\n                [ -z "${2:-}" ] || [[ "$2" == -* ]] || fetch_dir="$2"\n                fetch_all "$fetch_dir" || exit "$EXIT_ERROR"\n                exit 0\n                ;;\n            --fetch-osv)\n                # Optional argument:\n                #   (none)            -> all ecosystems into data/\n                #   comma/space list  -> those ecosystems into data/ (e.g. pypi,go)\n                #   legacy file path  -> npm feed into that file\'s directory\n                check_dependencies curl jq unzip\n                case "${2:-}" in\n                    ""|-*) fetch_osv ;;\n                    */) FEED_OUTPUT_DIR="${2%/}" fetch_osv ;;\n                    */*|*.purl)\n                        if [ -d "$2" ]; then FEED_OUTPUT_DIR="$2" fetch_osv\n                        else FEED_OUTPUT_DIR="$(dirname "$2")" fetch_osv npm; fi ;;\n                    # Ecosystem names win; otherwise an existing directory\n                    # named without a slash ("data") is the output directory.\n                    *) IFS=\', \' read -ra _fetch_ecos <<< "$2"\n                       if ! feed_resolve_types "${_fetch_ecos[@]}" 2>/dev/null && [ -d "$2" ]; then\n                           FEED_OUTPUT_DIR="$2" fetch_osv\n                       else fetch_osv "${_fetch_ecos[@]}"; fi ;;\n                esac || exit "$EXIT_ERROR"\n                exit 0\n                ;;\n            --fetch-ghsa)\n                # Same argument semantics as --fetch-osv (single clone, all ecos).\n                check_dependencies jq git\n                case "${2:-}" in\n                    ""|-*) fetch_ghsa ;;\n                    */) FEED_OUTPUT_DIR="${2%/}" fetch_ghsa ;;\n                    */*|*.purl)\n                        if [ -d "$2" ]; then FEED_OUTPUT_DIR="$2" fetch_ghsa\n                        else FEED_OUTPUT_DIR="$(dirname "$2")" fetch_ghsa npm; fi ;;\n                    # Ecosystem names win; otherwise an existing directory\n                    # named without a slash ("data") is the output directory.\n                    *) IFS=\', \' read -ra _fetch_ecos <<< "$2"\n                       if ! feed_resolve_types "${_fetch_ecos[@]}" 2>/dev/null && [ -d "$2" ]; then\n                           FEED_OUTPUT_DIR="$2" fetch_ghsa\n                       else fetch_ghsa "${_fetch_ecos[@]}"; fi ;;\n                esac || exit "$EXIT_ERROR"\n                exit 0\n                ;;\n            --fetch-runtime)\n                # Optional DIR argument (default: data): writes osv-runtime.purl.\n                check_dependencies curl jq unzip\n                local runtime_dir="data"\n                [ -z "${2:-}" ] || [[ "$2" == -* ]] || runtime_dir="$2"\n                FEED_OUTPUT_DIR="$runtime_dir" fetch_runtime || exit "$EXIT_ERROR"\n                exit 0\n                ;;\n            --no-runtime-check)\n                runtime_check=false\n                shift\n                ;;\n            --include-gitignored)\n                # Git-ignored files are scanned by default; kept for compatibility.\n                shift\n                ;;\n            --exclude-gitignored)\n                exclude_gitignored=true\n                shift\n                ;;\n            --no-default-prune)\n                DEFAULT_PRUNE=false\n                shift\n                ;;\n            --strict)\n                STRICT_MODE=true\n                shift\n                ;;\n            --data-dir)\n                FEED_DATA_DIR="$2"\n                data_dir_flag=true\n                shift 2\n                ;;\n            --max-feed-age)\n                if [[ ! "$2" =~ ^[0-9]+$ ]]; then\n                    echo -e "${RED}\u274C Error: --max-feed-age takes a number of days (0 = no limit)${NC}"\n                    exit "$EXIT_ERROR"\n                fi\n                MAX_FEED_AGE_DAYS=$((10#$2))\n                max_feed_age_flag=true\n                shift 2\n                ;;\n            --update-feeds)\n                update_feeds_requested=true\n                shift\n                ;;\n            --only-package-json)\n                only_package_json=true\n                shift\n                ;;\n            --only-lockfiles)\n                only_lockfiles=true\n                shift\n                ;;\n            --lockfile-types)\n                lockfile_types="$2"\n                shift 2\n                ;;\n            --ecosystems)\n                cli_ecosystems="$2"\n                shift 2\n                ;;\n            --go-reachability)\n                go_reachability=true\n                shift\n                ;;\n            --sbom)\n                if [ ! -f "$2" ]; then\n                    echo -e "${RED}\u274C Error: SBOM file not found: $2${NC}"\n                    exit "$EXIT_ERROR"\n                fi\n                sbom_files+=("$2")\n                shift 2\n                ;;\n            -*)\n                echo -e "${RED}\u274C Unknown option: $1${NC}"\n                echo "Use --help for usage information"\n                exit "$EXIT_ERROR"\n                ;;\n            *)\n                # Positional argument - treat as target path\n                if [ -z "$target_path" ]; then\n                    target_path="$1"\n                    shift\n                else\n                    echo -e "${RED}\u274C Error: Multiple target paths specified${NC}"\n                    echo "Use --help for usage information"\n                    exit "$EXIT_ERROR"\n                fi\n                ;;\n        esac\n    done\n\n    # Validate mutually exclusive options\n    if [ "$only_package_json" = true ] && [ "$only_lockfiles" = true ]; then\n        echo -e "${RED}\u274C Error: --only-package-json and --only-lockfiles are mutually exclusive${NC}"\n        echo "Use --help for usage information"\n        exit "$EXIT_ERROR"\n    fi\n\n    # Validate lockfile-types only makes sense with lockfiles\n    if [ -n "$lockfile_types" ] && [ "$only_package_json" = true ]; then\n        echo -e "${RED}\u274C Error: --lockfile-types cannot be used with --only-package-json${NC}"\n        echo "Use --help for usage information"\n        exit "$EXIT_ERROR"\n    fi\n\n    # Validate --ecosystem against the supported purl types\n    case "$ecosystem" in\n        npm|pypi|golang|maven|cargo|gem|composer|nuget|pub|hex|swift|githubactions|runtime)\n            ;;\n        *)\n            echo -e "${RED}\u274C Error: Unsupported ecosystem \'$ecosystem\'${NC}"\n            echo "Valid ecosystems: npm, pypi, golang, maven, cargo, gem, composer, nuget, pub, hex, swift, githubactions, runtime"\n            exit "$EXIT_ERROR"\n            ;;\n    esac\n\n    # Build the ecosystem lookup tables from the registry (single source of\n    # truth for discovery, dispatch and default-feed resolution).\n    build_ecosystem_tables\n\n    # Validate the --ecosystems feed-loading override (aliases or purl types).\n    if [ -n "$cli_ecosystems" ]; then\n        validate_ecosystems_list "$cli_ecosystems" || exit "$EXIT_ERROR"\n    fi\n\n    check_dependencies\n\n    # A feed directory that does not exist would be skipped without a word\n    # (--update-feeds creates it). The flag is an error; the environment\n    # variable may be exported before the directory is first filled: a\n    # warning.\n    if [ -n "$FEED_DATA_DIR" ] && [ ! -d "$FEED_DATA_DIR" ] && [ "$update_feeds_requested" = false ]; then\n        if [ "$data_dir_flag" = true ]; then\n            echo -e "${RED}\u274C Error: --data-dir $FEED_DATA_DIR is not a directory (create it with --update-feeds --data-dir DIR)${NC}" >&2\n            exit "$EXIT_ERROR"\n        fi\n        echo -e "${YELLOW}\u26A0\uFE0F  Warning: PACKAGE_CHECKER_DATA_DIR=$FEED_DATA_DIR is not a directory; ignored${NC}" >&2\n        FEED_DATA_DIR=""\n    fi\n\n    # PACKAGE_CHECKER_MAX_FEED_AGE: the default of --max-feed-age (the full\n    # Docker image sets 0: its feeds are those of the image build).\n    if [ "$max_feed_age_flag" = false ] && [ -n "${PACKAGE_CHECKER_MAX_FEED_AGE:-}" ]; then\n        if [[ "$PACKAGE_CHECKER_MAX_FEED_AGE" =~ ^[0-9]+$ ]]; then\n            MAX_FEED_AGE_DAYS=$((10#$PACKAGE_CHECKER_MAX_FEED_AGE))\n        else\n            echo -e "${YELLOW}\u26A0\uFE0F  Warning: PACKAGE_CHECKER_MAX_FEED_AGE=$PACKAGE_CHECKER_MAX_FEED_AGE is not a number of days; ignored${NC}" >&2\n        fi\n    fi\n\n    # --update-feeds: refresh the feeds of --data-dir, then stop.\n    if [ "$update_feeds_requested" = true ]; then\n        if [ -z "$FEED_DATA_DIR" ]; then\n            echo -e "${RED}\u274C Error: --update-feeds needs --data-dir DIR (or PACKAGE_CHECKER_DATA_DIR)${NC}"\n            exit "$EXIT_ERROR"\n        fi\n        local update_types="" update_token update_status=0\n        if [ -n "$cli_ecosystems" ]; then\n            for update_token in ${cli_ecosystems//,/ }; do\n                update_token=$(ecosystem_alias_to_purl "$update_token")\n                [ "$update_token" != runtime ] || continue\n                case " $update_types " in *" $update_token "*) ;; *) update_types="${update_types:+$update_types }$update_token" ;; esac\n            done\n        else\n            update_types=$(feed_all_types)\n        fi\n        echo "Updating feeds in $FEED_DATA_DIR..."\n        update_feeds "$FEED_DATA_DIR" "$update_types" || update_status=$?\n        case "$update_status" in\n            0) exit 0 ;;\n            1) exit "$EXIT_INCOMPLETE" ;;\n            *) exit "$EXIT_ERROR" ;;\n        esac\n    fi\n\n    # --package-name: look the package up in the project through a virtual\n    # purl entry (NAME@VERSION, or every version when none is given) and, for\n    # an exact --package-version, check that version against the feeds. Only\n    # this package is reported; without another source, the default feed of\n    # --ecosystem is loaded.\n    local package_lookup_file=""\n    if [ -n "$name" ]; then\n        if ! package_lookup_file=$(mktemp); then\n            echo -e "${RED}\u274C Error: Unable to create a temporary file${NC}"\n            exit "$EXIT_ERROR"\n        fi\n        register_temp_file "$package_lookup_file"\n        printf \'pkg:%s/%s@%s\\n\' "$ecosystem" "$name" "${package_version:-*}" > "$package_lookup_file"\n        canonical_package_name "$ecosystem" "$name"\n        PACKAGE_FILTER="$ecosystem:$CANON_NAME"\n        cli_sources=true\n    fi\n\n    echo "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557"\n    echo "\u2551       Package Vulnerability Checker                \u2551"\n    echo "\u255A\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255D"\n    echo ""\n\n    # Configuration must precede fetching and discovery: it supplies GitHub\n    # settings, exclusions and the default-feed ecosystem override.\n    # Options and GitHub settings always apply; the configured sources only\n    # when no source was given on the command line. --no-config skips the\n    # default file, but an explicit -c/--config is always read.\n    local sources_loaded=false config_to_use=""\n    if [ -n "$custom_config" ]; then\n        config_to_use="$custom_config"\n    elif [ "$use_config" = true ] && [ -f "$CONFIG_FILE" ]; then\n        config_to_use="$CONFIG_FILE"\n    fi\n    if [ -n "$config_to_use" ]; then\n        if [ ! -f "$config_to_use" ]; then\n            echo "Error: Configuration file not found: $config_to_use"\n            exit "$EXIT_ERROR"\n        fi\n        local config_sources=true\n        [ "$cli_sources" = false ] || config_sources=false\n        load_config_file "$config_to_use" "$config_sources" || exit "$EXIT_ERROR"\n        validate_ecosystems_list "$CONFIG_ECOSYSTEMS" || exit "$EXIT_ERROR"\n        [ "$LOADED_SOURCE_COUNT" -eq 0 ] || sources_loaded=true\n        if [ -n "$GITHUB_REPO" ] || [ -n "$GITHUB_ORG" ]; then\n            use_github=true\n        fi\n    fi\n\n    if { [ "$CREATE_GITHUB_ISSUE" = true ] || [ "$CREATE_SINGLE_ISSUE" = true ]; } && [ -z "$GITHUB_TOKEN" ]; then\n        echo -e "${RED}\u274C Error: --create-multiple-issues and --create-single-issue require a GitHub token${NC}"\n        echo "   Use --github-token or set the GITHUB_TOKEN environment variable"\n        exit "$EXIT_ERROR"\n    fi\n\n    # Fetch packages from GitHub if requested\n    if [ "$use_github" = true ]; then\n        fetch_github_packages || exit "$EXIT_ERROR"\n        \n        # If --github-only, exit after fetching\n        if [ "$GITHUB_ONLY" = true ]; then\n            echo -e "${GREEN}\u2705 GitHub packages fetched successfully. Use without --github-only to analyze.${NC}"\n            exit 0\n        fi\n    fi\n\n    # Runtime versions are checked unless --no-runtime-check or\n    # options.runtime_check=false; a --package-name lookup only checks a\n    # runtime when it names one (--ecosystem runtime).\n    [ -n "$runtime_check" ] || runtime_check="$CONFIG_RUNTIME_CHECK"\n    if [ -n "$name" ] && [ "$ecosystem" != runtime ]; then\n        runtime_check=false\n    fi\n\n    # Discover project files and detect ecosystems BEFORE loading feeds, so we\n    # only pull the default feeds the detected ecosystems actually need. Only\n    # skipped git-ignored files are reported here; the results are\n    # printed/analyzed after the lookup build.\n    discover_project_files\n\n    # A truncated project file is an incomplete scan, never a clean result.\n    # Validate strict JSON only: bun.lock is JSONC and has a separate grammar.\n    local project_input\n    while IFS= read -r project_input; do\n        [ -z "$project_input" ] && continue\n        # Unreadable files are reported when they are analyzed.\n        [ -r "$project_input" ] || continue\n        case "${project_input##*/}" in\n            package.json|package-lock.json|npm-shrinkwrap.json|Pipfile.lock|composer.lock|packages.lock.json|Package.resolved|deno.lock) ;;\n            *) [ -n "${SBOM_FILES[$project_input]+x}" ] || continue ;;\n        esac\n        if ! json_is_valid_file "$project_input"; then\n            echo -e "${RED}\u274C Invalid JSON in project file: $project_input${NC}"\n            exit "$EXIT_ERROR"\n        fi\n    done <<< "${LOCKFILES}${LOCKFILES:+$\'\\n\'}${PACKAGE_JSON_FILES}"\n\n    # Feed entries are pre-filtered on the names this project can contain\n    # (plus the runtime names when a runtime version file was found).\n    local -a token_names=()\n    [ -z "$name" ] || token_names+=("$name")\n    # shellcheck disable=SC2206 # space-separated list of plain names\n    [ -z "$RUNTIME_FILES" ] || token_names+=($RUNTIME_FEED_PACKAGES)\n    build_project_tokens "${token_names[@]}"\n\n    # 2. Explicit --source entries load unconditionally (no ecosystem filtering)\n    if [ ${#custom_sources[@]} -gt 0 ]; then\n        local source url format columns\n        for source in "${custom_sources[@]}"; do\n            IFS=\'|\' read -r url format columns <<< "$source"\n            load_data_source "$url" "$format" "Custom Source" "$columns" || exit "$EXIT_ERROR"\n        done\n        sources_loaded=true\n    fi\n\n    # 3. Default feeds (GHSA/OSV), resolved per detected ecosystem. Explicit\n    #    --default-source-* flags set $default_feeds; otherwise, when nothing has\n    #    loaded yet, fall back to the implicit default (GHSA).\n    local feeds_to_load="$default_feeds"\n    local implicit_default=false\n    if [ -z "$feeds_to_load" ] && [ "$sources_loaded" = false ]; then\n        feeds_to_load="ghsa"\n        implicit_default=true\n    fi\n\n    if [ -n "$feeds_to_load" ]; then\n        prepare_default_source_lookup\n        if [ "$implicit_default" = true ]; then\n            echo -e "${BLUE}\u2139\uFE0F  No data source specified, using default GHSA source${NC}"\n            echo ""\n        fi\n\n        # Ecosystems to load feeds for: --ecosystems > config > auto-detected;\n        # a --package-name lookup only needs its own ecosystem.\n        local feed_ecos\n        if [ -n "$name" ] && [ -z "$cli_ecosystems" ]; then\n            feed_ecos="$ecosystem"\n        else\n            feed_ecos=$(resolve_feed_ecosystems "$cli_ecosystems")\n        fi\n\n        local eco feed feed_file feed_label\n        for eco in $feed_ecos; do\n            # Runtime advisories have a single feed of their own (step 3b).\n            [ "$eco" != runtime ] || continue\n            for feed in $feeds_to_load; do\n                feed_file=$(default_feed_filename "$feed" "$eco")\n                feed_label=$(printf \'%s\' "$feed" | tr \'[:lower:]\' \'[:upper:]\')\n                # Runs in this shell (no command substitution): the lookup\n                # state (clock, Homebrew prefix, write directory) is kept.\n                resolve_default_feed "$feed_file" || true\n                if [ -z "$FEED_PATH" ] && [ "$FEED_FAILURE" = missing ]; then\n                    echo -e "${YELLOW}\u26A0\uFE0F  Warning: Unable to find ${feed} feed for ${eco} (${feed_file})${NC}"\n                    record_feed_source "$feed" "$eco" "$feed_file" "Default ${feed_label} Source" missing ""\n                    INCOMPLETE_REASONS+=("the $feed feed for $eco ($feed_file) could not be found")\n                    continue\n                fi\n                # A feed that cannot be downloaded or read, or holds no\n                # advisory, leaves its advisories out: the scan goes on,\n                # reported incomplete.\n                if [ -n "$FEED_PATH" ]; then\n                    feed_using_line "$feed_label"\n                    if load_data_source "$FEED_PATH" "purl" "Default ${feed_label} Source" "" "$feed" "$eco" \\\n                        "$FEED_ORIGIN" "$FEED_STALE"; then\n                        sources_loaded=true\n                        continue\n                    fi\n                fi\n                record_feed_source "$feed" "$eco" "$feed_file" "Default ${feed_label} Source" failed "$FEED_ORIGIN"\n                INCOMPLETE_REASONS+=("the $feed feed for $eco could not be loaded from $FEED_ORIGIN")\n            done\n        done\n    fi\n\n    # 3b. Runtime advisories (Node.js, PHP): one feed, loaded whenever the\n    #     project pins a runtime version, whatever the GHSA/OSV choice.\n    local runtime_feed_loaded=false\n    if { [ "$runtime_check" != false ] && [ -n "$RUNTIME_FILES" ]; } ||\n        { [ -n "$name" ] && [ "$ecosystem" = runtime ]; }; then\n        resolve_default_feed "osv-runtime.purl" || true\n        if [ -z "$FEED_PATH" ] && [ "$FEED_FAILURE" = missing ]; then\n            echo -e "${YELLOW}\u26A0\uFE0F  Warning: Unable to find the runtime feed (osv-runtime.purl); runtime versions are not checked${NC}"\n            record_feed_source runtime runtime osv-runtime.purl "Runtime advisories (Node.js, PHP)" missing ""\n            INCOMPLETE_REASONS+=("the runtime feed (osv-runtime.purl) could not be found: runtime versions were not checked")\n        else\n            if [ -n "$FEED_PATH" ]; then\n                feed_using_line runtime\n                if load_data_source "$FEED_PATH" "purl" "Runtime advisories (Node.js, PHP)" "" runtime runtime \\\n                    "$FEED_ORIGIN" "$FEED_STALE"; then\n                    sources_loaded=true\n                    runtime_feed_loaded=true\n                fi\n            fi\n            if [ "$runtime_feed_loaded" = false ]; then\n                record_feed_source runtime runtime osv-runtime.purl "Runtime advisories (Node.js, PHP)" failed "$FEED_ORIGIN"\n                INCOMPLETE_REASONS+=("the runtime feed could not be loaded from $FEED_ORIGIN: runtime versions were not checked")\n            fi\n        fi\n    fi\n\n    # 4. --package-name: check the exact version itself, then add the lookup\n    #    entry (loaded last so the version check cannot match it).\n    if [ -n "$name" ]; then\n        if [ -n "$package_version" ] && [[ "$package_version" != *[\\ \\<\\>=\\^~*,\\|]* ]]; then\n            check_vulnerability "$ecosystem" "$CANON_NAME" "$package_version" "--package-name" || true\n        fi\n        load_data_source "$package_lookup_file" "purl" "Package lookup: $name" "" lookup || exit "$EXIT_ERROR"\n        sources_loaded=true\n    fi\n\n    # Every requested feed is missing or failed: nothing can be checked. Like\n    # one missing feed, it is an incomplete scan (exit 3), said on stderr with\n    # each reason, and the reports are written so no older one is left behind.\n    if [ "$sources_loaded" = false ]; then\n        {\n            echo -e "${RED}\u274C Error: Unable to find any vulnerability data source${NC}"\n            echo ""\n            echo "Tried the following locations for each detected ecosystem:"\n            echo "  - --data-dir DIR (or PACKAGE_CHECKER_DATA_DIR)"\n            echo "  - Next to the script: <script dir>/data/"\n            echo "  - Homebrew: \\$(brew --prefix)/share/package-checker/data/"\n            echo "  - Docker: /app/data/"\n            echo "  - Download cache: PACKAGE_CHECKER_CACHE_DIR or ~/.cache/package-checker/feeds/"\n            echo "  - Remote: $FEED_REMOTE_BASE/"\n            echo "  - Local: ./data/"\n            echo ""\n            echo "Download the feeds with --update-feeds --data-dir DIR, or give a data source"\n            echo "with --source <URL> or a .package-checker.config.json file (see --help)."\n        } >&2\n        [ ${#INCOMPLETE_REASONS[@]} -gt 0 ] || INCOMPLETE_REASONS+=("no vulnerability data source could be loaded")\n        write_reports\n        report_incomplete\n        exit "$EXIT_INCOMPLETE"\n    fi\n\n    # --strict: a requested feed that is missing stops the run before the scan.\n    if [ "$STRICT_MODE" = true ] && [ ${#INCOMPLETE_REASONS[@]} -gt 0 ]; then\n        echo -e "${RED}\u274C --strict: the scan would be incomplete; nothing was scanned${NC}"\n        write_reports\n        report_incomplete\n        exit "$EXIT_INCOMPLETE"\n    fi\n\n    # Count unique vulnerable packages across every loaded source.\n    local total_packages=0 pkg\n    local -A unique_pkgs_temp=()\n    for pkg in "${!VULN_EXACT_LOOKUP[@]}" "${!VULN_RANGE_LOOKUP[@]}"; do\n        unique_pkgs_temp["$pkg"]=1\n    done\n    total_packages=${#unique_pkgs_temp[@]}\n    unset unique_pkgs_temp\n\n    if [ -n "${PREFILTER_TOKENS_FILE:-}" ]; then\n        echo -e "${BLUE}\u{1F4CA} Total unique vulnerable packages: $total_packages relevant to this project (of ${TOTAL_SOURCE_ENTRIES:-0} entries loaded)${NC}"\n    else\n        echo -e "${BLUE}\u{1F4CA} Total unique vulnerable packages: $total_packages${NC}"\n    fi\n    if [ "${TOTAL_SOURCE_ENTRIES:-0}" -eq 0 ]; then\n        echo -e "${YELLOW}\u26A0\uFE0F  The data sources contain no vulnerability entry${NC}"\n    fi\n\n    echo -e "${GREEN}\u2705 Lookup tables ready (${#VULN_EXACT_LOOKUP[@]} packages with exact versions, ${#VULN_RANGE_LOOKUP[@]} with ranges)${NC}"\n    echo ""\n\n    # Report the directory being scanned (files were discovered before feed\n    # loading; see discover_project_files).\n    if [ "$use_github" = true ] && [ -d "$GITHUB_OUTPUT_DIR" ]; then\n        echo -e "${BLUE}\u{1F4C2} Analyzing packages from GitHub: $SEARCH_DIR${NC}"\n        echo ""\n    elif [ -n "$target_path" ]; then\n        echo -e "${BLUE}\u{1F4C2} Scanning directory: $SEARCH_DIR${NC}"\n        echo ""\n    fi\n\n    # Search for lockfiles\n    echo "\u{1F50D} Searching for lockfiles and package.json files..."\n    echo ""\n\n    if [ -z "$LOCKFILES" ]; then\n        if [ "$only_package_json" = true ]; then\n            echo "   \u23E9 Skipping lockfiles (--only-package-json specified)"\n        else\n            echo "   \u2139\uFE0F  No lockfiles found"\n        fi\n    else\n        LOCKFILE_COUNT=$(echo "$LOCKFILES" | wc -l | tr -d \' \')\n        if [ -n "$lockfile_types" ]; then\n            echo "\u{1F4E6} Analyzing $LOCKFILE_COUNT lockfile(s) [types: $lockfile_types]..."\n        else\n            echo "\u{1F4E6} Analyzing $LOCKFILE_COUNT lockfile(s)..."\n        fi\n\n        while IFS= read -r lockfile; do\n            [ -z "$lockfile" ] && continue\n            if [ ! -r "$lockfile" ]; then\n                report_unreadable_file "$lockfile"\n                continue\n            fi\n            lockname="${lockfile##*/}"\n            local lock_parser="${LOCKFILE_PARSER[$lockname]:-}"\n            local checked_before="${CHECKED_PACKAGE_COUNT:-0}"\n            LOCKFILE_SKIPPED=0   # set by a parser that defers to another file\n            if [ -n "${SBOM_FILES[$lockfile]+x}" ]; then\n                analyze_cyclonedx_inventory "$lockfile"\n            elif [ -n "$lock_parser" ]; then\n                "$lock_parser" "$lockfile" "${LOCKFILE_ECO[$lockname]}"\n            else\n                # Path-discovered ecosystem (e.g. GitHub Actions workflows):\n                # no basename key \u2014 resolve the parser by path pattern.\n                local _pe _pe_parser _pe_eco _pe_alias\n                if _pe=$(path_ecosystem_match "$lockfile"); then\n                    IFS=\'|\' read -r _pe_parser _pe_eco _pe_alias <<< "$_pe"\n                    "$_pe_parser" "$lockfile" "$_pe_eco"\n                fi\n                # A workflow without a published action is ordinary.\n                lock_parser=""\n            fi\n            # A lockfile with content that yields no package at all is either\n            # empty of dependencies or in a shape the parser does not read:\n            # say so instead of letting "no vulnerabilities" imply a check.\n            if [ -n "$lock_parser" ] && [ "$LOCKFILE_SKIPPED" = 0 ] &&\n                [ "${CHECKED_PACKAGE_COUNT:-0}" = "$checked_before" ] &&\n                grep -q \'[^[:space:]]\' "$lockfile" 2>/dev/null; then\n                echo -e "${YELLOW}\u26A0\uFE0F  [$lockfile] No package could be read from this file (no dependency, or an unsupported format)${NC}"\n            fi\n        done <<< "$LOCKFILES"\n    fi\n\n    # Analyze package.json files (discovered before feed loading)\n    if [ "${SKIPPED_PACKAGE_JSON_COUNT:-0}" -gt 0 ]; then\n        echo "   \u23E9 Skipping $SKIPPED_PACKAGE_JSON_COUNT package.json file(s) covered by a lockfile"\n    fi\n    if [ -z "$PACKAGE_JSON_FILES" ]; then\n        if [ "$only_lockfiles" = true ]; then\n            echo "   \u23E9 Skipping package.json files (--only-lockfiles specified)"\n        elif [ "${SKIPPED_PACKAGE_JSON_COUNT:-0}" -eq 0 ]; then\n            echo "   \u2139\uFE0F  No package.json files found"\n        fi\n    else\n        PACKAGE_COUNT=$(echo "$PACKAGE_JSON_FILES" | wc -l | tr -d \' \')\n        echo "\u{1F4E6} Analyzing $PACKAGE_COUNT package.json file(s) (declared versions: no lockfile covers them)..."\n        \n        # Build regex pattern of dependency types to match\n        local dep_types_pattern=$(printf \'%s|\' "${CONFIG_DEPENDENCY_TYPES[@]}")\n        dep_types_pattern="${dep_types_pattern%|}"  # Remove trailing |\n        \n        while IFS= read -r package_file; do\n            if [ ! -r "$package_file" ]; then\n                report_unreadable_file "$package_file"\n                continue\n            fi\n            # Track vulnerabilities found in this file\n            local vuln_count_before=${#VULNERABLE_PACKAGES[@]}\n\n            # Use awk to extract all dependencies efficiently\n            local deps\n            deps=$(set -o pipefail; awk -v dep_pattern="$dep_types_pattern" \'\n            BEGIN { depth=0; active=0; pending=0 }\n            {\n                line = $0\n                for (i = 1; i <= length(line); i++) {\n                    c = substr(line, i, 1)\n                    if (c == "\\"") {\n                        token = ""\n                        for (i++; i <= length(line); i++) {\n                            c = substr(line, i, 1)\n                            if (c == "\\\\") {\n                                token = token c substr(line, ++i, 1)\n                            } else if (c == "\\"") {\n                                break\n                            } else token = token c\n                        }\n                        rest = substr(line, i + 1)\n                        if (rest ~ /^[[:space:]]*:/) {\n                            if (depth == 1) pending = (token ~ ("^(" dep_pattern ")$"))\n                            else if (active && depth == 2) pkg = token\n                        } else if (active && depth == 2 && pkg != "") {\n                            # Only semver specs name a version: git+, github:,\n                            # catalog:, patch:, file:, workspace:, npm: aliases,\n                            # URLs and dist-tags (latest, next) do not.\n                            ver = token\n                            gsub(/^[\\\\^~>=<v[:space:]]+/, "", ver)\n                            gsub(/[[:space:]].*/, "", ver)\n                            if (ver ~ /^[0-9]/ && ver !~ /:/) print pkg "|" ver\n                            pkg = ""\n                        } else if (depth == 1) {\n                            pending = 0\n                        }\n                    } else if (depth == 1 && c ~ /[^[:space:],:{}]/) {\n                        # A non-object value ("dependencies": null) closes the\n                        # pending dependency section without opening it.\n                        pending = 0\n                    } else if (c == "{") {\n                        if (depth == 1) { active = pending; pending = 0; pkg = "" }\n                        depth++\n                    } else if (c == "}") {\n                        if (depth == 2) { active = 0; pkg = "" }\n                        depth--\n                    }\n                }\n            }\n            \' "$package_file" 2>/dev/null | sort -u) || { report_parser_failure "$package_file"; continue; }\n\n            # Check each dependency against vulnerability database\n            while IFS=\'|\' read -r pkg_name version; do\n                [ -z "$pkg_name" ] || [ -z "$version" ] && continue\n                # O(1) lookups of the eco and wildcard namespaces\n                check_vulnerability "npm" "$pkg_name" "$version" "$package_file" || true\n            done <<< "$deps"\n\n            # Check if vulnerabilities were found in this file\n            local vuln_count_after=${#VULNERABLE_PACKAGES[@]}\n            if [ "$vuln_count_after" -eq "$vuln_count_before" ]; then\n                echo -e "${GREEN}\u2713 [$package_file] No vulnerabilities found${NC}"\n            fi\n        done <<< "$PACKAGE_JSON_FILES"\n    fi\n\n    # Runtime versions the project targets (.nvmrc, Dockerfile, composer.json...)\n    [ "$runtime_feed_loaded" = false ] || [ -z "$RUNTIME_FILES" ] || scan_runtimes\n\n    [ "$go_reachability" = false ] || go_reachability\n\n    echo ""\n    echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n    echo -e "${BLUE}\u{1F4CA} SUMMARY${NC}"\n    echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n    \n    if [ $FOUND_VULNERABLE -eq 0 ]; then\n        echo -e "${GREEN}\u2705 No vulnerable packages detected${NC}"\n    else\n        # Count unique vulnerable packages (unique eco:name@version identities)\n        local unique_vulns=$(printf \'%s\\n\' "${VULNERABLE_PACKAGES[@]}" | awk -F\'|\' \'{print $2":"$3}\' | sort -u | wc -l | tr -d \' \')\n        local total_occurrences=${#VULNERABLE_PACKAGES[@]}\n\n        echo -e "${RED}\u26A0\uFE0F  Found ${unique_vulns} vulnerable package(s) in ${total_occurrences} location(s)${NC}"\n        echo ""\n\n        # Group by package (group key = eco:name@version)\n        declare -A pkg_files\n        for vuln in "${VULNERABLE_PACKAGES[@]}"; do\n            IFS=\'|\' read -r file eco pkg_ver <<< "$vuln"\n            local group_key="${eco}:${pkg_ver}"\n            if [ -z "${pkg_files[$group_key]}" ]; then\n                pkg_files[$group_key]="$file"\n            else\n                pkg_files[$group_key]="${pkg_files[$group_key]}|$file"\n            fi\n        done\n\n        # Display grouped results (read line by line: a key may hold spaces\n        # or glob characters, e.g. an SBOM version "1.0 beta")\n        local -a group_keys=()\n        while IFS= read -r pkg; do\n            group_keys+=("$pkg")\n        done < <(printf \'%s\\n\' "${!pkg_files[@]}" | sort -u)\n        for pkg in "${group_keys[@]}"; do\n            # Strip the ecosystem namespace for display (split at FIRST \':\' only).\n            # npm packages print with no prefix (byte-identical to legacy output);\n            # other ecosystems get a "[eco] " label.\n            local disp_eco="${pkg%%:*}"\n            local disp_rest="${pkg#*:}"\n            if [ "$disp_eco" = "npm" ]; then\n                echo -e "${RED}   \u26A0\uFE0F  $disp_rest${NC}"\n            else\n                echo -e "${RED}   \u26A0\uFE0F  [$disp_eco] $disp_rest${NC}"\n            fi\n\n            IFS=\'|\' read -ra files <<< "${pkg_files[$pkg]}"\n            # Called in any location wins; "not called" needs every location.\n            if [ ${#VULN_REACHABILITY[@]} -gt 0 ]; then\n                local reach="not called"\n                for file in "${files[@]}"; do\n                    reachability_of "$file" "$pkg"\n                    case "$REACHABILITY" in\n                        called) reach=called; break ;;\n                        "") reach="" ;;\n                    esac\n                done\n                [ -z "$reach" ] || echo -e "      ${BLUE}Reachability: $reach (govulncheck)${NC}"\n            fi\n            print_advisories "${VULN_ADVISORIES[$pkg]:-}" && echo ""\n\n            for file in "${files[@]}"; do\n                echo -e "${YELLOW}      \u2514\u2500 $file${NC}"\n            done\n        done\n        \n        echo ""\n        echo -e "${YELLOW}\u{1F4A1} Recommendations:${NC}"\n        echo "   \u2022 Update vulnerable packages to patched versions"\n        echo "   \u2022 Run your package manager\'s audit command for more details"\n\n        # Create GitHub issues if requested\n        if [ "$CREATE_GITHUB_ISSUE" = true ]; then\n            echo ""\n            echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n            echo -e "${BLUE}\u{1F4DD} Creating GitHub Issues (1 issue per package)${NC}"\n            echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n            echo ""\n            create_package_issues\n        fi\n\n        # Create a single consolidated GitHub issue per repository if requested\n        if [ "$CREATE_SINGLE_ISSUE" = true ]; then\n            echo ""\n            echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n            echo -e "${BLUE}\u{1F4DD} Creating Single Consolidated GitHub Issue${NC}"\n            echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n            echo ""\n            create_consolidated_issues\n        fi\n    fi\n    if [ ${#RUNTIME_WARNINGS[@]} -gt 0 ]; then\n        echo ""\n        echo -e "${YELLOW}\u26A0\uFE0F  Runtime versions to review (warnings, not counted as findings):${NC}"\n        local runtime_warning\n        for runtime_warning in "${RUNTIME_WARNINGS[@]}"; do\n            echo -e "${YELLOW}   \u2022 $runtime_warning${NC}"\n        done\n    fi\n    echo "\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"\n    echo ""\n\n    # An unreadable or unsupported project file, or an organization\n    # repository that could not be fetched, makes the result incomplete.\n    [ "$UNREADABLE_FILE_COUNT" -eq 0 ] ||\n        INCOMPLETE_REASONS+=("$UNREADABLE_FILE_COUNT project file(s) could not be read")\n    [ "${GITHUB_FAILED_REPOS:-0}" -eq 0 ] ||\n        INCOMPLETE_REASONS+=("$GITHUB_FAILED_REPOS repository(ies) could not be fetched")\n\n    # Export results if requested (also when empty: see export_vulnerabilities_json)\n    write_reports\n    report_incomplete\n\n    # 1 (vulnerable) wins over 3 (incomplete), except with --strict.\n    if [ ${#INCOMPLETE_REASONS[@]} -gt 0 ] && { [ "$FOUND_VULNERABLE" -eq 0 ] || [ "$STRICT_MODE" = true ]; }; then\n        exit "$EXIT_INCOMPLETE"\n    fi\n    exit $FOUND_VULNERABLE\n}\n\n# Write the JSON / CSV reports requested by main (its export_*_file locals,\n# through bash dynamic scope).\nwrite_reports() {\n    if [ -n "$export_json_file" ]; then\n        echo ""\n        export_vulnerabilities_json "$export_json_file" || exit "$EXIT_ERROR"\n    fi\n    if [ -n "$export_csv_file" ]; then\n        echo ""\n        export_vulnerabilities_csv "$export_csv_file" || exit "$EXIT_ERROR"\n    fi\n}\n\n# Say on stderr why the scan is incomplete (nothing when it is complete).\nreport_incomplete() {\n    [ ${#INCOMPLETE_REASONS[@]} -gt 0 ] || return 0\n    local reason\n    echo -e "${RED}\u274C Scan incomplete:${NC}" >&2\n    for reason in "${INCOMPLETE_REASONS[@]}"; do\n        echo -e "${RED}   \u2022 $reason${NC}" >&2\n    done\n}\n# Run main function only when executed directly (allows `source script.sh` in unit tests)\nif [[ "${BASH_SOURCE[0]:-}" == "$0" || -z "${BASH_SOURCE[0]:-}" ]]; then\n    main "$@"\nfi\n';
 
 // src/scan/installed.ts
-import { existsSync as existsSync14, readdirSync as readdirSync10, readFileSync as readFileSync15, realpathSync as realpathSync4, statSync as statSync11 } from "fs";
+import { existsSync as existsSync15, readdirSync as readdirSync12, readFileSync as readFileSync17, realpathSync as realpathSync4, statSync as statSync11 } from "fs";
 import { join as join17 } from "path";
 
 // src/scan/lockfiles.ts
-import { basename as basename5 } from "path";
+import { basename as basename3 } from "path";
 var LOCKFILES = {
   "package-lock.json": "npm",
   "npm-shrinkwrap.json": "npm",
@@ -14309,16 +15988,16 @@ var NAMES_OF = {
   Gemfile: "rubygems"
 };
 function advisoryOnlyKind(path) {
-  return ADVISORY_ONLY.has(basename5(path));
+  return ADVISORY_ONLY.has(basename3(path));
 }
 function lockfileKind(path) {
-  const name = basename5(path);
+  const name = basename3(path);
   if (LOCKFILES[name]) return name;
   if (/^requirements.*\.txt$/.test(name)) return "requirements.txt";
   return void 0;
 }
 function ecosystemOf(path) {
-  const name = basename5(path);
+  const name = basename3(path);
   const known = LOCKFILES[name] ?? NAMES_OF[name];
   return known ?? (lockfileKind(path) === "requirements.txt" ? "pypi" : name);
 }
@@ -14454,7 +16133,7 @@ function gemfileLock(text) {
 // src/scan/installed.ts
 var ls = (dir) => {
   try {
-    return readdirSync10(dir);
+    return readdirSync12(dir);
   } catch {
     return [];
   }
@@ -14462,13 +16141,13 @@ var ls = (dir) => {
 var readSmall2 = (p, max = 64 * 1024 * 1024) => {
   try {
     if (statSync11(p).size > max) return void 0;
-    return readFileSync15(p, "utf8");
+    return readFileSync17(p, "utf8");
   } catch {
     return void 0;
   }
 };
 function sitePackages2(env2) {
-  return ls(join17(env2, "lib")).filter((n) => n.startsWith("python")).map((n) => join17(env2, "lib", n, "site-packages")).filter((d) => existsSync14(d));
+  return ls(join17(env2, "lib")).filter((n) => n.startsWith("python")).map((n) => join17(env2, "lib", n, "site-packages")).filter((d) => existsSync15(d));
 }
 function pythonPackages(site) {
   const out2 = [];
@@ -14484,7 +16163,7 @@ function nodeModules(top, unread2) {
   const queue2 = [top];
   const list = (dir) => {
     try {
-      return readdirSync10(dir);
+      return readdirSync12(dir);
     } catch (e) {
       if (!["ENOENT", "ENOTDIR"].includes(e.code ?? "")) unread2.push(dir);
       return [];
@@ -14493,9 +16172,9 @@ function nodeModules(top, unread2) {
   const one = (p) => {
     queue2.push(join17(p, "node_modules"));
     const file = join17(p, "package.json");
-    if (!existsSync14(file)) return;
+    if (!existsSync15(file)) return;
     try {
-      const j = JSON.parse(readFileSync15(file, "utf8"));
+      const j = JSON.parse(readFileSync17(file, "utf8"));
       if (typeof j.name === "string" && typeof j.version === "string") out2.push({ ecosystem: "npm", name: j.name, version: j.version, where: p });
     } catch {
       unread2.push(file);
@@ -14524,7 +16203,7 @@ function globalInstallDirs(home, system = ["/opt/homebrew/lib/node_modules", "/u
   const python = [];
   for (const base3 of [join17(home, ".local/share/uv/tools"), join17(home, ".local/pipx/venvs")])
     for (const tool of ls(base3)) python.push(...sitePackages2(join17(base3, tool)));
-  return { node: node.filter((d) => existsSync14(d)), python };
+  return { node: node.filter((d) => existsSync15(d)), python };
 }
 function installedPackages(projects, globals = { node: [], python: [] }) {
   const unread2 = [];
@@ -14547,7 +16226,7 @@ function installedPackages(projects, globals = { node: [], python: [] }) {
       }
     }
     const modules = join17(d, "node_modules");
-    if (!hidden && existsSync14(modules)) {
+    if (!hidden && existsSync15(modules)) {
       read2.push(modules);
       packages.push(...nodeModules(modules, unread2));
     }
@@ -14569,7 +16248,7 @@ function installedPackages(projects, globals = { node: [], python: [] }) {
 }
 
 // src/scan/walk.ts
-import { lstatSync as lstatSync4, readdirSync as readdirSync11 } from "fs";
+import { lstatSync as lstatSync6, readdirSync as readdirSync13 } from "fs";
 import { join as join18 } from "path";
 var PRUNE = /* @__PURE__ */ new Set([
   "node_modules",
@@ -14612,7 +16291,7 @@ function walk(roots, opts = {}) {
     const { dir, depth } = queue2[head2];
     let names;
     try {
-      names = readdirSync11(dir);
+      names = readdirSync13(dir);
     } catch {
       out2.unreadable++;
       continue;
@@ -14621,7 +16300,7 @@ function walk(roots, opts = {}) {
       out2.pruned[HUGE_DIRS] = (out2.pruned[HUGE_DIRS] ?? 0) + 1;
       out2.huge?.push(dir);
       try {
-        names = readdirSync11(dir, { withFileTypes: true }).filter((e) => e.isDirectory() || e.name === ".git" || e.name === ".vscode" || e.isFile() && keptName(e.name)).map((e) => e.name);
+        names = readdirSync13(dir, { withFileTypes: true }).filter((e) => e.isDirectory() || e.name === ".git" || e.name === ".vscode" || e.isFile() && keptName(e.name)).map((e) => e.name);
       } catch {
         out2.unreadable++;
         continue;
@@ -14640,7 +16319,7 @@ function walk(roots, opts = {}) {
       if (name === ".vscode") out2.vscodeDirs.push(p);
       let st;
       try {
-        st = lstatSync4(p);
+        st = lstatSync6(p);
       } catch {
         out2.unreadable++;
         continue;
@@ -14700,7 +16379,7 @@ function localFeeds(dir, now = /* @__PURE__ */ new Date()) {
   let oldest = Number.POSITIVE_INFINITY;
   const names = /* @__PURE__ */ new Set();
   try {
-    for (const f of readdirSync12(dir)) {
+    for (const f of readdirSync14(dir)) {
       if (!f.endsWith(".purl")) continue;
       names.add(f);
       oldest = Math.min(oldest, feedFetchedAt(join19(dir, f)) ?? statSync12(join19(dir, f)).mtimeMs);
@@ -14731,9 +16410,9 @@ function feedSummary(feeds) {
   return parts.filter(Boolean).join("; ");
 }
 function materializeChecker(dir) {
-  mkdirSync8(dir, { recursive: true });
+  mkdirSync10(dir, { recursive: true });
   const p = join19(dir, `package-checker-${PACKAGE_CHECKER_VERSION}-${PACKAGE_CHECKER_SHA256.slice(0, 12)}.sh`);
-  if (!existsSync15(p) || statSync12(p).size !== Buffer.byteLength(PACKAGE_CHECKER_SCRIPT)) writeFileAtomic(p, PACKAGE_CHECKER_SCRIPT);
+  if (!existsSync16(p) || statSync12(p).size !== Buffer.byteLength(PACKAGE_CHECKER_SCRIPT)) writeFileAtomic(p, PACKAGE_CHECKER_SCRIPT);
   return p;
 }
 var TIMED_OUT = 124;
@@ -14750,7 +16429,7 @@ async function updateCheckerFeeds(runner2, dir) {
   const summary = /Updated \d+ of \d+ feed\(s\)/.exec(res.stdout)?.[0];
   if (res.status === 0) return { ok: true, detail: summary ?? "feeds updated" };
   try {
-    for (const f of readdirSync12(dir)) if (/^\..+\.purl\.tmp\./.test(f)) rmSync6(join19(dir, f), { force: true });
+    for (const f of readdirSync14(dir)) if (/^\..+\.purl\.tmp\./.test(f)) rmSync8(join19(dir, f), { force: true });
   } catch {
   }
   if (res.status === TIMED_OUT) return { ok: false, detail: `timed out after ${UPDATE_TIMEOUT_MIN} min` };
@@ -14767,7 +16446,7 @@ function defaultChecker(runner2, workDir, opts = {}) {
   let n = 0;
   return async (dir) => {
     const out2 = join19(workDir, `package-checker-${++n}.json`);
-    rmSync6(out2, { force: true });
+    rmSync8(out2, { force: true });
     const res = await runner2(
       "bash",
       // package-checker's default prune stays on (it keeps virtualenvs' site-packages out of a project's run): the
@@ -14783,11 +16462,11 @@ function defaultChecker(runner2, workDir, opts = {}) {
     if (res.status !== 0 && res.status !== 1 && res.status !== 3)
       return { ok: false, vulnerabilities: [], error: checkerError(`${res.stderr}
 ${res.stdout}`) ?? `exit ${res.status}` };
-    if (!existsSync15(out2)) return { ok: false, vulnerabilities: [], error: "no JSON report written" };
+    if (!existsSync16(out2)) return { ok: false, vulnerabilities: [], error: "no JSON report written" };
     const json3 = parseJsonOutput({
       ok: true,
       status: 0,
-      stdout: readFileSync16(out2, "utf8"),
+      stdout: readFileSync18(out2, "utf8"),
       stderr: ""
     });
     if (!json3 || !Array.isArray(json3.vulnerabilities)) return { ok: false, vulnerabilities: [], error: "unreadable JSON report" };
@@ -14880,7 +16559,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
     let locked;
     try {
       if (statSync12(p).size > 64 * 1024 * 1024) throw new Error("too large");
-      locked = parseLockfile(p, readFileSync16(p, "utf8"));
+      locked = parseLockfile(p, readFileSync18(p, "utf8"));
     } catch {
       unreadable++;
       continue;
@@ -14917,7 +16596,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
       }
       const why = advisoryLocked ? "its lockfile is read for advisories only" : "no lockfile";
       try {
-        const j = JSON.parse(readFileSync16(m, "utf8"));
+        const j = JSON.parse(readFileSync18(m, "utf8"));
         if (comparable) compared++;
         for (const field of ["dependencies", "devDependencies", "optionalDependencies"])
           for (const [name, spec] of Object.entries(j?.[field] ?? {})) {
@@ -15020,7 +16699,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
   if (unreadable) gaps.push({ surface: "deps", what: `${unreadable} lockfiles`, why: "could not be parsed or were over 64 MB" });
   if (opts.checker !== false && lockfiles + advisoryOnly.size > 0) {
     const workDir = run ? join19(run.dir, "package-checker") : join19(tmpdir5(), `ultraguard-pc-${process.pid}`);
-    mkdirSync8(workDir, { recursive: true });
+    mkdirSync10(workDir, { recursive: true });
     const injected = opts.checker || void 0;
     const runner2 = injected ? void 0 : opts.runner;
     if (!injected && !runner2) gaps.push({ surface: "deps", what: "the OSV and GHSA advisory feeds", why: "no command runner" });
@@ -15033,8 +16712,8 @@ async function scanDeps(iocs, tree, run, opts = {}) {
       for (const [i, f] of [.../* @__PURE__ */ new Set([...rootLevelLockfiles(all, roots), ...ignored])].entries()) {
         const d = join19(staging, String(i + 1));
         try {
-          mkdirSync8(d, { recursive: true });
-          copyFileSync(f, join19(d, basename6(f)));
+          mkdirSync10(d, { recursive: true });
+          copyFileSync4(f, join19(d, basename6(f)));
           staged.set(d, f);
         } catch {
           gaps.push({ surface: "deps", what: `advisories for ${f}`, why: "the lockfile could not be copied for package-checker" });
@@ -15087,7 +16766,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
         vulns.push(...orig ? r.vulnerabilities.map((v) => ({ ...v, file: orig })) : r.vulnerabilities);
       }
       const once = dataDir && dataDir !== opts.feedDir ? dataDir : void 0;
-      rmSync6(staging, { recursive: true, force: true });
+      rmSync8(staging, { recursive: true, force: true });
       const feeds = [...sources.values()].map(
         (f) => once && f.origin && (f.origin === once || f.origin.startsWith(once + sep3)) ? { ...f, origin: "downloaded once for this scan", origin_type: "remote" } : f
       );
@@ -15306,15 +16985,15 @@ var Gh = class {
         return { ok: true, status: 200, data: all, truncated: true, partial: { page, error: res.error, rateLimited: isRateLimit(res.error) } };
       }
       const raw = res.data ?? "";
-      const cut = /\r?\n\r?\n/.exec(raw);
-      const head2 = cut ? raw.slice(0, cut.index) : "";
-      const body = cut ? raw.slice(cut.index + cut[0].length) : raw;
-      const parsed = this.parse(next, body);
-      if (!parsed.ok) {
-        if (page === 1) return { ok: false, status: 0, error: parsed.error };
-        return { ok: true, status: 200, data: all, truncated: true, partial: { page, error: parsed.error, rateLimited: false } };
+      const cut2 = /\r?\n\r?\n/.exec(raw);
+      const head2 = cut2 ? raw.slice(0, cut2.index) : "";
+      const body = cut2 ? raw.slice(cut2.index + cut2[0].length) : raw;
+      const parsed3 = this.parse(next, body);
+      if (!parsed3.ok) {
+        if (page === 1) return { ok: false, status: 0, error: parsed3.error };
+        return { ok: true, status: 200, data: all, truncated: true, partial: { page, error: parsed3.error, rateLimited: false } };
       }
-      const list = Array.isArray(parsed.data) ? parsed.data : [];
+      const list = Array.isArray(parsed3.data) ? parsed3.data : [];
       all.push(...list);
       if (opts.stop?.(list)) return { ok: true, status: 200, data: all };
       const link = /^link:(.*)$/im.exec(head2)?.[1] ?? "";
@@ -15335,7 +17014,7 @@ var Gh = class {
 };
 
 // src/scan/xprotect.ts
-import { existsSync as existsSync16, readFileSync as readFileSync17, statSync as statSync13 } from "fs";
+import { existsSync as existsSync17, readFileSync as readFileSync19, statSync as statSync13 } from "fs";
 import { basename as basename7, join as join20 } from "path";
 var XPROTECT_BUNDLE = "/Library/Apple/System/Library/CoreServices/XProtect.bundle";
 var XPROTECT_STALE_DAYS = 30;
@@ -15351,13 +17030,13 @@ function parseXProtectVersion(text) {
 async function detectXProtect(runner2, opts = {}) {
   const bundle = opts.bundle ?? XPROTECT_BUNDLE;
   const res = join20(bundle, "Contents/Resources");
-  const rules = ["XProtect.yara", "XPScripts.yr"].map((n) => join20(res, n)).filter((p) => existsSync16(p));
-  if (!existsSync16(bundle)) return { bundle, rules, missing: `no XProtect bundle at ${bundle}` };
+  const rules = ["XProtect.yara", "XPScripts.yr"].map((n) => join20(res, n)).filter((p) => existsSync17(p));
+  if (!existsSync17(bundle)) return { bundle, rules, missing: `no XProtect bundle at ${bundle}` };
   const v = await runner2("xprotect", ["version"], { timeoutMs: 15e3 });
   let { version, installed: installed2 } = v.ok ? parseXProtectVersion(v.stdout) : {};
   if (!version) {
     try {
-      const plist = readFileSync17(join20(bundle, "Contents/Info.plist"), "utf8");
+      const plist = readFileSync19(join20(bundle, "Contents/Info.plist"), "utf8");
       version = /<key>CFBundleShortVersionString<\/key>\s*<string>([^<]+)<\/string>/.exec(plist)?.[1];
     } catch {
     }
@@ -15598,7 +17277,7 @@ ${r.stderr}`;
         `${key}=${value}`
       );
   }
-  for (const [name, apps] of REALTIME_TOOLS) if (opts.appDirs.some((d) => apps.some((a) => existsSync16(join20(d, a))))) hardening.realtimeTools.push(name);
+  for (const [name, apps] of REALTIME_TOOLS) if (opts.appDirs.some((d) => apps.some((a) => existsSync17(join20(d, a))))) hardening.realtimeTools.push(name);
   return { findings, gaps, hardening };
 }
 
@@ -15769,15 +17448,15 @@ function formatDoctor(lines) {
 }
 
 // src/fix.ts
-import { existsSync as existsSync19, mkdirSync as mkdirSync9, readFileSync as readFileSync20, realpathSync as realpathSync6, writeFileSync as writeFileSync7 } from "fs";
+import { existsSync as existsSync20, mkdirSync as mkdirSync11, readFileSync as readFileSync22, realpathSync as realpathSync6, writeFileSync as writeFileSync9 } from "fs";
 import { basename as basename10, dirname as dirname5, join as join24, relative as relative4, sep as sep5 } from "path";
 
 // src/fixes.ts
-import { existsSync as existsSync18, readFileSync as readFileSync19 } from "fs";
+import { existsSync as existsSync19, readFileSync as readFileSync21 } from "fs";
 import { basename as basename9, dirname as dirname4, join as join23, relative as relative3 } from "path";
 
 // src/vulns.ts
-import { existsSync as existsSync17, readFileSync as readFileSync18, statSync as statSync14 } from "fs";
+import { existsSync as existsSync18, readFileSync as readFileSync20, statSync as statSync14 } from "fs";
 import { basename as basename8, dirname as dirname2, join as join22, relative as relative2, resolve as resolve3, sep as sep4 } from "path";
 var TIERS = ["P0", "P1", "P2", "P3"];
 var EPSS_P1 = 0.1;
@@ -15837,7 +17516,7 @@ function projectOf(lockfile, home, cache = /* @__PURE__ */ new Map(), roots = []
 function gitRoot(dir, stop) {
   let d = dir;
   for (let i = 0; i < 40; i++) {
-    if (existsSync17(join22(d, ".git"))) return d;
+    if (existsSync18(join22(d, ".git"))) return d;
     const up = dirname2(d);
     if (up === d || d === stop) return void 0;
     d = up;
@@ -15861,8 +17540,8 @@ function classify(dir, home, roots) {
   const root = gitRoot(dir, home) ?? dir;
   const dotGit = join22(root, ".git");
   try {
-    if (existsSync17(dotGit) && statSync14(dotGit).isFile()) {
-      const gitdir = /^gitdir:\s*(.+)$/m.exec(readFileSync18(dotGit, "utf8"))?.[1]?.trim();
+    if (existsSync18(dotGit) && statSync14(dotGit).isFile()) {
+      const gitdir = /^gitdir:\s*(.+)$/m.exec(readFileSync20(dotGit, "utf8"))?.[1]?.trim();
       const main2 = gitdir ? /^(.*?)[/\\]\.git[/\\]worktrees[/\\]/.exec(gitdir)?.[1] : void 0;
       return { root, kind: "worktree", mainRepo: main2 };
     }
@@ -15873,7 +17552,7 @@ function classify(dir, home, roots) {
 var normPy = (n) => n.toLowerCase().replace(/[-_.]+/g, "-");
 function readText(p) {
   try {
-    return existsSync17(p) && statSync14(p).size < 16 * 1024 * 1024 ? readFileSync18(p, "utf8") : void 0;
+    return existsSync18(p) && statSync14(p).size < 16 * 1024 * 1024 ? readFileSync20(p, "utf8") : void 0;
   } catch {
     return void 0;
   }
@@ -16192,7 +17871,7 @@ function managerOf(lockfile) {
   if (name === "pnpm-lock.yaml") return "pnpm";
   if (name === "yarn.lock") {
     try {
-      return /^__metadata:/m.test(readFileSync19(lockfile, "utf8").slice(0, 4096)) ? "yarn-berry" : "yarn";
+      return /^__metadata:/m.test(readFileSync21(lockfile, "utf8").slice(0, 4096)) ? "yarn-berry" : "yarn";
     } catch {
       return "yarn";
     }
@@ -16226,7 +17905,7 @@ function commandFor(m, s, lockfile) {
     case "npm":
       return direct ? { command: `npm install ${s.name}@${s.to}${dev ? " --save-dev" : ""}` } : { ...pin(`${s.name}@${from2}`, s.to, 'package.json "overrides"', ["overrides"]), finally: "npm install" };
     case "pnpm": {
-      const ws = existsSync18(join23(dir, "pnpm-workspace.yaml"));
+      const ws = existsSync19(join23(dir, "pnpm-workspace.yaml"));
       return direct ? { command: `pnpm up${ws ? " -r" : ""} ${s.name}@${s.to}` } : {
         ...pin(`${s.name}@${from2}`, s.to, ws ? 'pnpm-workspace.yaml "overrides" (or package.json "pnpm.overrides")' : 'package.json "pnpm.overrides"', [
           "pnpm",
@@ -16423,7 +18102,7 @@ function splitCommand(command2) {
 }
 var tail = (s, lines = 40) => s.trim().split("\n").slice(-lines).join("\n").slice(-4e3);
 function editJson(path, field, key, value) {
-  const text = readFileSync20(path, "utf8");
+  const text = readFileSync22(path, "utf8");
   const indent = /\n/.test(text.trim()) ? /^\{\r?\n([ \t]+)"/.exec(text.trimStart())?.[1] ?? "  " : "";
   const data = JSON.parse(text);
   let obj = data;
@@ -16436,10 +18115,10 @@ function editJson(path, field, key, value) {
   let out2 = JSON.stringify(data, null, indent);
   if (/\r?\n$/.test(text)) out2 += "\n";
   if (text.includes("\r\n")) out2 = out2.replace(/\n/g, "\r\n");
-  writeFileSync7(path, out2);
+  writeFileSync9(path, out2);
 }
 function editWorkspaceOverrides(path, key, value) {
-  const lines = readFileSync20(path, "utf8").split("\n");
+  const lines = readFileSync22(path, "utf8").split("\n");
   const at = lines.findIndex((l) => /^overrides:\s*(#.*)?$/.test(l));
   if (at < 0) return false;
   let end = at + 1;
@@ -16458,13 +18137,13 @@ function editWorkspaceOverrides(path, key, value) {
   const same = lines.slice(at + 1, end).findIndex((l) => quoted.test(l));
   if (same >= 0) lines[at + 1 + same] = entry;
   else lines.splice(end, 0, entry);
-  writeFileSync7(path, lines.join("\n"));
+  writeFileSync9(path, lines.join("\n"));
   return true;
 }
 var escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function editLine(path, name, to) {
   const file = basename10(path);
-  const text = readFileSync20(path, "utf8");
+  const text = readFileSync22(path, "utf8");
   let out2;
   if (/^requirements.*\.txt$/.test(file)) {
     const pyName = name.split(/[-_.]+/).map(escRe).join("[-_.]+");
@@ -16481,7 +18160,7 @@ function editLine(path, name, to) {
     if (re.test(text)) out2 = text.replace(re, `$1, ">= ${to}"`);
   }
   if (out2 === void 0) throw new Error(`${name} not found in ${file}: edit it by hand`);
-  writeFileSync7(path, out2);
+  writeFileSync9(path, out2);
 }
 function actionsFor(l, cwd, steps, notes) {
   const flag = NO_SCRIPTS[l.manager];
@@ -16595,7 +18274,7 @@ async function prepare(ranked, opts, deps) {
   if (await exists(`refs/heads/${branch}`))
     throw new UsageError(`fix refused: the branch ${branch} already exists in ${repo}: finish or drop that fix first (git -C ${shellPath(repo)} branch -D ${branch})`);
   const worktree = join24(deps.state, "fixes", `${basename10(repo)}-${now.minute}`);
-  if (existsSync19(worktree))
+  if (existsSync20(worktree))
     throw new UsageError(`fix refused: ${worktree} already exists: wait a minute, or remove it (git -C ${shellPath(repo)} worktree remove ${shellPath(worktree)})`);
   const inWt = (p) => join24(worktree, relative4(real(repo), real(p)));
   const actions = [];
@@ -16615,7 +18294,7 @@ async function prepare(ranked, opts, deps) {
     expected.add(at(basename10(l.lockfile)));
     for (const m of MANIFEST[l.manager] ?? []) expected.add(at(m));
     for (const s of steps) if (s.edit) expected.add(at(s.edit.file));
-    if (l.manager === "pnpm" && steps.some((s) => s.edit) && existsSync19(join24(l.dir, "pnpm-workspace.yaml")) && hasWorkspaceOverrides(join24(l.dir, "pnpm-workspace.yaml")))
+    if (l.manager === "pnpm" && steps.some((s) => s.edit) && existsSync20(join24(l.dir, "pnpm-workspace.yaml")) && hasWorkspaceOverrides(join24(l.dir, "pnpm-workspace.yaml")))
       expected.add(at("pnpm-workspace.yaml"));
     if (steps.some((s) => / -r /.test(s.command)))
       notes.push(`${rel || "."}: pnpm up -r also changes the package.json of the workspace packages that declare the package`);
@@ -16645,7 +18324,7 @@ async function prepare(ranked, opts, deps) {
 }
 function hasWorkspaceOverrides(path) {
   try {
-    return /^overrides:\s*(#.*)?$/m.test(readFileSync20(path, "utf8"));
+    return /^overrides:\s*(#.*)?$/m.test(readFileSync22(path, "utf8"));
   } catch {
     return false;
   }
@@ -16658,14 +18337,14 @@ function applyEdit(step, dir) {
     return;
   }
   const ws = join24(dir, "pnpm-workspace.yaml");
-  if (e.field.join(".") === "pnpm.overrides" && existsSync19(ws) && editWorkspaceOverrides(ws, e.key, e.value)) return;
+  if (e.field.join(".") === "pnpm.overrides" && existsSync20(ws) && editWorkspaceOverrides(ws, e.key, e.value)) return;
   editJson(join24(dir, e.file), e.field, e.key, e.value);
 }
 function detectTest(dir) {
-  const has = (f) => existsSync19(join24(dir, f));
+  const has = (f) => existsSync20(join24(dir, f));
   const read2 = (f) => {
     try {
-      return readFileSync20(join24(dir, f), "utf8");
+      return readFileSync22(join24(dir, f), "utf8");
     } catch {
       return "";
     }
@@ -16694,7 +18373,7 @@ async function fixProject(ranked, opts, run, deps) {
   if (!opts.apply) return record;
   const { runner: runner2 } = deps;
   const git = (args) => runner2("git", ["-C", record.worktree, ...args], { timeoutMs: GIT_TIMEOUT_MS });
-  mkdirSync9(dirname5(record.worktree), { recursive: true });
+  mkdirSync11(dirname5(record.worktree), { recursive: true });
   const add3 = await runner2("git", ["-C", record.repo, "worktree", "add", "-b", record.branch, record.worktree, record.base.commit], {
     timeoutMs: 5 * 6e4
   });
@@ -16869,7 +18548,7 @@ The worktree is kept: repair the code there, re-run the tests, then commit.`}` :
 }
 
 // src/intel.ts
-import { mkdirSync as mkdirSync10, readFileSync as readFileSync21 } from "fs";
+import { mkdirSync as mkdirSync12, readFileSync as readFileSync23 } from "fs";
 var defaultFetcher = (url) => fetchAndExtract(url, { stripConsent: true, format: "markdown" });
 var LIST_KEYS = ["results", "hits", "items", "data", "organic_results", "urls", "sources", "web"];
 var WEB_RESULTS_SHAPES = 'a list of URLs, a list of {"url", "title"} hits, or an object holding such a list under results, hits, items, data, organic_results, urls, sources or web.results';
@@ -16922,7 +18601,7 @@ function readWebResultsFile(path, warn = (s) => process.stderr.write(`${s}
 `)) {
   let raw;
   try {
-    raw = JSON.parse(readFileSync21(path, "utf8"));
+    raw = JSON.parse(readFileSync23(path, "utf8"));
   } catch (e) {
     throw new UsageError(`${path}: not valid JSON (${e.message})`);
   }
@@ -16933,7 +18612,7 @@ function readWebResultsFile(path, warn = (s) => process.stderr.write(`${s}
   return hits;
 }
 async function intel(run, hits, fetcher = defaultFetcher, now = /* @__PURE__ */ new Date()) {
-  mkdirSync10(run.path("sources"), { recursive: true, mode: 448 });
+  mkdirSync12(run.path("sources"), { recursive: true, mode: 448 });
   const out2 = [];
   for (const hit3 of hits) {
     let res;
@@ -16970,7 +18649,7 @@ ${res.text}
 
 // src/report.ts
 import { homedir as homedir5 } from "os";
-var LABEL = {
+var LABEL2 = {
   "github:account": "GitHub account",
   "github:repos": "GitHub repositories you can push to",
   host: "This machine",
@@ -17009,7 +18688,7 @@ function renderReport(run, now = /* @__PURE__ */ new Date()) {
   out2.push(`# ultraguard report`, "");
   out2.push(`Generated ${now.toISOString()}${meta.login ? ` for GitHub account \`${meta.login}\`` : ""}. Overall: **${worst(vs)}**.`, "");
   out2.push("## Verdict", "", "| Surface | Verdict | Evidence | Gaps | Coverage |", "|---|---|---|---|---|");
-  for (const v of vs) out2.push(`| ${LABEL[v.surface]} (\`${v.surface}\`) | **${v.verdict}** | ${idList(v.findings)} | ${v.gaps} | ${v.coverage} |`);
+  for (const v of vs) out2.push(`| ${LABEL2[v.surface]} (\`${v.surface}\`) | **${v.verdict}** | ${idList(v.findings)} | ${v.gaps} | ${v.coverage} |`);
   out2.push("");
   out2.push("## Campaigns checked", "");
   for (const c of iocs?.campaigns ?? []) {
@@ -17023,7 +18702,7 @@ function renderReport(run, now = /* @__PURE__ */ new Date()) {
   for (const v of vs) {
     const fs = findings.filter((f) => f.surface === v.surface);
     if (!fs.length) continue;
-    out2.push(`## ${LABEL[v.surface]}`, "");
+    out2.push(`## ${LABEL2[v.surface]}`, "");
     if (v.surface === "github:repos") {
       const repos = [...new Set(fs.map((f) => f.subject))].sort((a, b) => Number(payloadRan(fs, b)) - Number(payloadRan(fs, a)) || a.localeCompare(b));
       for (const r of repos) {
@@ -18628,10 +20307,10 @@ async function scanGithub(iocs, runner2, opts = {}) {
       fix: "check the token's scopes and permissions (gh auth status), then re-run scan github"
     });
   }
-  const cut = gh.truncated.filter((p) => !/actions\/runs|\/commits\?|^search\//.test(p));
+  const cut2 = gh.truncated.filter((p) => !/actions\/runs|\/commits\?|^search\//.test(p));
   for (const [surface, list] of [
-    ["github:account", cut.filter((p) => !REPO_PATH.test(p))],
-    ["github:repos", cut.filter((p) => REPO_PATH.test(p))]
+    ["github:account", cut2.filter((p) => !REPO_PATH.test(p))],
+    ["github:repos", cut2.filter((p) => REPO_PATH.test(p))]
   ])
     if (list.length)
       (surface === "github:account" ? accG : repG).push({
@@ -18656,7 +20335,7 @@ async function scanGithub(iocs, runner2, opts = {}) {
 
 // src/scan/host.ts
 import { createHash as createHash8 } from "crypto";
-import { closeSync as closeSync9, existsSync as existsSync21, lstatSync as lstatSync7, openSync as openSync9, readdirSync as readdirSync16, readFileSync as readFileSync24, readSync as readSync7, realpathSync as realpathSync8, statSync as statSync17 } from "fs";
+import { closeSync as closeSync9, existsSync as existsSync22, lstatSync as lstatSync9, openSync as openSync9, readdirSync as readdirSync18, readFileSync as readFileSync26, readSync as readSync7, realpathSync as realpathSync8, statSync as statSync17 } from "fs";
 import { homedir as homedir6, platform, tmpdir as tmpdir6 } from "os";
 import { basename as basename14, dirname as dirname7, join as join29 } from "path";
 
@@ -18786,7 +20465,7 @@ async function macosPosture(runner2) {
 }
 
 // src/scan/browser-posture.ts
-import { readFileSync as readFileSync22, statSync as statSync15 } from "fs";
+import { readFileSync as readFileSync24, statSync as statSync15 } from "fs";
 import { join as join25 } from "path";
 var sensitive = /* @__PURE__ */ new Set([
   "cookies",
@@ -18805,7 +20484,7 @@ var strings2 = (value) => Array.isArray(value) ? value.filter((x) => typeof x ==
 function json2(path) {
   try {
     if (statSync15(path).size > 2 * 1024 * 1024) return void 0;
-    const value = JSON.parse(readFileSync22(path, "utf8"));
+    const value = JSON.parse(readFileSync24(path, "utf8"));
     return value && typeof value === "object" && !Array.isArray(value) ? value : void 0;
   } catch {
     return void 0;
@@ -18845,14 +20524,14 @@ function browserPermissions(extensions) {
 }
 
 // src/scan/agents.ts
-import { closeSync as closeSync7, existsSync as existsSync20, openSync as openSync7, readdirSync as readdirSync13, readFileSync as readFileSync23, readSync as readSync5, statSync as statSync16 } from "fs";
+import { closeSync as closeSync7, existsSync as existsSync21, openSync as openSync7, readdirSync as readdirSync15, readFileSync as readFileSync25, readSync as readSync5, statSync as statSync16 } from "fs";
 import { basename as basename11, dirname as dirname6, join as join26, resolve as resolve6 } from "path";
 var MAX = 2 * 1024 * 1024;
 var MAX_CONFIG = 64 * 1024 * 1024;
 function readJson4(p, max = MAX) {
   try {
     if (statSync16(p).size > max) return void 0;
-    const text = readFileSync23(p, "utf8");
+    const text = readFileSync25(p, "utf8");
     try {
       return JSON.parse(text);
     } catch {
@@ -18884,7 +20563,7 @@ function readHead(p, bytes, encoding = "utf8") {
 function readText2(p, max = MAX) {
   try {
     if (statSync16(p).size > max) return void 0;
-    return readFileSync23(p, "utf8");
+    return readFileSync25(p, "utf8");
   } catch {
     return void 0;
   }
@@ -18907,7 +20586,7 @@ function agentConfigPaths(home) {
     "Library/Application Support/Code/User/settings.json",
     ".config/Code/User/mcp.json",
     ".config/Code/User/settings.json"
-  ].map((r) => join26(home, r)).filter((p) => existsSync20(p));
+  ].map((r) => join26(home, r)).filter((p) => existsSync21(p));
 }
 function pluginConfigPaths(home) {
   const out2 = [];
@@ -18916,13 +20595,13 @@ function pluginConfigPaths(home) {
     for (const plugin of listDir(join26(cache, market)))
       for (const version of listDir(join26(cache, market, plugin)).slice(0, 20)) {
         const root = join26(cache, market, plugin, version);
-        for (const rel of ["hooks/hooks.json", ".mcp.json"]) if (existsSync20(join26(root, rel))) out2.push({ path: join26(root, rel), root });
+        for (const rel of ["hooks/hooks.json", ".mcp.json"]) if (existsSync21(join26(root, rel))) out2.push({ path: join26(root, rel), root });
       }
   return out2.slice(0, 500);
 }
 function listDir(d) {
   try {
-    return readdirSync13(d).filter((n) => !n.startsWith("."));
+    return readdirSync15(d).filter((n) => !n.startsWith("."));
   } catch {
     return [];
   }
@@ -18938,7 +20617,7 @@ function projectConfigPaths(repo) {
     "opencode.json",
     "opencode.jsonc",
     ".gemini/settings.json"
-  ].map((r) => join26(repo, r)).filter((p) => existsSync20(p));
+  ].map((r) => join26(repo, r)).filter((p) => existsSync21(p));
 }
 var FLAG_WITH_VALUE = /* @__PURE__ */ new Set([
   "--registry",
@@ -19251,7 +20930,7 @@ function scanAgents(home, clones, m, opts = {}) {
     for (const s of listDir(root).slice(0, 200)) commanding.add(join26(root, s, "SKILL.md"));
   for (const f of (opts.files ?? []).filter((x) => NESTED_INSTRUCTIONS.has(basename11(x))).slice(0, 2e3)) steering.add(f);
   for (const p of [...steering, ...commanding]) {
-    if (!existsSync20(p)) continue;
+    if (!existsSync21(p)) continue;
     const text = readText2(p);
     if (text === void 0) {
       unread2.push(p);
@@ -19330,14 +21009,14 @@ function scriptSignals(path, home, content = [], depth = 0) {
 }
 function ruleFiles(dir) {
   try {
-    return readdirSync13(dir).filter((f) => /\.(mdc|md)$/.test(f)).slice(0, 200).map((f) => join26(dir, f));
+    return readdirSync15(dir).filter((f) => /\.(mdc|md)$/.test(f)).slice(0, 200).map((f) => join26(dir, f));
   } catch {
     return [];
   }
 }
 
 // src/scan/macos.ts
-import { lstatSync as lstatSync5, readdirSync as readdirSync14 } from "fs";
+import { lstatSync as lstatSync7, readdirSync as readdirSync16 } from "fs";
 import { basename as basename12, join as join27 } from "path";
 var MAX_APPS = 2e3;
 function listApps(dirs) {
@@ -19345,7 +21024,7 @@ function listApps(dirs) {
   const visit = (dir, depth) => {
     let names = [];
     try {
-      names = readdirSync14(dir);
+      names = readdirSync16(dir);
     } catch {
       return;
     }
@@ -19353,7 +21032,7 @@ function listApps(dirs) {
       if (out2.length >= MAX_APPS) return;
       const p = join27(dir, n);
       try {
-        const st = lstatSync5(p);
+        const st = lstatSync7(p);
         if (st.isSymbolicLink() || !st.isDirectory()) continue;
         if (n.endsWith(".app")) out2.push(p);
         else if (depth > 0 && !n.startsWith(".")) visit(p, depth - 1);
@@ -19398,7 +21077,7 @@ async function appFindings(runner2, dirs, opts) {
   const apps = await mapPool(listApps(dirs), 8, async (path) => {
     let changed = 0;
     try {
-      changed = changedMs(lstatSync5(path), opts.nowMs);
+      changed = changedMs(lstatSync7(path), opts.nowMs);
     } catch {
     }
     if (changed >= opts.sinceMs) recent.add(path);
@@ -19444,11 +21123,11 @@ async function appFindings(runner2, dirs, opts) {
 }
 
 // src/scan/stealer.ts
-import { closeSync as closeSync8, fstatSync, lstatSync as lstatSync6, openSync as openSync8, readdirSync as readdirSync15, readSync as readSync6, realpathSync as realpathSync7 } from "fs";
+import { closeSync as closeSync8, fstatSync, lstatSync as lstatSync8, openSync as openSync8, readdirSync as readdirSync17, readSync as readSync6, realpathSync as realpathSync7 } from "fs";
 import { basename as basename13, join as join28 } from "path";
 var readdirOr2 = (d) => {
   try {
-    return readdirSync15(d);
+    return readdirSync17(d);
   } catch {
     return [];
   }
@@ -19487,7 +21166,7 @@ function hiddenHomePrograms(home, items) {
     if (!n.startsWith(".") || n === "." || n === "..") continue;
     const p = join28(home, n);
     try {
-      if (!lstatSync6(p).isFile()) continue;
+      if (!lstatSync8(p).isFile()) continue;
     } catch {
       continue;
     }
@@ -19585,7 +21264,7 @@ async function stagingArchives(runner2, dirs, opts) {
       }
       let list = [];
       try {
-        list = readdirSync15(dir, { withFileTypes: true });
+        list = readdirSync17(dir, { withFileTypes: true });
       } catch {
         continue;
       }
@@ -19601,7 +21280,7 @@ async function stagingArchives(runner2, dirs, opts) {
           if (depth < 2 && !opts.skip(p)) next.push({ dir: p, root });
         } else if (e.isFile() && ARCHIVE.test(e.name) && !opts.skip(p))
           try {
-            if (changedMs(lstatSync6(p), opts.nowMs) >= opts.sinceMs) archives.push(p);
+            if (changedMs(lstatSync8(p), opts.nowMs) >= opts.sinceMs) archives.push(p);
           } catch {
           }
       }
@@ -19685,7 +21364,7 @@ var MAX_HASHED = 5e3;
 function readText3(p, max = MAX_TEXT) {
   try {
     if (statSync17(p).size > max) return void 0;
-    return readFileSync24(p, "utf8");
+    return readFileSync26(p, "utf8");
   } catch {
     return void 0;
   }
@@ -19734,7 +21413,7 @@ var realOr2 = (p) => {
 };
 var readdirOr3 = (d) => {
   try {
-    return readdirSync16(d);
+    return readdirSync18(d);
   } catch {
     return [];
   }
@@ -19807,7 +21486,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     const hits = /[*?]/.test(name) ? readdirOr3(dirname7(p)).filter((n) => globRegex(name).test(n)).slice(0, 50).map((n) => join29(dirname7(p), n)) : [p];
     for (const h of hits) {
       try {
-        const st = lstatSync7(h);
+        const st = lstatSync9(h);
         if (st.isDirectory()) reportFile(h, m, true);
         else if (st.isFile()) reportFile(h, m);
       } catch {
@@ -19831,7 +21510,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
         d,
         ...readdirOr3(d).slice(0, 2e3).map((n) => join29(d, n)).filter((x) => {
           try {
-            return lstatSync7(x).isDirectory();
+            return lstatSync9(x).isDirectory();
           } catch {
             return false;
           }
@@ -19853,7 +21532,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
           const m = M.file.find((x) => x.test(p));
           if (!m) continue;
           try {
-            const st = lstatSync7(p);
+            const st = lstatSync9(p);
             if (st.isFile()) reportFile(p, m);
             else if (st.isDirectory()) reportFile(p, m, true);
           } catch {
@@ -19867,7 +21546,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
         const m = M.file.find((x) => x.test(p));
         if (!m) continue;
         try {
-          const st = lstatSync7(p);
+          const st = lstatSync9(p);
           if (st.isFile()) reportFile(p, m);
           else if (st.isDirectory()) reportFile(p, m, true);
         } catch {
@@ -19908,7 +21587,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   }
   for (const dir of tree.vscodeDirs) {
     const p = join29(dir, "tasks.json");
-    const text = existsSync21(p) ? readText3(p) : void 0;
+    const text = existsSync22(p) ? readText3(p) : void 0;
     if (!text || !/"runOn"\s*:\s*"folderOpen"/.test(text)) continue;
     const line = text.split("\n").findIndex((l) => /folderOpen/.test(l)) + 1;
     const j = readJson4(p);
@@ -20025,7 +21704,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
     if (interp.script) item.script = interp.script;
     item.signals = [.../* @__PURE__ */ new Set([...item.signals, ...interp.signals])];
     if (executable?.startsWith("/")) {
-      item.exists = existsSync21(executable);
+      item.exists = existsSync22(executable);
       if (!item.exists) item.signals.push("points to a program that no longer exists");
       else if (os === "darwin" && !opts.skipLive) {
         const sig = await signerOf(runner2, executable);
@@ -20149,7 +21828,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   traces.push("/etc/hosts");
   const unreadTraces = [];
   for (const p of traces) {
-    if (!existsSync21(p)) continue;
+    if (!existsSync22(p)) continue;
     const text = readText3(p, 20 * 1024 * 1024);
     if (text === void 0) unreadTraces.push(p);
     if (!text) continue;
@@ -20483,7 +22162,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   }
   result.stats.credentialFiles = inventory.credentials.length;
   const listDir2 = opts.listDir ?? tmpdir6();
-  const exclude = [opts.listDir, opts.stateDir, opts.yara && existsSync21(opts.yara) && statSync17(opts.yara).isDirectory() ? opts.yara : void 0].filter(
+  const exclude = [opts.listDir, opts.stateDir, opts.yara && existsSync22(opts.yara) && statSync17(opts.yara).isDirectory() ? opts.yara : void 0].filter(
     (x) => !!x
   );
   const flagged2 = findings.map((f) => f.subject).filter((s) => s.startsWith("/"));
@@ -20692,7 +22371,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
 }
 
 // src/scan/software.ts
-import { existsSync as existsSync22 } from "fs";
+import { existsSync as existsSync23 } from "fs";
 import { join as join30 } from "path";
 var KEV_RECENT_DAYS = 30;
 var PRODUCTS = [
@@ -20800,7 +22479,7 @@ ${su.stderr}`;
   for (const name of wantedApps)
     for (const dir of opts.appsDirs) {
       const path = join30(dir, `${name}.app`);
-      if (!installed2.has(name) && existsSync22(path)) installed2.set(name, { path, version: await appVersion(runner2, path) });
+      if (!installed2.has(name) && existsSync23(path)) installed2.set(name, { path, version: await appVersion(runner2, path) });
     }
   res.stats.appsChecked = installed2.size;
   let stable;
@@ -21069,9 +22748,9 @@ async function scanNpmPublishes(iocs, opts) {
       const meta = res.data.versions?.[version] ?? {};
       const scripts = INSTALL_SCRIPTS.filter((s) => typeof meta.scripts?.[s] === "string");
       const publisher = typeof meta._npmUser?.name === "string" ? meta._npmUser.name : void 0;
-      const named2 = naming(camp);
+      const named3 = naming(camp);
       const trusted = !!meta._npmUser?.trustedPublisher && !!meta.dist?.attestations?.provenance;
-      if (trusted && !named2) {
+      if (trusted && !named3) {
         fromCi.push(`${name}@${version}`);
         continue;
       }
@@ -21079,15 +22758,15 @@ async function scanNpmPublishes(iocs, opts) {
       const withScript = scripts.length ? ` with an install script (${scripts.map((s) => `${s}: ${String(meta.scripts[s]).slice(0, 120)}`).join("; ")})` : "";
       findings.push({
         surface: "deps",
-        severity: named2 ? "compromised" : "suspicious",
+        severity: named3 ? "compromised" : "suspicious",
         subject: `npm:${name}`,
-        title: named2 ? `Your npm package ${name}@${version} was published${by} during the campaign, and the campaign names it` : `Your npm package ${name}@${version} was published${by} during the campaign window${withScript}: confirm you published it`,
+        title: named3 ? `Your npm package ${name}@${version} was published${by} during the campaign, and the campaign names it` : `Your npm package ${name}@${version} was published${by} during the campaign window${withScript}: confirm you published it`,
         at,
         actor: publisher,
         scope: publisher && publisher.toLowerCase() === user.toLowerCase() ? "own" : publisher ? "other" : void 0,
         campaign: camp.id,
-        source: named2?.source,
-        indicator: named2 ? { type: "package", value: named2.value } : void 0,
+        source: named3?.source,
+        indicator: named3 ? { type: "package", value: named3.value } : void 0,
         evidence: { kind: "url", ref: `https://www.npmjs.com/package/${name}/v/${version}`, excerpt: `published ${at}${withScript}` },
         key: `deps|npm-publish|${name}|${version}`
       });
@@ -21119,7 +22798,7 @@ async function scanNpmPublishes(iocs, opts) {
 var VERSION = "1.9.7";
 
 // src/watch.ts
-import { mkdirSync as mkdirSync11 } from "fs";
+import { mkdirSync as mkdirSync13 } from "fs";
 import { homedir as homedir7 } from "os";
 import { join as join31 } from "path";
 var MAX_ATTEMPTS = 3;
@@ -21129,7 +22808,7 @@ function stateDir(flag) {
   return flag ?? env("HOME") ?? join31(homedir7(), ".ultraguard");
 }
 function loadState(dir) {
-  mkdirSync11(dir, { recursive: true });
+  mkdirSync13(dir, { recursive: true });
   const store = new Run(dir);
   return { store, state: store.read("state.json", { handled: [], campaigns: [], alerted: [] }) };
 }
@@ -21141,23 +22820,23 @@ async function watchPlan(dir, run, hits, opts = {}) {
   const days = opts.resweepDays ?? 7;
   const resweep = state.campaigns.length > 0 && (!state.lastFullSweep || now.getTime() - Date.parse(state.lastFullSweep) >= days * 864e5);
   const fetched = fresh2.length ? await intel(run, fresh2, opts.fetcher, now) : [];
-  const tries = new Map((state.failed ?? []).map((f) => [safeCanonical(f.url), f]));
+  const tries2 = new Map((state.failed ?? []).map((f) => [safeCanonical(f.url), f]));
   const failed = [];
   for (const s of fetched) {
     const k = safeCanonical(s.url);
     if (!s.error) {
-      tries.delete(k);
+      tries2.delete(k);
       continue;
     }
-    const attempts = (tries.get(k)?.attempts ?? 0) + 1;
+    const attempts = (tries2.get(k)?.attempts ?? 0) + 1;
     const givenUp = attempts >= MAX_ATTEMPTS;
     failed.push({ url: s.url, error: s.error, attempts, givenUp });
     if (givenUp) {
-      tries.delete(k);
+      tries2.delete(k);
       state.handled.push({ url: s.url, at: now.toISOString() });
-    } else tries.set(k, { url: s.url, attempts, last: now.toISOString(), error: s.error });
+    } else tries2.set(k, { url: s.url, attempts, last: now.toISOString(), error: s.error });
   }
-  if (fetched.length) store.write("state.json", { ...state, failed: [...tries.values()] });
+  if (fetched.length) store.write("state.json", { ...state, failed: [...tries2.values()] });
   const ok = fetched.filter((s) => !s.error).length;
   if (resweep) {
     const carried = [];
@@ -21500,7 +23179,7 @@ function complain(text) {
 function needRun(a, opts = {}) {
   const dir = argValue(a, "out");
   if (!dir) throw new UsageError(`${a.command} needs --out <run>: one directory per investigation, shared by every command`);
-  if (opts.mustExist && !existsSync23(resolve7(dir)))
+  if (opts.mustExist && !existsSync24(resolve7(dir)))
     throw new UsageError(`no run at ${dir}: check the --out path (a run is created by search, intel or watch plan)`);
   return new Run(dir);
 }
@@ -21519,14 +23198,14 @@ function checkedIocs(run, raw) {
   if (!iocs) return { problems, rewritten: [] };
   const cited = new Set(iocs.campaigns.flatMap((c) => c.indicators.map((i) => i.source)));
   const saved = run.sources().filter((s) => s.file && cited.has(s.id));
-  const lost = saved.filter((s) => !existsSync23(run.path(s.file)));
+  const lost = saved.filter((s) => !existsSync24(run.path(s.file)));
   if (lost.length)
     return {
       problems: lost.map((s) => ({ path: s.file, message: `the text of ${s.id} is missing: fetch it again with \`ultraguard intel ${s.url}\`` })),
       rewritten: []
     };
   const texts = new Map(saved.map((s) => [s.id, run.path(s.file)]));
-  const stated = unstatedIndicators(iocs, (id) => texts.has(id) ? readFileSync25(texts.get(id), "utf8") : void 0);
+  const stated = unstatedIndicators(iocs, (id) => texts.has(id) ? readFileSync27(texts.get(id), "utf8") : void 0);
   return stated.problems.length ? { problems: stated.problems, rewritten: [] } : { iocs, problems, rewritten: stated.rewritten };
 }
 var EXACT = /* @__PURE__ */ new Set(["branch", "pr_title", "commit_message", "actor"]);
@@ -21814,7 +23493,7 @@ Next: read each source, then write ${run.path("iocs.json")} (start from ${run.pa
       let raw;
       if (file)
         try {
-          raw = JSON.parse(readFileSync25(file, "utf8"));
+          raw = JSON.parse(readFileSync27(file, "utf8"));
         } catch (e) {
           throw new UsageError(`${file}: not valid JSON (${e.message})`);
         }
@@ -21924,7 +23603,7 @@ ${run.path("REMEDIATION.md")}`
       const file = a.positional[0];
       if (!file) throw new UsageError("check needs the answer file: ultraguard check <answer.md> --out <run>");
       const run = needRun(a, { mustExist: true });
-      const problems = checkAnswer(run, readFileSync25(file, "utf8"));
+      const problems = checkAnswer(run, readFileSync27(file, "utf8"));
       if (json3) out(toJson({ ok: problems.length === 0, problems }));
       else
         out(
@@ -22058,25 +23737,25 @@ function writeReport(run) {
   return r;
 }
 async function main(argv) {
-  let parsed;
+  let parsed3;
   try {
-    parsed = parseArgs(argv, SPEC);
+    parsed3 = parseArgs(argv, SPEC);
   } catch (e) {
     complain(`${e.message}
 Run \`ultraguard --help\`.`);
     return EXIT_USAGE;
   }
-  if (parsed.kind === "help") {
+  if (parsed3.kind === "help") {
     print(HELP);
     return EXIT_OK;
   }
-  if (parsed.kind === "version") {
+  if (parsed3.kind === "version") {
     print(VERSION);
     return EXIT_OK;
   }
-  masked = !PUBLIC_OUTPUT.has(parsed.command);
+  masked = !PUBLIC_OUTPUT.has(parsed3.command);
   try {
-    return await dispatch(parsed);
+    return await dispatch(parsed3);
   } catch (e) {
     if (e instanceof UsageError) {
       complain(e.message);
