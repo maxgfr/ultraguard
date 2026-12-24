@@ -41,6 +41,8 @@ export interface FixStep {
   to: string;
   relation: Relation;
   majorBump: boolean;
+  /** The known vulnerabilities of `to` itself, when no known version is without one. Absent: `to` was not compared with the feeds. */
+  vulnerabilities?: string[];
   /** The CVE and GHSA ids the upgrade closes. */
   closes: string[];
   /** The command to run in the lockfile's folder, or the edit to make, in words. */
@@ -81,6 +83,14 @@ const PER_VERSION = new Set<Manager>(["npm", "pnpm", "yarn-berry", "cargo"]);
 const REL_ORDER: Relation[] = ["direct", "dev", "transitive", "unknown"];
 const bestRel = (a: Relation, b: Relation) => (REL_ORDER.indexOf(a) <= REL_ORDER.indexOf(b) ? a : b);
 const isDirect = (r: Relation) => r === "direct" || r === "dev";
+
+/** What is known against the version a step upgrades to, in words. */
+export function targetNote(s: Pick<FixStep, "name" | "to" | "vulnerabilities">): string | undefined {
+  if (!s.vulnerabilities) return `${s.name} ${s.to} was not compared with the advisory feeds: it may have a known vulnerability itself`;
+  if (!s.vulnerabilities.length) return undefined;
+  const ids = s.vulnerabilities;
+  return `no known version of ${s.name} is without a known vulnerability: ${s.to} still has ${ids.slice(0, 4).join(", ")}${ids.length > 4 ? ` and ${ids.length - 4} more` : ""}`;
+}
 
 /** The command (or edit) for one package in one lockfile, plus what to run at the end. */
 function commandFor(
@@ -180,7 +190,8 @@ export function planFixes(r: RankedVulns, opts: { project?: string } = {}): Proj
         const from = [...new Set(list.map((i) => i.version))].sort(compareDependencyVersions);
         const head = list[0] as RankedItem;
         const majorBump = from.some((v) => isBreaking(v, to));
-        const base = { name: head.name, ecosystem: head.ecosystem, from, to, relation, majorBump };
+        const { fixVulnerabilities: vulnerabilities } = list.find((i) => i.fix === to) as RankedItem;
+        const base = { name: head.name, ecosystem: head.ecosystem, from, to, relation, majorBump, vulnerabilities };
         const c = commandFor(manager, base, file);
         if (c.finally) fin.add(c.finally);
         return {
@@ -189,7 +200,14 @@ export function planFixes(r: RankedVulns, opts: { project?: string } = {}): Proj
           closes: [...new Set(list.flatMap((i) => (i.cves.length ? i.cves : i.ghsas)))],
           command: c.command,
           edit: c.edit,
-          note: [majorBump ? `major upgrade from ${from.join(", ")}: read the changelog` : undefined, c.note].filter(Boolean).join("; ") || undefined,
+          note:
+            [
+              vulnerabilities?.length ? targetNote(base) : undefined,
+              majorBump ? `major upgrade from ${from.join(", ")}: read the changelog` : undefined,
+              c.note,
+            ]
+              .filter(Boolean)
+              .join("; ") || undefined,
         };
       };
       for (const list of groups.values()) {
@@ -241,9 +259,15 @@ export function renderFixes(plans: ProjectPlan[], r: RankedVulns): string {
     "",
     "`fixes` runs none of these commands. Once the user asks to fix a project: `ultraguard fix --out <run> --project <path>` shows what it would do, and `--apply` runs them in a new worktree and branch, re-checks the lockfiles, runs the tests and commits there (never pushes).",
     "",
-    `Closes the P0-P2 vulnerabilities (P0 in CISA KEV, P1 EPSS >= 10% or critical, P2 high) with the smallest version that fixes every advisory. ${r.counts.P0} P0, ${r.counts.P1} P1, ${r.counts.P2} P2, ${r.counts.P3} P3 on this machine.`,
+    `Closes the P0-P2 vulnerabilities (P0 in CISA KEV, P1 EPSS >= 10% or critical, P2 high) with the smallest version that fixes every advisory and has no known vulnerability itself. ${r.counts.P0} P0, ${r.counts.P1} P1, ${r.counts.P2} P2, ${r.counts.P3} P3 on this machine.`,
     "",
   ];
+  const unknown = [...new Set(plans.flatMap((p) => p.lockfiles.flatMap((l) => l.steps.filter((s) => !s.vulnerabilities).map((s) => `${s.name} ${s.to}`))))];
+  if (unknown.length)
+    out.push(
+      `**Not compared with the advisory feeds**, so they may have a known vulnerability themselves: ${unknown.slice(0, 10).join(", ")}${unknown.length > 10 ? ` and ${unknown.length - 10} more` : ""}. Run scan deps again.`,
+      "",
+    );
   if (!plans.length) out.push("No project of yours locks a vulnerable package version.", "");
   for (const p of plans) {
     const steps = p.lockfiles.reduce((n, l) => n + l.steps.length, 0);

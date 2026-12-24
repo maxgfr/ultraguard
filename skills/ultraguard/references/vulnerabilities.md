@@ -98,6 +98,11 @@ and api.first.org answer.
 run) and writes `<run>/FIXES.md`. Per lockfile of each own project, it takes,
 for each locked version, the smallest version that closes every advisory with
 a fix, and says when that leaves the major line (for 0.x, the minor line).
+`scan deps` compares that version with the feeds too: when it has a known
+vulnerability itself, the plan goes on to the smallest version the advisories
+name that has none. When there is no such version, the plan says so and names
+what is left. A version that was not compared (no feeds, an older run, a
+project that is not the user's own) is listed as such: tell the user.
 
 | Lockfile | Direct dependency | Transitive |
 |---|---|---|

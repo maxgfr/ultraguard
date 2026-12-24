@@ -3,7 +3,7 @@
 // src/cli.ts
 import { existsSync as existsSync24, readFileSync as readFileSync27, realpathSync as realpathSync9, statSync as statSync18 } from "fs";
 import { homedir as homedir8 } from "os";
-import { join as join32, resolve as resolve7 } from "path";
+import { join as join33, resolve as resolve7 } from "path";
 import { pathToFileURL } from "url";
 
 // src/check.ts
@@ -16415,11 +16415,12 @@ function walk(roots, opts = {}) {
 // src/scan/deps.ts
 var FEED_STALE_DAYS = 1;
 var feedStale = (mtime, now) => now.getTime() - (typeof mtime === "number" ? mtime : Date.parse(mtime)) > FEED_STALE_DAYS * 864e5;
+var FEED_ECOSYSTEMS = [...(/FEED_ECOSYSTEM_MAP=\(([\s\S]*?)\n\)/.exec(PACKAGE_CHECKER_SCRIPT)?.[1] ?? "").matchAll(/"([a-z]+)\|/g)].map(
+  (m) => m[1]
+);
 var feedDir = (state) => join19(state, "package-checker", "data");
 var FEED_FILES = (() => {
-  const map = /FEED_ECOSYSTEM_MAP=\(([\s\S]*?)\n\)/.exec(PACKAGE_CHECKER_SCRIPT)?.[1] ?? "";
-  const types = [...map.matchAll(/"([a-z]+)\|/g)].map((m) => m[1]);
-  return (types.length ? types : ["npm"]).flatMap((t) => ["ghsa", "osv"].map((k) => t === "npm" ? `${k}.purl` : `${k}-${t}.purl`));
+  return (FEED_ECOSYSTEMS.length ? FEED_ECOSYSTEMS : ["npm"]).flatMap((t) => ["ghsa", "osv"].map((k) => t === "npm" ? `${k}.purl` : `${k}-${t}.purl`));
 })();
 function feedFetchedAt(file) {
   let head2 = "";
@@ -16515,14 +16516,25 @@ function defaultChecker(runner2, workDir, opts = {}) {
   const have2 = opts.dataDir ? localFeeds(opts.dataDir) : void 0;
   const feeds = opts.dataDir && have2 ? ["--data-dir", opts.dataDir, ...have2.missing.length ? [] : ["--max-feed-age", "0"]] : [];
   let n = 0;
-  return async (dir) => {
+  return async (dir, sbom) => {
     const out2 = join19(workDir, `package-checker-${++n}.json`);
     rmSync8(out2, { force: true });
     const res = await runner2(
       "bash",
       // package-checker's default prune stays on (it keeps virtualenvs' site-packages out of a project's run): the
       // lockfiles ultraguard's walk found under a pruned folder (Pods, .nuxt, site-packages) are staged on their own.
-      [script, dir, "--default-source-ghsa-osv", "--only-lockfiles", "--no-config", "--no-runtime-check", ...feeds, "--export-json", out2],
+      [
+        script,
+        dir,
+        "--default-source-ghsa-osv",
+        "--only-lockfiles",
+        "--no-config",
+        "--no-runtime-check",
+        ...feeds,
+        ...sbom ? ["--sbom", sbom] : [],
+        "--export-json",
+        out2
+      ],
       {
         timeoutMs: CHECK_TIMEOUT_MIN * 6e4,
         cwd: workDir
@@ -17570,6 +17582,7 @@ function isBreaking(from2, to) {
   if (a[0] !== b[0]) return true;
   return a[0] === 0 && (a[1] ?? 0) !== (b[1] ?? 0);
 }
+var versionKey = (v) => `${v.ecosystem}|${v.name}|${v.version}`;
 function pickFix(current2, fixes) {
   const above = fixes.filter((f) => f && compareDependencyVersions(f, current2) > 0);
   return above.sort(compareDependencyVersions).pop();
@@ -17789,7 +17802,8 @@ function rankVulnerabilities(vulns, input = {}) {
       const e = input.epss?.get(c);
       if (e && (!epss || e.epss > epss.score)) epss = { cve: c, score: e.epss, percentile: e.percentile };
     }
-    const fix = pickFix(
+    const compared = input.fixes?.get(versionKey(v));
+    const fix = compared ? compared.fix : pickFix(
       v.version,
       advisories.map((a) => a.fix ?? "")
     );
@@ -17805,6 +17819,7 @@ function rankVulnerabilities(vulns, input = {}) {
       severity,
       relation: relationOf(declared.get(v.file), v.ecosystem, v.name),
       fix,
+      fixVulnerabilities: fix ? compared?.vulnerabilities : void 0,
       majorBump: fix ? isBreaking(v.version, fix) : void 0,
       cves,
       ghsas,
@@ -17832,6 +17847,7 @@ function rankVulnerabilities(vulns, input = {}) {
   return { generatedAt: (input.now ?? /* @__PURE__ */ new Date()).toISOString(), feeds: input.feeds ?? {}, counts: total, packages: vulns.length, projects: list };
 }
 var pct = (x) => `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`;
+var stillVulnerable = (i) => i.fixVulnerabilities?.length ? " (vulnerable too: no version without a known vulnerability)" : "";
 function itemLabel(i) {
   const why = [
     i.kev[0]?.cve ?? i.epss?.cve ?? i.cves[0] ?? i.ghsas[0],
@@ -17840,7 +17856,7 @@ function itemLabel(i) {
     i.epss && i.epss.score >= 0.01 ? `EPSS ${pct(i.epss.score)}` : void 0,
     i.relation === "dev" ? "dev-only" : i.relation === "transitive" ? "transitive" : void 0
   ].filter(Boolean);
-  return `${i.name} ${i.version} -> ${i.fix ?? "no fix yet"}${i.majorBump ? " (major upgrade)" : ""} (${why.join(", ")})`;
+  return `${i.name} ${i.version} -> ${i.fix ?? "no fix yet"}${i.majorBump ? " (major upgrade)" : ""}${stillVulnerable(i)} (${why.join(", ")})`;
 }
 var KIND_LABEL = {
   own: "your project",
@@ -17909,7 +17925,7 @@ function renderVulnSection(r, home, top = 10) {
     for (const i of p.items.slice(0, top)) {
       const lock = relative2(p.root, i.file) || basename8(i.file);
       out2.push(
-        `- **${i.tier}** ${tick(`${i.name}@${i.version}`)} -> ${i.fix ? tick(i.fix) : "no fix yet"}${i.majorBump ? " (major upgrade)" : ""}: ${i.severity}${i.relation !== "unknown" ? `, ${i.relation === "dev" ? "dev-only (lower risk)" : i.relation}` : ""}${i.kev.length ? `, CISA KEV since ${i.kev[0]?.dateAdded}` : ""}${i.epss ? `, EPSS ${pct(i.epss.score)}` : ""} (${[...i.cves, ...i.ghsas].slice(0, 3).join(", ") || "no id"}; ${lock})`
+        `- **${i.tier}** ${tick(`${i.name}@${i.version}`)} -> ${i.fix ? tick(i.fix) : "no fix yet"}${i.majorBump ? " (major upgrade)" : ""}${stillVulnerable(i)}: ${i.severity}${i.relation !== "unknown" ? `, ${i.relation === "dev" ? "dev-only (lower risk)" : i.relation}` : ""}${i.kev.length ? `, CISA KEV since ${i.kev[0]?.dateAdded}` : ""}${i.epss ? `, EPSS ${pct(i.epss.score)}` : ""} (${[...i.cves, ...i.ghsas].slice(0, 3).join(", ") || "no id"}; ${lock})`
       );
     }
     const rest = p.items.slice(top);
@@ -17962,6 +17978,12 @@ var PER_VERSION = /* @__PURE__ */ new Set(["npm", "pnpm", "yarn-berry", "cargo"]
 var REL_ORDER = ["direct", "dev", "transitive", "unknown"];
 var bestRel = (a, b) => REL_ORDER.indexOf(a) <= REL_ORDER.indexOf(b) ? a : b;
 var isDirect = (r) => r === "direct" || r === "dev";
+function targetNote(s) {
+  if (!s.vulnerabilities) return `${s.name} ${s.to} was not compared with the advisory feeds: it may have a known vulnerability itself`;
+  if (!s.vulnerabilities.length) return void 0;
+  const ids = s.vulnerabilities;
+  return `no known version of ${s.name} is without a known vulnerability: ${s.to} still has ${ids.slice(0, 4).join(", ")}${ids.length > 4 ? ` and ${ids.length - 4} more` : ""}`;
+}
 function commandFor(m, s, lockfile) {
   const dir = dirname5(lockfile);
   const direct = isDirect(s.relation);
@@ -18034,7 +18056,8 @@ function planFixes(r, opts = {}) {
         const from2 = [...new Set(list.map((i) => i.version))].sort(compareDependencyVersions);
         const head2 = list[0];
         const majorBump = from2.some((v) => isBreaking(v, to));
-        const base3 = { name: head2.name, ecosystem: head2.ecosystem, from: from2, to, relation, majorBump };
+        const { fixVulnerabilities: vulnerabilities } = list.find((i) => i.fix === to);
+        const base3 = { name: head2.name, ecosystem: head2.ecosystem, from: from2, to, relation, majorBump, vulnerabilities };
         const c = commandFor(manager, base3, file);
         if (c.finally) fin.add(c.finally);
         return {
@@ -18043,7 +18066,11 @@ function planFixes(r, opts = {}) {
           closes: [...new Set(list.flatMap((i) => i.cves.length ? i.cves : i.ghsas))],
           command: c.command,
           edit: c.edit,
-          note: [majorBump ? `major upgrade from ${from2.join(", ")}: read the changelog` : void 0, c.note].filter(Boolean).join("; ") || void 0
+          note: [
+            vulnerabilities?.length ? targetNote(base3) : void 0,
+            majorBump ? `major upgrade from ${from2.join(", ")}: read the changelog` : void 0,
+            c.note
+          ].filter(Boolean).join("; ") || void 0
         };
       };
       for (const list of groups.values()) {
@@ -18087,9 +18114,15 @@ function renderFixes(plans, r) {
     "",
     "`fixes` runs none of these commands. Once the user asks to fix a project: `ultraguard fix --out <run> --project <path>` shows what it would do, and `--apply` runs them in a new worktree and branch, re-checks the lockfiles, runs the tests and commits there (never pushes).",
     "",
-    `Closes the P0-P2 vulnerabilities (P0 in CISA KEV, P1 EPSS >= 10% or critical, P2 high) with the smallest version that fixes every advisory. ${r.counts.P0} P0, ${r.counts.P1} P1, ${r.counts.P2} P2, ${r.counts.P3} P3 on this machine.`,
+    `Closes the P0-P2 vulnerabilities (P0 in CISA KEV, P1 EPSS >= 10% or critical, P2 high) with the smallest version that fixes every advisory and has no known vulnerability itself. ${r.counts.P0} P0, ${r.counts.P1} P1, ${r.counts.P2} P2, ${r.counts.P3} P3 on this machine.`,
     ""
   ];
+  const unknown = [...new Set(plans.flatMap((p) => p.lockfiles.flatMap((l) => l.steps.filter((s) => !s.vulnerabilities).map((s) => `${s.name} ${s.to}`))))];
+  if (unknown.length)
+    out2.push(
+      `**Not compared with the advisory feeds**, so they may have a known vulnerability themselves: ${unknown.slice(0, 10).join(", ")}${unknown.length > 10 ? ` and ${unknown.length - 10} more` : ""}. Run scan deps again.`,
+      ""
+    );
   if (!plans.length) out2.push("No project of yours locks a vulnerable package version.", "");
   for (const p of plans) {
     const steps = p.lockfiles.reduce((n, l) => n + l.steps.length, 0);
@@ -18347,6 +18380,11 @@ async function prepare(ranked, opts, deps) {
   const worktree = join24(deps.state, "fixes", `${basename10(repo)}-${now.minute}`);
   if (existsSync20(worktree))
     throw new UsageError(`fix refused: ${worktree} already exists: wait a minute, or remove it (git -C ${shellPath(repo)} worktree remove ${shellPath(worktree)})`);
+  for (const { steps } of lockfiles)
+    for (const s of steps) {
+      const note = targetNote(s);
+      if (note) notes.push(note);
+    }
   const inWt = (p) => join24(worktree, relative4(real(repo), real(p)));
   const actions = [];
   const expected = /* @__PURE__ */ new Set();
@@ -22696,6 +22734,58 @@ function statusOf(carrier, s) {
 }
 
 // src/scan/vulns.ts
+import { mkdirSync as mkdirSync13, mkdtempSync as mkdtempSync5, rmSync as rmSync9, writeFileSync as writeFileSync10 } from "fs";
+import { tmpdir as tmpdir7 } from "os";
+import { join as join31 } from "path";
+async function vulnerableAmong(versions, checker2, dir) {
+  const sbom = join31(dir, "upgrades.cdx.json");
+  const purl = (v) => `pkg:${v.ecosystem}/${(v.ecosystem === "maven" ? v.name.replace(":", "/") : v.name).split("/").map(encodeURIComponent).join("/")}@${encodeURIComponent(v.version)}`;
+  const components = versions.map((v) => ({ type: "library", name: v.name, version: v.version, purl: purl(v) }));
+  writeFileSync10(sbom, JSON.stringify({ bomFormat: "CycloneDX", specVersion: "1.5", version: 1, components }));
+  const empty = join31(dir, "empty");
+  mkdirSync13(empty, { recursive: true });
+  const r = await checker2(empty, sbom);
+  if (!r.ok) return { error: r.error ?? "package-checker failed" };
+  if (r.warnings?.length) return { error: r.warnings.join("; ") };
+  return new Map(r.vulnerabilities.map((v) => [versionKey(v), v]));
+}
+async function compareFixes(backlog, checker2, dir) {
+  const fixes = /* @__PURE__ */ new Map();
+  const fixedIn = (v) => v.advisories.map((a) => a.fix ?? "");
+  const targets = /* @__PURE__ */ new Map();
+  for (const v of backlog) {
+    const smallest = pickFix(v.version, fixedIn(v));
+    if (smallest && FEED_ECOSYSTEMS.includes(v.ecosystem)) targets.set(versionKey(v), { of: v, smallest, versions: /* @__PURE__ */ new Map([[smallest, void 0]]) });
+  }
+  let first = true;
+  while (targets.size) {
+    const pending2 = [...targets.values()].flatMap((t) => [...t.versions].filter(([, found2]) => found2 === void 0).map(([version]) => ({ ...t.of, version })));
+    if (!pending2.length) break;
+    const found = await vulnerableAmong(first ? [...[...targets.values()].map((t) => t.of), ...pending2] : pending2, checker2, dir);
+    if ("error" in found) return { fixes: /* @__PURE__ */ new Map(), error: found.error };
+    for (const [key, t] of targets) {
+      if (first && !found.has(key)) {
+        targets.delete(key);
+        continue;
+      }
+      for (const [version, known] of [...t.versions]) {
+        if (known !== void 0) continue;
+        const vulnerable = found.get(versionKey({ ...t.of, version }));
+        t.versions.set(version, vulnerable ?? null);
+        for (const next of vulnerable ? fixedIn(vulnerable) : [])
+          if (next && compareDependencyVersions(next, t.smallest) > 0 && !t.versions.has(next)) t.versions.set(next, void 0);
+      }
+    }
+    first = false;
+  }
+  for (const [key, t] of targets) {
+    const versions = [...t.versions].sort(([a], [b]) => compareDependencyVersions(a, b));
+    const best = versions.find(([, v]) => !v) ?? versions.find(([, v]) => !v?.advisories.some((a) => a.id?.startsWith("MAL-")));
+    const ids = (best?.[1]?.advisories ?? []).map((a) => a.cve || a.ghsa || a.id || "?");
+    fixes.set(key, { fix: best?.[0], vulnerabilities: [...new Set(ids)] });
+  }
+  return { fixes };
+}
 async function assessVulnerabilities(backlog, run, deps) {
   const gaps = [];
   const now = deps.now ?? /* @__PURE__ */ new Date();
@@ -22724,7 +22814,7 @@ async function assessVulnerabilities(backlog, run, deps) {
       why: `api.first.org could not be read: ${epss.error}`,
       fix: "re-run scan deps when online"
     });
-  const ranked = rankVulnerabilities(backlog, {
+  const input = {
     kev: kevMap,
     epss: epss?.data,
     home: deps.home,
@@ -22734,7 +22824,34 @@ async function assessVulnerabilities(backlog, run, deps) {
       kev: kev?.data ? { fetchedAt: kev.fetchedAt, catalogVersion: kev.data.catalogVersion, stale: kev.stale } : void 0,
       epss: epss ? { fetchedAt: epss.fetchedAt, stale: epss.stale } : void 0
     }
-  });
+  };
+  let ranked = rankVulnerabilities(backlog, input);
+  const planned = new Set(ranked.projects.filter((p) => p.kind === "own").flatMap((p) => p.items.filter((i) => i.fix).map(versionKey)));
+  if (planned.size) {
+    const dataDir = feedDir(deps.state);
+    let error;
+    if (!localFeeds(dataDir)) error = "there is no local copy of the advisory feeds";
+    else {
+      const parent = run ? join31(run.dir, "package-checker") : tmpdir7();
+      mkdirSync13(parent, { recursive: true });
+      const dir = mkdtempSync5(join31(parent, "upgrades-"));
+      const r = await compareFixes(
+        backlog.filter((v) => planned.has(versionKey(v))),
+        defaultChecker(deps.runner, dir, { dataDir }),
+        dir
+      );
+      rmSync9(dir, { recursive: true, force: true });
+      error = r.error;
+      if (r.fixes.size) ranked = rankVulnerabilities(backlog, { ...input, fixes: r.fixes });
+    }
+    if (error)
+      gaps.push({
+        surface: "deps",
+        what: "whether the versions to upgrade to have known vulnerabilities themselves",
+        why: `they could not be compared with the advisory feeds: ${error}`,
+        fix: "ultraguard rules update, then re-run scan deps"
+      });
+  }
   const findings = vulnFindings(ranked, run?.dir);
   const stats = { ...Object.fromEntries(Object.entries(ranked.counts).map(([t, n]) => [`vuln${t}`, n])) };
   if (deps.software) {
@@ -22869,17 +22986,17 @@ async function scanNpmPublishes(iocs, opts) {
 var VERSION = "1.9.10";
 
 // src/watch.ts
-import { mkdirSync as mkdirSync13 } from "fs";
+import { mkdirSync as mkdirSync14 } from "fs";
 import { homedir as homedir7 } from "os";
-import { join as join31 } from "path";
+import { join as join32 } from "path";
 var MAX_ATTEMPTS = 3;
 var EXIT_ALERT = 10;
 var EXIT_INCOMPLETE = 20;
 function stateDir(flag) {
-  return flag ?? env("HOME") ?? join31(homedir7(), ".ultraguard");
+  return flag ?? env("HOME") ?? join32(homedir7(), ".ultraguard");
 }
 function loadState(dir) {
-  mkdirSync13(dir, { recursive: true });
+  mkdirSync14(dir, { recursive: true });
   const store = new Run(dir);
   return { store, state: store.read("state.json", { handled: [], campaigns: [], alerted: [] }) };
 }
@@ -23228,7 +23345,7 @@ var feedGet = defaultFeedGet;
 function setFeedGet(g) {
   feedGet = g;
 }
-var defaultSoftwareScan = (ctx) => scanSoftware({ ...ctx, platform: process.platform, appsDirs: ["/Applications", join32(homedir8(), "Applications")] });
+var defaultSoftwareScan = (ctx) => scanSoftware({ ...ctx, platform: process.platform, appsDirs: ["/Applications", join33(homedir8(), "Applications")] });
 var softwareScan = defaultSoftwareScan;
 function setSoftwareScan(s) {
   softwareScan = s;

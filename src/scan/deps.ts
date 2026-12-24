@@ -64,8 +64,12 @@ export interface CheckerSource {
 /**
  * Runs package-checker on one directory; answers its JSON report, or why it could not.
  * `warnings` are what made a finished run incomplete (a feed it could not load, a file it could not read).
+ * With `sbom`, it also checks the components of that CycloneDX file.
  */
-export type Checker = (dir: string) => Promise<{ ok: boolean; vulnerabilities: CheckerVuln[]; error?: string; warnings?: string[]; sources?: CheckerSource[] }>;
+export type Checker = (
+  dir: string,
+  sbom?: string,
+) => Promise<{ ok: boolean; vulnerabilities: CheckerVuln[]; error?: string; warnings?: string[]; sources?: CheckerSource[] }>;
 
 /** Older than this (24 hours, not whole days), the advisory feeds in the state folder are refreshed before scan deps. */
 export const FEED_STALE_DAYS = 1;
@@ -73,6 +77,11 @@ export const FEED_STALE_DAYS = 1;
 /** A feed last written at `mtime` (ms or ISO date) is stale: older than FEED_STALE_DAYS, to the millisecond. */
 export const feedStale = (mtime: number | string, now: Date): boolean =>
   now.getTime() - (typeof mtime === "number" ? mtime : Date.parse(mtime)) > FEED_STALE_DAYS * 86_400_000;
+
+/** The ecosystems package-checker has feeds for, by their package URL type (read from its FEED_ECOSYSTEM_MAP). */
+export const FEED_ECOSYSTEMS: string[] = [...(/FEED_ECOSYSTEM_MAP=\(([\s\S]*?)\n\)/.exec(PACKAGE_CHECKER_SCRIPT)?.[1] ?? "").matchAll(/"([a-z]+)\|/g)].map(
+  (m) => m[1] as string,
+);
 
 /** Where ultraguard keeps package-checker's advisory feeds, refreshed by `rules update` and scan deps. */
 export const feedDir = (state: string): string => join(state, "package-checker", "data");
@@ -82,9 +91,7 @@ export const feedDir = (state: string): string => join(state, "package-checker",
  * downloads (read from its FEED_ECOSYSTEM_MAP; the runtime feed is not read, --no-runtime-check).
  */
 export const FEED_FILES: string[] = (() => {
-  const map = /FEED_ECOSYSTEM_MAP=\(([\s\S]*?)\n\)/.exec(PACKAGE_CHECKER_SCRIPT)?.[1] ?? "";
-  const types = [...map.matchAll(/"([a-z]+)\|/g)].map((m) => m[1] as string);
-  return (types.length ? types : ["npm"]).flatMap((t) => ["ghsa", "osv"].map((k) => (t === "npm" ? `${k}.purl` : `${k}-${t}.purl`)));
+  return (FEED_ECOSYSTEMS.length ? FEED_ECOSYSTEMS : ["npm"]).flatMap((t) => ["ghsa", "osv"].map((k) => (t === "npm" ? `${k}.purl` : `${k}-${t}.purl`)));
 })();
 
 /**
@@ -226,7 +233,7 @@ export function defaultChecker(runner: Runner, workDir: string, opts: { dataDir?
   const have = opts.dataDir ? localFeeds(opts.dataDir) : undefined;
   const feeds = opts.dataDir && have ? ["--data-dir", opts.dataDir, ...(have.missing.length ? [] : ["--max-feed-age", "0"])] : [];
   let n = 0;
-  return async (dir) => {
+  return async (dir, sbom) => {
     const out = join(workDir, `package-checker-${++n}.json`);
     // A report left by an earlier scan in this run must never pass for this one's.
     rmSync(out, { force: true });
@@ -235,7 +242,18 @@ export function defaultChecker(runner: Runner, workDir: string, opts: { dataDir?
       "bash",
       // package-checker's default prune stays on (it keeps virtualenvs' site-packages out of a project's run): the
       // lockfiles ultraguard's walk found under a pruned folder (Pods, .nuxt, site-packages) are staged on their own.
-      [script, dir, "--default-source-ghsa-osv", "--only-lockfiles", "--no-config", "--no-runtime-check", ...feeds, "--export-json", out],
+      [
+        script,
+        dir,
+        "--default-source-ghsa-osv",
+        "--only-lockfiles",
+        "--no-config",
+        "--no-runtime-check",
+        ...feeds,
+        ...(sbom ? ["--sbom", sbom] : []),
+        "--export-json",
+        out,
+      ],
       {
         timeoutMs: CHECK_TIMEOUT_MIN * 60_000,
         cwd: workDir,

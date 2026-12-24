@@ -53,6 +53,8 @@ export interface RankedItem {
   relation: Relation;
   /** The smallest version that closes every advisory with a fix, when there is one. */
   fix?: string;
+  /** The known vulnerabilities `fix` has itself, when no known version is without one. Empty: it has none. Absent: not compared. */
+  fixVulnerabilities?: string[];
   /** The fix leaves the current major (or 0.x minor) line: read the changelog. */
   majorBump?: boolean;
   cves: string[];
@@ -150,6 +152,16 @@ export function isBreaking(from: string, to: string): boolean {
   const b = splitVersion(to).main;
   if (a[0] !== b[0]) return true;
   return a[0] === 0 && (a[1] ?? 0) !== (b[1] ?? 0);
+}
+
+/** One locked version, whatever project locks it. */
+export const versionKey = (v: { ecosystem: string; name: string; version: string }): string => `${v.ecosystem}|${v.name}|${v.version}`;
+
+/** What the advisory feeds say of the versions a package can be upgraded to. */
+export interface ComparedFix {
+  /** The smallest one with no known vulnerability, else the smallest that closes the advisories. None when all are malicious. */
+  fix?: string;
+  vulnerabilities: string[];
 }
 
 /** The smallest version that closes every advisory that has a fix: the highest per-advisory fix above the current version. */
@@ -403,6 +415,8 @@ export interface RankInput {
   roots?: string[];
   now?: Date;
   feeds?: RankedVulns["feeds"];
+  /** By versionKey: the upgrades compared with the advisory feeds. */
+  fixes?: Map<string, ComparedFix>;
 }
 
 /** Every CVE the advisories name, for the EPSS query. */
@@ -451,10 +465,13 @@ export function rankVulnerabilities(vulns: CheckerVuln[], input: RankInput = {})
       const e = input.epss?.get(c);
       if (e && (!epss || e.epss > epss.score)) epss = { cve: c, score: e.epss, percentile: e.percentile };
     }
-    const fix = pickFix(
-      v.version,
-      advisories.map((a) => a.fix ?? ""),
-    );
+    const compared = input.fixes?.get(versionKey(v));
+    const fix = compared
+      ? compared.fix
+      : pickFix(
+          v.version,
+          advisories.map((a) => a.fix ?? ""),
+        );
     const unfixed = advisories.filter((a) => !a.fix).map((a) => a.cve || a.ghsa || a.id || "?");
     const severity = (
       v.severity ||
@@ -471,6 +488,7 @@ export function rankVulnerabilities(vulns: CheckerVuln[], input: RankInput = {})
       severity,
       relation: relationOf(declared.get(v.file), v.ecosystem, v.name),
       fix,
+      fixVulnerabilities: fix ? compared?.vulnerabilities : undefined,
       majorBump: fix ? isBreaking(v.version, fix) : undefined,
       cves,
       ghsas,
@@ -503,6 +521,8 @@ export function rankVulnerabilities(vulns: CheckerVuln[], input: RankInput = {})
 
 const pct = (x: number) => `${(x * 100).toFixed(x < 0.01 ? 2 : 1)}%`;
 
+const stillVulnerable = (i: RankedItem) => (i.fixVulnerabilities?.length ? " (vulnerable too: no version without a known vulnerability)" : "");
+
 /** "handlebars 4.7.9 -> 4.7.10 (CVE-2026-1, critical, KEV 2026-11-10, EPSS 61%)" */
 export function itemLabel(i: RankedItem): string {
   const why = [
@@ -512,7 +532,7 @@ export function itemLabel(i: RankedItem): string {
     i.epss && i.epss.score >= 0.01 ? `EPSS ${pct(i.epss.score)}` : undefined,
     i.relation === "dev" ? "dev-only" : i.relation === "transitive" ? "transitive" : undefined,
   ].filter(Boolean);
-  return `${i.name} ${i.version} -> ${i.fix ?? "no fix yet"}${i.majorBump ? " (major upgrade)" : ""} (${why.join(", ")})`;
+  return `${i.name} ${i.version} -> ${i.fix ?? "no fix yet"}${i.majorBump ? " (major upgrade)" : ""}${stillVulnerable(i)} (${why.join(", ")})`;
 }
 
 export const KIND_LABEL: Record<ProjectKind, string> = {
@@ -597,7 +617,7 @@ export function renderVulnSection(r: RankedVulns, home?: string, top = 10): stri
     for (const i of p.items.slice(0, top)) {
       const lock = relative(p.root, i.file) || basename(i.file);
       out.push(
-        `- **${i.tier}** ${tick(`${i.name}@${i.version}`)} -> ${i.fix ? tick(i.fix) : "no fix yet"}${i.majorBump ? " (major upgrade)" : ""}: ${i.severity}${i.relation !== "unknown" ? `, ${i.relation === "dev" ? "dev-only (lower risk)" : i.relation}` : ""}${i.kev.length ? `, CISA KEV since ${i.kev[0]?.dateAdded}` : ""}${i.epss ? `, EPSS ${pct(i.epss.score)}` : ""} (${[...i.cves, ...i.ghsas].slice(0, 3).join(", ") || "no id"}; ${lock})`,
+        `- **${i.tier}** ${tick(`${i.name}@${i.version}`)} -> ${i.fix ? tick(i.fix) : "no fix yet"}${i.majorBump ? " (major upgrade)" : ""}${stillVulnerable(i)}: ${i.severity}${i.relation !== "unknown" ? `, ${i.relation === "dev" ? "dev-only (lower risk)" : i.relation}` : ""}${i.kev.length ? `, CISA KEV since ${i.kev[0]?.dateAdded}` : ""}${i.epss ? `, EPSS ${pct(i.epss.score)}` : ""} (${[...i.cves, ...i.ghsas].slice(0, 3).join(", ") || "no id"}; ${lock})`,
       );
     }
     const rest = p.items.slice(top);

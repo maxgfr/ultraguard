@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { UsageError } from "./engine.js";
-import { type FixStep, type LockfilePlan, type Manager, type ProjectPlan, planFixes } from "./fixes.js";
+import { type FixStep, type LockfilePlan, type Manager, type ProjectPlan, planFixes, targetNote } from "./fixes.js";
 import type { Run } from "./run.js";
 import { type Runner, shellPath as sh } from "./runner.js";
 import { type Checker, defaultChecker, feedDir } from "./scan/deps.js";
@@ -345,6 +345,12 @@ async function prepare(ranked: RankedVulns, opts: FixOptions, deps: FixDeps): Pr
   const worktree = join(deps.state, "fixes", `${basename(repo)}-${now.minute}`);
   if (existsSync(worktree))
     throw new UsageError(`fix refused: ${worktree} already exists: wait a minute, or remove it (git -C ${sh(repo)} worktree remove ${sh(worktree)})`);
+
+  for (const { steps } of lockfiles)
+    for (const s of steps) {
+      const note = targetNote(s);
+      if (note) notes.push(note);
+    }
 
   const inWt = (p: string) => join(worktree, relative(real(repo), real(p)));
   const actions: FixAction[] = [];
