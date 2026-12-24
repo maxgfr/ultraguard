@@ -18063,7 +18063,8 @@ function planFixes(r, opts = {}) {
         return {
           ...base3,
           tier: list.map((i) => i.tier).sort((a, b) => TIERS.indexOf(a) - TIERS.indexOf(b))[0],
-          closes: [...new Set(list.flatMap((i) => i.cves.length ? i.cves : i.ghsas))],
+          // Not the advisories no version fixes: they are listed apart, as unfixed.
+          closes: [...new Set(list.flatMap((i) => (i.cves.length ? i.cves : i.ghsas).filter((id) => !i.unfixed.includes(id))))],
           command: c.command,
           edit: c.edit,
           note: [
@@ -18100,7 +18101,7 @@ function planFixes(r, opts = {}) {
         manager,
         steps,
         finally: [...fin],
-        unfixed: wanted.filter((i) => !i.fix).map((i) => ({ tier: i.tier, name: i.name, version: i.version, ids: i.unfixed.length ? i.unfixed : [...i.cves, ...i.ghsas] })),
+        unfixed: wanted.filter((i) => !i.fix || i.unfixed.length).map((i) => ({ tier: i.tier, name: i.name, version: i.version, ids: i.unfixed.length ? i.unfixed : [...i.cves, ...i.ghsas] })),
         p3: items.length - wanted.length
       });
     }
@@ -18521,6 +18522,9 @@ ${r.stderr}`);
   const project = ranked.projects.find((p) => p.root === plan.root);
   const adv = (lockfile, name, version, ids) => ids.map((id) => ({ lockfile, name, version, id }));
   const target = record.steps.flatMap((s) => s.closes.map((id) => ({ lockfile: rel(s.lockfile), name: s.name, version: s.from.join(", "), id })));
+  const unfixed = record.steps.flatMap(
+    (s) => (project?.items ?? []).filter((i) => i.file === s.lockfile && i.name === s.name && s.from.includes(i.version)).flatMap((i) => adv(rel(i.file), i.name, i.version, i.unfixed))
+  );
   const before = new Set(
     (project?.items ?? []).flatMap((i) => adv(rel(i.file), i.name, i.version, [...i.cves, ...i.ghsas])).map((x) => `${x.lockfile}|${x.name}|${x.id}`)
   );
@@ -18535,7 +18539,7 @@ ${r.stderr}`);
     record.recheck = {
       ok: true,
       closed: target.filter((t) => !afterKeys.has(`${t.lockfile}|${t.name}|${t.id}`)),
-      remaining: after.filter((x) => target.some((t) => t.lockfile === x.lockfile && t.name === x.name && t.id === x.id)),
+      remaining: after.filter((x) => [...target, ...unfixed].some((t) => t.lockfile === x.lockfile && t.name === x.name && t.id === x.id)),
       introduced: after.filter((x) => {
         const k = `${x.lockfile}|${x.name}|${x.id}`;
         if (before.has(k) || seen.has(k)) return false;

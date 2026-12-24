@@ -298,6 +298,43 @@ describe("fix", () => {
     expect(existsSync(p.run.path("fix-app.json"))).toBe(true);
   });
 
+  it("does not say it closes an advisory that has no fixed version", async () => {
+    const p = repo();
+    const ranked = rankVulnerabilities(
+      [
+        {
+          name: "tar",
+          version: "7.5.9",
+          file: p.lock,
+          ecosystem: "npm",
+          severity: "critical",
+          advisories: [{ cve: "CVE-2026-1001", fix: "7.5.21" }, { cve: "CVE-2026-1003" }],
+        },
+      ],
+      { home: p.home, kev: new Map() },
+    );
+    const plans = planFixes(ranked);
+    expect(plans[0]?.lockfiles[0]?.steps[0]?.closes).toEqual(["CVE-2026-1001"]);
+    const md = renderFixes(plans, ranked);
+    expect(md).toContain("tar 7.5.9: no fixed version yet (CVE-2026-1003)");
+    // Applied: the one left open still counts as remaining.
+    const left: Checker = async (dir) => ({
+      ok: true,
+      vulnerabilities: [
+        { name: "tar", version: "7.5.21", file: join(dir, "pnpm-lock.yaml"), ecosystem: "npm", severity: "critical", advisories: [{ cve: "CVE-2026-1003" }] },
+      ],
+    });
+    const r = await fixProject(ranked, { project: p.root, apply: true, tiers: TIERS, test: false }, p.run, {
+      runner: fakes(),
+      state: p.state,
+      checker: left,
+      now: NOW,
+    });
+    expect(r.recheck?.closed.map((x) => x.id)).toEqual(["CVE-2026-1001"]);
+    expect(r.recheck?.remaining.map((x) => x.id)).toEqual(["CVE-2026-1003"]);
+    expect(r.exitCode).toBe(1);
+  });
+
   it("keeps the worktree in the state folder when --state is relative", async () => {
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);

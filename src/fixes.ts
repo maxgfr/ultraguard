@@ -63,7 +63,7 @@ export interface LockfilePlan {
   steps: FixStep[];
   /** What to run once every edit is made (an install after overrides). */
   finally: string[];
-  /** P0-P2 items no fixed version closes yet. */
+  /** P0-P2 items with an advisory no fixed version closes yet, and those advisories. */
   unfixed: { tier: Tier; name: string; version: string; ids: string[] }[];
   /** P3 items left out of the plan. */
   p3: number;
@@ -197,7 +197,8 @@ export function planFixes(r: RankedVulns, opts: { project?: string } = {}): Proj
         return {
           ...base,
           tier: list.map((i) => i.tier).sort((a, b) => TIERS.indexOf(a) - TIERS.indexOf(b))[0] as Tier,
-          closes: [...new Set(list.flatMap((i) => (i.cves.length ? i.cves : i.ghsas)))],
+          // Not the advisories no version fixes: they are listed apart, as unfixed.
+          closes: [...new Set(list.flatMap((i) => (i.cves.length ? i.cves : i.ghsas).filter((id) => !i.unfixed.includes(id))))],
           command: c.command,
           edit: c.edit,
           note:
@@ -241,7 +242,7 @@ export function planFixes(r: RankedVulns, opts: { project?: string } = {}): Proj
         steps,
         finally: [...fin],
         unfixed: wanted
-          .filter((i) => !i.fix)
+          .filter((i) => !i.fix || i.unfixed.length)
           .map((i) => ({ tier: i.tier, name: i.name, version: i.version, ids: i.unfixed.length ? i.unfixed : [...i.cves, ...i.ghsas] })),
         p3: items.length - wanted.length,
       });
