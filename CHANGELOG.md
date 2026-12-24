@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.9.12](https://github.com/maxgfr/ultraguard/compare/v1.9.11...v1.9.12) (2026-12-24)
+
+### Bug Fixes
+
+* **agents:** keep every suspicious hook of one event ([c9285a4](https://github.com/maxgfr/ultraguard/commit/c9285a4cee48e5dc4b94daf2bbff17cc4ca7c7e4))
+* **agents:** match the package npx -p and uvx --from install ([b5499ac](https://github.com/maxgfr/ultraguard/commit/b5499acaaa1727708614046e9b901a3b38966a0e))
+* **agents:** read the version uvx pins with @ or after extras ([41d6114](https://github.com/maxgfr/ultraguard/commit/41d6114621fb8242877fb1aa1a61449cae235493))
+* **deps:** name the Python environments that could not be read ([d1af0a5](https://github.com/maxgfr/ultraguard/commit/d1af0a520361a76dfb29202cbbe8958065740bc6))
+* **deps:** never recommend an upgrade already known to be malicious ([f080441](https://github.com/maxgfr/ultraguard/commit/f080441a373d6d1ddfbe6d0e4515adc1d3cd94f4))
+* **deps:** read "===" pins and the other names of a requirements file ([05281d5](https://github.com/maxgfr/ultraguard/commit/05281d52fdc3d98c44eb768cd5107b9ac943b702))
+* **engine:** update shared engines and maintenance tool ([5dd144f](https://github.com/maxgfr/ultraguard/commit/5dd144f8185294ebd3e751eb9d8d569b5734399b))
+* **fix:** do not say an upgrade closes an advisory no version fixes ([a0d106c](https://github.com/maxgfr/ultraguard/commit/a0d106c0e340a54b3b1e8e454f8e8561714a2502))
+* **fixes:** do not downgrade a direct dependency for an old nested copy ([1c28ebd](https://github.com/maxgfr/ultraguard/commit/1c28ebd0c34c90eda76b0c3ca9eeab18789201a9))
+* **fix:** pin only the requirement that is named ([05ef2a9](https://github.com/maxgfr/ultraguard/commit/05ef2a9333d51cb7fb304e69eff5dff5e3d1895e))
+* **fix:** report an advisory without a CVE that the upgrade leaves open ([db4a314](https://github.com/maxgfr/ultraguard/commit/db4a314bb2ff818fdf594d97c6af65b8e480d706))
+* **ioc:** end a campaign window at the time it gives ([676d0f0](https://github.com/maxgfr/ultraguard/commit/676d0f0df0eae3346669879fda79461bbeb7db19))
+* read a relative --state from the folder it is given in ([d3ccfb5](https://github.com/maxgfr/ultraguard/commit/d3ccfb530edbd3b5b59058beb663f4f162783b61))
+* **run:** do not read clean after a re-scan that was interrupted ([7859d21](https://github.com/maxgfr/ultraguard/commit/7859d211a42496b42dd8bf4430b114b8f0955125))
+* **watch:** keep the sources of a run whose alert could not be sent ([2b53a32](https://github.com/maxgfr/ultraguard/commit/2b53a325697d26316fe59e3e2bf46bc956df9e90))
+* **watch:** keep what another run recorded in the same state folder ([59e4950](https://github.com/maxgfr/ultraguard/commit/59e4950493a9173e94048a06b6febeb66c469f73))
+
 ## [1.9.11](https://github.com/maxgfr/ultraguard/compare/v1.9.10...v1.9.11) (2026-12-24)
 
 ### Bug Fixes
