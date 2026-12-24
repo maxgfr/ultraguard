@@ -20797,8 +20797,8 @@ function launcherPackage(command2, args = [], depth = 0) {
     const m2 = /^(@[^/@]+\/[^@]+|[^@]+)(?:@(.+))?$/.exec(spec);
     return m2 ? { ecosystem: eco, name: m2[1], version: m2[2] && /^\d/.test(m2[2]) ? m2[2] : void 0 } : void 0;
   }
-  const m = /^([A-Za-z0-9_.-]+)(?:==(.+))?/.exec(spec);
-  return m ? { ecosystem: eco, name: m[1], version: m[2] } : void 0;
+  const m = /^([A-Za-z0-9_.-]+)(?:\[[^\]]*\])?(?:==(.+)|@(\d.*))?/.exec(spec);
+  return m ? { ecosystem: eco, name: m[1], version: m[2] ?? m[3] } : void 0;
 }
 function configCommands(j) {
   const out2 = [];

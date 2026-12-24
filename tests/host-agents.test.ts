@@ -167,4 +167,10 @@ describe("instruction files (machine-26, machine-27, cov-10)", () => {
     const pkg = M.pkg;
     expect(titles(scanAgents(home, [], { content: [], pkg })).some((x) => x.startsWith('compromised: MCP server "s"'))).toBe(true);
   });
+
+  it("reads the version uvx pins with @ or after extras", () => {
+    expect(launcherPackage("uvx", ["evil-tools@2.0"])).toEqual({ ecosystem: "pypi", name: "evil-tools", version: "2.0" });
+    expect(launcherPackage("uvx", ["evil-tools[cli]==2.0"])).toEqual({ ecosystem: "pypi", name: "evil-tools", version: "2.0" });
+    expect(launcherPackage("uvx", ["evil-tools@latest"])).toEqual({ ecosystem: "pypi", name: "evil-tools", version: undefined });
+  });
 });

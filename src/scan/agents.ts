@@ -211,8 +211,8 @@ export function launcherPackage(command: string | undefined, args: string[] = []
     const m = /^(@[^/@]+\/[^@]+|[^@]+)(?:@(.+))?$/.exec(spec);
     return m ? { ecosystem: eco, name: m[1] as string, version: m[2] && /^\d/.test(m[2]) ? m[2] : undefined } : undefined;
   }
-  const m = /^([A-Za-z0-9_.-]+)(?:==(.+))?/.exec(spec);
-  return m ? { ecosystem: eco, name: m[1] as string, version: m[2] } : undefined;
+  const m = /^([A-Za-z0-9_.-]+)(?:\[[^\]]*\])?(?:==(.+)|@(\d.*))?/.exec(spec);
+  return m ? { ecosystem: eco, name: m[1] as string, version: m[2] ?? m[3] } : undefined;
 }
 
 /** Every command an agent config runs on its own: hooks, status line, API key helpers. */
