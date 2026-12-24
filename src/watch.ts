@@ -6,7 +6,7 @@
 //                  alerted before, so a daily run is quiet until something changes.
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { env } from "./engine.js";
 import { type Fetcher, intel, safeCanonical, type WebHit } from "./intel.js";
 import { Run } from "./run.js";
@@ -30,8 +30,9 @@ export const MAX_ATTEMPTS = 3;
 export const EXIT_ALERT = 10;
 export const EXIT_INCOMPLETE = 20;
 
+/** Absolute: git and package-checker run in other folders, where a relative one would mean another place. */
 export function stateDir(flag?: string): string {
-  return flag ?? env("HOME") ?? join(homedir(), ".ultraguard");
+  return resolve(flag ?? env("HOME") ?? join(homedir(), ".ultraguard"));
 }
 
 function loadState(dir: string): { store: Run; state: WatchState } {

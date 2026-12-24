@@ -2,7 +2,7 @@
 // git is real but hermetic (a temp repository, no global or system config); every other command is a fake.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { main, setRunner } from "../src/cli.js";
 import { detectTest, editJson, editLine, editWorkspaceOverrides, fixProject, renderFix, splitCommand } from "../src/fix.js";
@@ -296,6 +296,22 @@ describe("fix", () => {
     // Applied, but the tests fail: exit 1, and the record is written.
     expect(await main(["fix", "--out", p.run.dir, "--project", p.root, "--state", p.state, "--apply"])).toBe(1);
     expect(existsSync(p.run.path("fix-app.json"))).toBe(true);
+  });
+
+  it("keeps the worktree in the state folder when --state is relative", async () => {
+    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+    const p = repo();
+    p.run.write("vulnerabilities.json", p.ranked);
+    setRunner(fakes());
+    const cwd = process.cwd();
+    process.chdir(dirname(p.state));
+    try {
+      await main(["fix", "--out", p.run.dir, "--project", p.root, "--state", basename(p.state), "--no-test", "--apply"]);
+    } finally {
+      process.chdir(cwd);
+    }
+    expect(git(p.root, "worktree", "list", "--porcelain")).toContain(`worktree ${join(realpathSync(p.state), "fixes")}/app-`);
   });
 });
 

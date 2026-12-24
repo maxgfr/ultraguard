@@ -3,7 +3,7 @@
 // src/cli.ts
 import { existsSync as existsSync24, readFileSync as readFileSync27, realpathSync as realpathSync9, statSync as statSync18 } from "fs";
 import { homedir as homedir8 } from "os";
-import { join as join33, resolve as resolve7 } from "path";
+import { join as join33, resolve as resolve8 } from "path";
 import { pathToFileURL } from "url";
 
 // src/check.ts
@@ -22997,12 +22997,12 @@ var VERSION = "1.9.11";
 // src/watch.ts
 import { mkdirSync as mkdirSync14 } from "fs";
 import { homedir as homedir7 } from "os";
-import { join as join32 } from "path";
+import { join as join32, resolve as resolve7 } from "path";
 var MAX_ATTEMPTS = 3;
 var EXIT_ALERT = 10;
 var EXIT_INCOMPLETE = 20;
 function stateDir(flag) {
-  return flag ?? env("HOME") ?? join32(homedir7(), ".ultraguard");
+  return resolve7(flag ?? env("HOME") ?? join32(homedir7(), ".ultraguard"));
 }
 function loadState(dir) {
   mkdirSync14(dir, { recursive: true });
@@ -23376,7 +23376,7 @@ function complain(text) {
 function needRun(a, opts = {}) {
   const dir = argValue(a, "out");
   if (!dir) throw new UsageError(`${a.command} needs --out <run>: one directory per investigation, shared by every command`);
-  if (opts.mustExist && !existsSync24(resolve7(dir)))
+  if (opts.mustExist && !existsSync24(resolve8(dir)))
     throw new UsageError(`no run at ${dir}: check the --out path (a run is created by search, intel or watch plan)`);
   return new Run(dir);
 }
@@ -23430,7 +23430,7 @@ var GITHUB_TYPES = /* @__PURE__ */ new Set([
   "actor"
 ]);
 function rootsOf(a) {
-  const roots = argList(a, "roots").map((r) => resolve7(r.replace(/^~(?=$|\/)/, homedir8())));
+  const roots = argList(a, "roots").map((r) => resolve8(r.replace(/^~(?=$|\/)/, homedir8())));
   for (const r of roots) {
     let dir = false;
     try {
@@ -23813,7 +23813,7 @@ ${problems.map((p) => `  ${p.line ? `line ${p.line}: ` : ""}[${p.rule}] ${p.mess
       const run = needRun(a, { mustExist: true });
       const ranked = await rankedOf(a, run, run);
       const flag = argValue(a, "project");
-      const project = flag ? resolve7(flag.replace(/^~(?=$|\/)/, homedir8())) : void 0;
+      const project = flag ? resolve8(flag.replace(/^~(?=$|\/)/, homedir8())) : void 0;
       const plans = planFixes(ranked, { project });
       if (project && !plans.length)
         throw new UsageError(`--project: no vulnerable lockfile under ${project} in this run (see ${run.path("vulnerabilities.json")})`);
@@ -23834,7 +23834,7 @@ ${run.path("FIXES.md")}`);
       const r = await fixProject(
         ranked,
         {
-          project: resolve7(flag.replace(/^~(?=$|\/)/, homedir8())),
+          project: resolve8(flag.replace(/^~(?=$|\/)/, homedir8())),
           apply,
           tiers: tiers.length ? tiers : ["P0", "P1", "P2"],
           test: !argBool(a, "no-test")
