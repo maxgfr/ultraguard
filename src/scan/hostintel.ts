@@ -7,7 +7,7 @@
 // by content: the only thing read inside them is whether a token key exists.
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { Matcher } from "../ioc.js";
 import type { Runner } from "../runner.js";
 import type { Finding } from "../types.js";
@@ -585,6 +585,70 @@ function gitHost(url: string): string | undefined {
   return (/^[a-z+]+:\/\/(?:[^@/]+@)?([^/:]+)/i.exec(url)?.[1] ?? /^(?:[^@/]+@)?([^/:]+):/.exec(url)?.[1])?.toLowerCase();
 }
 const FORGES = new Set(["github.com", "gitlab.com", "bitbucket.org"]);
+/** Where the forges answer SSH on the HTTPS port. */
+const FORGES_SSH = new Set(["ssh.github.com", "altssh.gitlab.com", "altssh.bitbucket.org"]);
+
+/** A name with `*` and `?` in it, as ~/.ssh/config writes them. */
+const wildcard = (p: string) =>
+  new RegExp(
+    `^${p
+      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*/g, ".*")
+      .replace(/\?/g, ".")}$`,
+    "i",
+  );
+
+/** The file, or those of its folder when its name has a wildcard (`Include config.d/*`). */
+function wildcardFiles(path: string): string[] {
+  if (!/[*?]/.test(path)) return [path];
+  try {
+    const name = wildcard(basename(path));
+    return readdirSync(dirname(path))
+      .filter((f) => name.test(f))
+      .sort()
+      .map((f) => join(dirname(path), f));
+  } catch {
+    return [];
+  }
+}
+
+/** The value that ~/.ssh/config and the files it includes give an option for a host: ssh keeps the first one it reads. */
+function sshOption(path: string, home: string, host: string, option: string, depth = 0): string | undefined {
+  let applies = true;
+  for (const raw of (readSmall(path) ?? "").split("\n")) {
+    const kv = /^\s*(\w+)(?:\s*=\s*|\s+)(.+?)\s*$/.exec(raw);
+    if (!kv) continue;
+    const key = (kv[1] as string).toLowerCase();
+    const words = [...(kv[2] as string).matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? (m[2] as string));
+    if (key === "host") {
+      const matches = (p: string) => wildcard(p).test(host);
+      applies = words.some((w) => !w.startsWith("!") && matches(w)) && !words.some((w) => w.startsWith("!") && matches(w.slice(1)));
+    } else if (key === "match") {
+      // What it depends on is not evaluated: a command is taken into account, a name is not
+      applies = option === "proxycommand" || (words.length === 1 && words[0]?.toLowerCase() === "all");
+    } else if (!applies) continue;
+    else if (key === option) return words[0];
+    else if (key === "include" && depth < 2)
+      for (const w of words) {
+        const file = w.replace(/^~(?=\/)/, home);
+        for (const included of wildcardFiles(file.startsWith("/") ? file : join(home, ".ssh", file))) {
+          const found = sshOption(included, home, host, option, depth + 1);
+          if (found) return found;
+        }
+      }
+  }
+  return undefined;
+}
+
+/** The host git connects to for a remote URL. Over SSH its host can be an alias, such as one for each GitHub account. */
+function connectedHost(url: string, home: string): string | undefined {
+  const host = gitHost(url);
+  if (!host || (/^[a-z+]+:\/\//i.test(url) && !/^(git\+)?ssh:/i.test(url))) return host;
+  const config = join(home, ".ssh/config");
+  // A command of its own can connect anywhere, whatever the name says.
+  if (sshOption(config, home, host, "proxycommand")) return host;
+  return sshOption(config, home, host, "hostname")?.toLowerCase() ?? host;
+}
 /** Credential helpers that the forges' own CLIs and git's packages install. */
 const KNOWN_HELPER =
   /^!?\s*(\S*\/)?(gh|glab) auth git-credential\b|^!?\s*aws\s+codecommit\s+credential-helper\b|git-credential-(manager|osxkeychain|libsecret|wincred)|^(osxkeychain|store|cache|manager|manager-core|libsecret|wincred)(\s|$)/;
@@ -664,9 +728,10 @@ export function configFindings(home: string, reviewSinceMs: number, nowMs = Date
     } else if ((e.section === "core" && (e.key === "pager" || e.key === "editor")) || (e.section === "diff" && e.key === "external") || e.section === "alias") {
       if (risky(e.value)) flag(`${name} runs ${e.value.slice(0, 120)}`);
     } else if (e.section === "url" && e.key === "insteadof") {
-      const to = gitHost(e.sub ?? "");
+      const to = connectedHost(e.sub ?? "", home);
       const from = gitHost(e.value);
-      if (from && FORGES.has(from) && to !== from && !(to && FORGES.has(to))) flag(`git sends ${e.value} to ${e.sub} instead (url.insteadOf)`);
+      if (from && FORGES.has(from) && to !== from && !(to && (FORGES.has(to) || FORGES_SSH.has(to))))
+        flag(`git sends ${e.value} to ${e.sub} instead (url.insteadOf)`);
     } else if (e.section === "http" && e.key === "sslverify" && /^(false|no|off|0)$/i.test(e.value))
       flag("git does not verify TLS certificates (http.sslVerify = false)");
     else if (e.section === "http" && e.key === "proxy" && e.value) flag(`git sends its traffic through ${e.value} (http.proxy)`);

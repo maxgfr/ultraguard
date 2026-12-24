@@ -14379,7 +14379,7 @@ function batches(items, size = BATCH) {
 // src/scan/hostintel.ts
 import { createHash as createHash7 } from "crypto";
 import { closeSync as closeSync4, existsSync as existsSync14, openSync as openSync4, readdirSync as readdirSync10, readFileSync as readFileSync16, readSync as readSync2, statSync as statSync9 } from "fs";
-import { basename, join as join14 } from "path";
+import { basename, dirname, join as join14 } from "path";
 var hit = (rule, s) => typeof rule === "function" ? rule(s) : rule.test(s);
 var from = (s, re) => {
   const i = s.search(re);
@@ -14773,6 +14773,52 @@ function gitHost(url) {
   return (/^[a-z+]+:\/\/(?:[^@/]+@)?([^/:]+)/i.exec(url)?.[1] ?? /^(?:[^@/]+@)?([^/:]+):/.exec(url)?.[1])?.toLowerCase();
 }
 var FORGES = /* @__PURE__ */ new Set(["github.com", "gitlab.com", "bitbucket.org"]);
+var FORGES_SSH = /* @__PURE__ */ new Set(["ssh.github.com", "altssh.gitlab.com", "altssh.bitbucket.org"]);
+var wildcard = (p) => new RegExp(
+  `^${p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`,
+  "i"
+);
+function wildcardFiles(path) {
+  if (!/[*?]/.test(path)) return [path];
+  try {
+    const name = wildcard(basename(path));
+    return readdirSync10(dirname(path)).filter((f) => name.test(f)).sort().map((f) => join14(dirname(path), f));
+  } catch {
+    return [];
+  }
+}
+function sshOption(path, home, host, option, depth = 0) {
+  let applies = true;
+  for (const raw of (readSmall(path) ?? "").split("\n")) {
+    const kv = /^\s*(\w+)(?:\s*=\s*|\s+)(.+?)\s*$/.exec(raw);
+    if (!kv) continue;
+    const key = kv[1].toLowerCase();
+    const words = [...kv[2].matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
+    if (key === "host") {
+      const matches = (p) => wildcard(p).test(host);
+      applies = words.some((w) => !w.startsWith("!") && matches(w)) && !words.some((w) => w.startsWith("!") && matches(w.slice(1)));
+    } else if (key === "match") {
+      applies = option === "proxycommand" || words.length === 1 && words[0]?.toLowerCase() === "all";
+    } else if (!applies) continue;
+    else if (key === option) return words[0];
+    else if (key === "include" && depth < 2)
+      for (const w of words) {
+        const file = w.replace(/^~(?=\/)/, home);
+        for (const included of wildcardFiles(file.startsWith("/") ? file : join14(home, ".ssh", file))) {
+          const found = sshOption(included, home, host, option, depth + 1);
+          if (found) return found;
+        }
+      }
+  }
+  return void 0;
+}
+function connectedHost(url, home) {
+  const host = gitHost(url);
+  if (!host || /^[a-z+]+:\/\//i.test(url) && !/^(git\+)?ssh:/i.test(url)) return host;
+  const config = join14(home, ".ssh/config");
+  if (sshOption(config, home, host, "proxycommand")) return host;
+  return sshOption(config, home, host, "hostname")?.toLowerCase() ?? host;
+}
 var KNOWN_HELPER = /^!?\s*(\S*\/)?(gh|glab) auth git-credential\b|^!?\s*aws\s+codecommit\s+credential-helper\b|git-credential-(manager|osxkeychain|libsecret|wincred)|^(osxkeychain|store|cache|manager|manager-core|libsecret|wincred)(\s|$)/;
 function configFindings(home, reviewSinceMs, nowMs = Date.now()) {
   const out2 = [];
@@ -14844,9 +14890,10 @@ function configFindings(home, reviewSinceMs, nowMs = Date.now()) {
     } else if (e.section === "core" && (e.key === "pager" || e.key === "editor") || e.section === "diff" && e.key === "external" || e.section === "alias") {
       if (risky(e.value)) flag(`${name} runs ${e.value.slice(0, 120)}`);
     } else if (e.section === "url" && e.key === "insteadof") {
-      const to = gitHost(e.sub ?? "");
+      const to = connectedHost(e.sub ?? "", home);
       const from2 = gitHost(e.value);
-      if (from2 && FORGES.has(from2) && to !== from2 && !(to && FORGES.has(to))) flag(`git sends ${e.value} to ${e.sub} instead (url.insteadOf)`);
+      if (from2 && FORGES.has(from2) && to !== from2 && !(to && (FORGES.has(to) || FORGES_SSH.has(to))))
+        flag(`git sends ${e.value} to ${e.sub} instead (url.insteadOf)`);
     } else if (e.section === "http" && e.key === "sslverify" && /^(false|no|off|0)$/i.test(e.value))
       flag("git does not verify TLS certificates (http.sslVerify = false)");
     else if (e.section === "http" && e.key === "proxy" && e.value) flag(`git sends its traffic through ${e.value} (http.proxy)`);
@@ -15947,7 +15994,7 @@ import {
   statSync as statSync12
 } from "fs";
 import { tmpdir as tmpdir5 } from "os";
-import { basename as basename6, dirname, isAbsolute as isAbsolute3, join as join19, relative, resolve as resolve2, sep as sep3 } from "path";
+import { basename as basename6, dirname as dirname2, isAbsolute as isAbsolute3, join as join19, relative, resolve as resolve2, sep as sep3 } from "path";
 
 // src/runner.ts
 var defaultRunner = (cmd, args, opts) => shAsync(cmd, args, { timeoutMs: opts?.timeoutMs ?? 6e4, cwd: opts?.cwd });
@@ -16423,7 +16470,7 @@ function localFeeds(dir, now = /* @__PURE__ */ new Date()) {
 function feedSummary(feeds) {
   const loaded = feeds.filter((f) => f.status === "loaded");
   const local2 = loaded.filter((f) => f.origin_type === "local" && f.origin);
-  const dirs = [...new Set(local2.map((f) => dirname(f.origin)))];
+  const dirs = [...new Set(local2.map((f) => dirname2(f.origin)))];
   const oldest = local2.reduce((o, f) => (f.age_days ?? 0) >= (o?.age_days ?? -1) ? f : o, void 0);
   const parts = [
     `${loaded.length} loaded, ${loaded.reduce((n, f) => n + (f.entries ?? 0), 0)} entries`,
@@ -16514,7 +16561,7 @@ var realOr = (p) => {
 };
 var rootOf = (d, roots) => roots.filter((r) => d === r || d.startsWith(r.endsWith(sep3) ? r : r + sep3)).sort((a, b) => b.length - a.length)[0];
 function rootLevelLockfiles(lockfiles, roots) {
-  return lockfiles.filter((f) => rootOf(dirname(f), roots) === dirname(f));
+  return lockfiles.filter((f) => rootOf(dirname2(f), roots) === dirname2(f));
 }
 var CHECKER_IGNORED = [
   "vendor",
@@ -16522,7 +16569,7 @@ var CHECKER_IGNORED = [
 ];
 function ignoredByChecker(lockfiles, roots) {
   return lockfiles.filter((f) => {
-    const d = dirname(f);
+    const d = dirname2(f);
     const root = rootOf(d, roots);
     const rel = `/${(root ? relative(root, d) : d).split(sep3).filter(Boolean).join("/")}/`;
     return CHECKER_IGNORED.some((p) => rel.includes(`/${p}/`));
@@ -16531,7 +16578,7 @@ function ignoredByChecker(lockfiles, roots) {
 function checkerGroups(lockfiles, roots) {
   const groups = /* @__PURE__ */ new Set();
   for (const f of lockfiles) {
-    const d = dirname(f);
+    const d = dirname2(f);
     const root = rootOf(d, roots);
     if (!root) {
       groups.add(d);
@@ -16600,20 +16647,20 @@ async function scanDeps(iocs, tree, run, opts = {}) {
   }
   result.stats.lockfiles = lockfiles;
   if (advisoryOnly.size) result.stats.advisoryOnlyLockfiles = advisoryOnly.size;
-  const lockDirs = new Set([...lockfilePaths, ...advisoryOnly].map((p) => dirname(p)));
+  const lockDirs = new Set([...lockfilePaths, ...advisoryOnly].map((p) => dirname2(p)));
   const under = (dirs, d) => {
-    for (let x = d; ; x = dirname(x)) {
+    for (let x = d; ; x = dirname2(x)) {
       if (dirs.has(x)) return true;
-      if (dirname(x) === x) return false;
+      if (dirname2(x) === x) return false;
     }
   };
-  const dirsOf = (files, m) => new Set([...files].filter((p) => ecosystemOf(p) === ecosystemOf(m)).map((p) => dirname(p)));
-  const orphans = manifests.filter((m) => !under(dirsOf(lockfilePaths, m), dirname(m)));
+  const dirsOf = (files, m) => new Set([...files].filter((p) => ecosystemOf(p) === ecosystemOf(m)).map((p) => dirname2(p)));
+  const orphans = manifests.filter((m) => !under(dirsOf(lockfilePaths, m), dirname2(m)));
   if (pkgs.length && orphans.length) {
     let unread2 = 0;
     const ranged = [];
     for (const m of orphans) {
-      const advisoryLocked = under(dirsOf(advisoryOnly, m), dirname(m));
+      const advisoryLocked = under(dirsOf(advisoryOnly, m), dirname2(m));
       if (basename6(m) !== "package.json") {
         if (!advisoryLocked) unread2++;
         continue;
@@ -16656,7 +16703,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
       fix: "check those projects' locked versions by hand (`bun bun.lockb` prints a bun.lockb as a yarn.lock)"
     });
   if (pkgs.length) {
-    const projects = [...lockDirs, ...manifests.map((m) => dirname(m)), ...tree.gitDirs];
+    const projects = [...lockDirs, ...manifests.map((m) => dirname2(m)), ...tree.gitDirs];
     const globals = opts.globalDirs ?? (opts.home ? globalInstallDirs(opts.home) : void 0);
     const inst = installedPackages(projects, globals);
     result.stats.installedPackages = inst.packages.length;
@@ -16806,7 +16853,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
         return f.date && !Number.isNaN(Date.parse(f.date)) ? feedStale(f.date, now) : f.age_days > FEED_STALE_DAYS;
       });
       if (feedAge !== void 0 && stale.length) {
-        const dirs = [...new Set(stale.map((f) => dirname(f.origin)))];
+        const dirs = [...new Set(stale.map((f) => dirname2(f.origin)))];
         gaps.push({
           surface: "deps",
           what: `advisories newer than ${feedAge} days (feeds read from ${dirs.join(", ")})`,
@@ -17473,15 +17520,15 @@ function formatDoctor(lines) {
 
 // src/fix.ts
 import { existsSync as existsSync20, mkdirSync as mkdirSync11, readFileSync as readFileSync22, realpathSync as realpathSync6, writeFileSync as writeFileSync9 } from "fs";
-import { basename as basename10, dirname as dirname5, join as join24, relative as relative4, sep as sep5 } from "path";
+import { basename as basename10, dirname as dirname6, join as join24, relative as relative4, sep as sep5 } from "path";
 
 // src/fixes.ts
 import { existsSync as existsSync19, readFileSync as readFileSync21 } from "fs";
-import { basename as basename9, dirname as dirname4, join as join23, relative as relative3 } from "path";
+import { basename as basename9, dirname as dirname5, join as join23, relative as relative3 } from "path";
 
 // src/vulns.ts
 import { existsSync as existsSync18, readFileSync as readFileSync20, statSync as statSync14 } from "fs";
-import { basename as basename8, dirname as dirname2, join as join22, relative as relative2, resolve as resolve3, sep as sep4 } from "path";
+import { basename as basename8, dirname as dirname4, join as join22, relative as relative2, resolve as resolve3, sep as sep4 } from "path";
 var TIERS = ["P0", "P1", "P2", "P3"];
 var EPSS_P1 = 0.1;
 var FIXTURE_SEGMENTS = /* @__PURE__ */ new Set(["test-fixtures", "test_fixtures", "fixtures", "__fixtures__", "testdata", "test-data", "test_data"]);
@@ -17530,7 +17577,7 @@ function pickFix(current2, fixes) {
 var TOOL_SEGMENTS = /* @__PURE__ */ new Set([".tmp", "Caches", ".cache"]);
 var VENDORED_SEGMENTS = /* @__PURE__ */ new Set(["node_modules", "site-packages", "dist-packages", ".venv", "venv", ".tox", ".pnpm-store", "bower_components", "vendor"]);
 function projectOf(lockfile, home, cache = /* @__PURE__ */ new Map(), roots = []) {
-  const dir = dirname2(resolve3(lockfile));
+  const dir = dirname4(resolve3(lockfile));
   const hit3 = cache.get(dir);
   if (hit3) return hit3;
   const info = classify(dir, home, roots);
@@ -17541,7 +17588,7 @@ function gitRoot(dir, stop) {
   let d = dir;
   for (let i = 0; i < 40; i++) {
     if (existsSync18(join22(d, ".git"))) return d;
-    const up = dirname2(d);
+    const up = dirname4(d);
     if (up === d || d === stop) return void 0;
     d = up;
   }
@@ -17654,7 +17701,7 @@ function fromTomlTables(m, text, tables, norm2 = (n) => n) {
 }
 function declaredDeps(lockfile) {
   const m = /* @__PURE__ */ new Map();
-  const dir = dirname2(lockfile);
+  const dir = dirname4(lockfile);
   const name = basename8(lockfile);
   const json3 = (p) => {
     const t = readText(p);
@@ -17916,7 +17963,7 @@ var REL_ORDER = ["direct", "dev", "transitive", "unknown"];
 var bestRel = (a, b) => REL_ORDER.indexOf(a) <= REL_ORDER.indexOf(b) ? a : b;
 var isDirect = (r) => r === "direct" || r === "dev";
 function commandFor(m, s, lockfile) {
-  const dir = dirname4(lockfile);
+  const dir = dirname5(lockfile);
   const direct = isDirect(s.relation);
   const dev = s.relation === "dev";
   const from2 = s.from[0];
@@ -18022,7 +18069,7 @@ function planFixes(r, opts = {}) {
       steps.sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
       lockfiles.push({
         lockfile: file,
-        dir: dirname4(file),
+        dir: dirname5(file),
         manager,
         steps,
         finally: [...fin],
@@ -18264,7 +18311,7 @@ async function prepare(ranked, opts, deps) {
   const dirs = await git(["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"], repo);
   const [gitDir, commonDir] = dirs.stdout.trim().split("\n");
   if (dirs.ok && gitDir && commonDir && real(gitDir) !== real(commonDir))
-    throw new UsageError(`fix refused: ${repo} is a linked git worktree: fix the main checkout (${dirname5(real(commonDir))})`);
+    throw new UsageError(`fix refused: ${repo} is a linked git worktree: fix the main checkout (${dirname6(real(commonDir))})`);
   const bins = /* @__PURE__ */ new Set();
   for (const { plan: l } of lockfiles) {
     const b = BIN[l.manager];
@@ -18397,7 +18444,7 @@ async function fixProject(ranked, opts, run, deps) {
   if (!opts.apply) return record;
   const { runner: runner2 } = deps;
   const git = (args) => runner2("git", ["-C", record.worktree, ...args], { timeoutMs: GIT_TIMEOUT_MS });
-  mkdirSync11(dirname5(record.worktree), { recursive: true });
+  mkdirSync11(dirname6(record.worktree), { recursive: true });
   const add3 = await runner2("git", ["-C", record.repo, "worktree", "add", "-b", record.branch, record.worktree, record.base.commit], {
     timeoutMs: 5 * 6e4
   });
@@ -20361,7 +20408,7 @@ async function scanGithub(iocs, runner2, opts = {}) {
 import { createHash as createHash8 } from "crypto";
 import { closeSync as closeSync9, existsSync as existsSync22, lstatSync as lstatSync9, openSync as openSync9, readdirSync as readdirSync18, readFileSync as readFileSync26, readSync as readSync7, realpathSync as realpathSync8, statSync as statSync17 } from "fs";
 import { homedir as homedir6, platform, tmpdir as tmpdir6 } from "os";
-import { basename as basename14, dirname as dirname7, join as join29 } from "path";
+import { basename as basename14, dirname as dirname8, join as join29 } from "path";
 
 // src/scan/macos-login.ts
 function parseLoginItems(text) {
@@ -20549,7 +20596,7 @@ function browserPermissions(extensions) {
 
 // src/scan/agents.ts
 import { closeSync as closeSync7, existsSync as existsSync21, openSync as openSync7, readdirSync as readdirSync15, readFileSync as readFileSync25, readSync as readSync5, statSync as statSync16 } from "fs";
-import { basename as basename11, dirname as dirname6, join as join26, resolve as resolve6 } from "path";
+import { basename as basename11, dirname as dirname7, join as join26, resolve as resolve6 } from "path";
 var MAX = 2 * 1024 * 1024;
 var MAX_CONFIG = 64 * 1024 * 1024;
 function readJson4(p, max = MAX) {
@@ -21017,7 +21064,7 @@ function scriptSignals(path, home, content = [], depth = 0) {
   if (plain3.split("\n").some((l) => l.length >= 2e4) || BLOB.test(plain3)) out2.add(`its script ${basename11(path)} holds a large encoded blob`);
   if (depth === 0)
     for (const mm of [...text.matchAll(/(?:require\(|import\(|from\s+|import\s+)\s*["'](\.{1,2}\/[^"']+)["']/g)].slice(0, 20)) {
-      const base3 = resolve6(dirname6(path), mm[1]);
+      const base3 = resolve6(dirname7(path), mm[1]);
       const target = [base3, `${base3}.js`, `${base3}.mjs`, `${base3}.cjs`, `${base3}.ts`].find((x) => {
         try {
           return statSync16(x).isFile();
@@ -21506,8 +21553,8 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   }
   const probe = (p, m) => {
     const name = basename14(p);
-    if (/[*?]/.test(dirname7(p))) return;
-    const hits = /[*?]/.test(name) ? readdirOr3(dirname7(p)).filter((n) => globRegex(name).test(n)).slice(0, 50).map((n) => join29(dirname7(p), n)) : [p];
+    if (/[*?]/.test(dirname8(p))) return;
+    const hits = /[*?]/.test(name) ? readdirOr3(dirname8(p)).filter((n) => globRegex(name).test(n)).slice(0, 50).map((n) => join29(dirname8(p), n)) : [p];
     for (const h of hits) {
       try {
         const st = lstatSync9(h);
@@ -22309,7 +22356,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
       listDir: listDir2,
       source: c.sourceId,
       // The rule text (.yar) sits next to the compiled set (.yarc): it holds every string the rules look for.
-      exclude: [...exclude, dirname7(c.source)]
+      exclude: [...exclude, dirname8(c.source)]
     });
     findings.push(...y.findings);
     gaps.push(...y.gaps);
