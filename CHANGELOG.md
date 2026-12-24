@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, generated automatically from the [Conventional Commits](https://www.conventionalcommits.org/) by [semantic-release](https://github.com/semantic-release/semantic-release).
 
+## [1.9.11](https://github.com/maxgfr/ultraguard/compare/v1.9.10...v1.9.11) (2026-12-24)
+
+### Bug Fixes
+
+* **fix:** upgrade to a version with no known vulnerability ([6318235](https://github.com/maxgfr/ultraguard/commit/631823591e2fc83feb6c663b7455622acf601f1e))
+* **host:** do not flag a git rewrite to an SSH alias of the same forge ([1739f5e](https://github.com/maxgfr/ultraguard/commit/1739f5e323b58c4bc88f641bb5d45bee428de92e))
+
 ## [1.9.10](https://github.com/maxgfr/ultraguard/compare/v1.9.9...v1.9.10) (2026-12-23)
 
 ### Bug Fixes

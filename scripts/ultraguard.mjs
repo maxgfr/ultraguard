@@ -22983,7 +22983,7 @@ async function scanNpmPublishes(iocs, opts) {
 }
 
 // src/version.ts
-var VERSION = "1.9.10";
+var VERSION = "1.9.11";
 
 // src/watch.ts
 import { mkdirSync as mkdirSync14 } from "fs";
