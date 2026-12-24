@@ -339,6 +339,18 @@ describe("fix edits", () => {
     expect(() => editLine(join(d, "Gemfile"), "rails", "7.1.0")).toThrow(/rails not found in Gemfile/);
   });
 
+  it("pins only the requirement named, keeps its comment, and refuses one pinned by hash or address", () => {
+    const f = join(tmp("ug-fix-req-"), "requirements.txt");
+    writeFileSync(f, "flask-cors==3.0.0\nflask==1.0  # via app\n");
+    editLine(f, "flask", "2.0");
+    expect(readFileSync(f, "utf8")).toBe("flask-cors==3.0.0\nflask==2.0  # via app\n");
+    for (const text of ["flask==1.0 \\\n    --hash=sha256:aa\n", "flask==1.0 --hash=sha256:aa\n", "flask @ https://example.com/flask.whl\n"]) {
+      writeFileSync(f, text);
+      expect(() => editLine(f, "flask", "2.0")).toThrow(/edit it by hand/);
+      expect(readFileSync(f, "utf8")).toBe(text);
+    }
+  });
+
   it("splits plan commands and finds the test command", () => {
     expect(splitCommand('uv add --dev "anyio>=4.14.2"')).toEqual(["uv", "add", "--dev", "anyio>=4.14.2"]);
     const d = tmp("ug-fix-test-");

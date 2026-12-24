@@ -18251,9 +18251,18 @@ function editLine(path, name, to) {
   let out2;
   if (/^requirements.*\.txt$/.test(file)) {
     const pyName = name.split(/[-_.]+/).map(escRe).join("[-_.]+");
-    const re = new RegExp(`^(\\s*)(${pyName})(\\[[^\\]]*\\])?[ \\t]*(?:(?:===|==|>=|<=|~=|!=|<|>)[^;#\\n]*)?`, "im");
-    out2 = re.test(text) ? text.replace(re, (_m, sp, n, extras = "") => `${sp}${n}${extras}==${to}`) : `${text}${text.endsWith("\n") || !text ? "" : "\n"}${name}==${to}
+    const named3 = new RegExp(`^(\\s*${pyName})(?![\\w.-])(\\[[^\\]]*\\])?(.*)$`, "is");
+    const lines = text.split("\n");
+    const at = lines.findIndex((l) => named3.test(l));
+    if (at < 0) out2 = `${text}${text.endsWith("\n") || !text ? "" : "\n"}${name}==${to}
 `;
+    else {
+      const [, n, extras = "", rest = ""] = named3.exec(lines[at]) ?? [];
+      const end = /^[ \t]*(?:(?:===|==|>=|<=|~=|!=|<|>)[^;#]*?)?(\s*;.*|\s+#.*|\s*)$/s.exec(rest)?.[1];
+      if (end === void 0 || /\\\s*$|--hash=/.test(rest)) throw new Error(`${name} is pinned by hash or address in ${file}: edit it by hand`);
+      lines[at] = `${n}${extras}==${to}${/^\s*;/.test(end) ? end.trimStart() : end}`;
+      out2 = lines.join("\n");
+    }
   } else if (file === "Cargo.toml") {
     const plain3 = new RegExp(`^(\\s*${escRe(name)}\\s*=\\s*)"[^"]*"`, "m");
     const table = new RegExp(`^(\\s*${escRe(name)}\\s*=\\s*\\{[^}\\n]*?\\bversion\\s*=\\s*)"[^"]*"`, "m");

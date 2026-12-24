@@ -194,10 +194,20 @@ export function editLine(path: string, name: string, to: string): void {
       .split(/[-_.]+/)
       .map(escRe)
       .join("[-_.]+");
-    const re = new RegExp(`^(\\s*)(${pyName})(\\[[^\\]]*\\])?[ \\t]*(?:(?:===|==|>=|<=|~=|!=|<|>)[^;#\\n]*)?`, "im");
-    out = re.test(text)
-      ? text.replace(re, (_m, sp: string, n: string, extras = "") => `${sp}${n}${extras}==${to}`)
-      : `${text}${text.endsWith("\n") || !text ? "" : "\n"}${name}==${to}\n`;
+    // The whole name: "flask" is not in "flask-cors".
+    const named = new RegExp(`^(\\s*${pyName})(?![\\w.-])(\\[[^\\]]*\\])?(.*)$`, "is");
+    const lines = text.split("\n");
+    const at = lines.findIndex((l) => named.test(l));
+    if (at < 0) out = `${text}${text.endsWith("\n") || !text ? "" : "\n"}${name}==${to}\n`;
+    else {
+      const [, n, extras = "", rest = ""] = named.exec(lines[at] as string) ?? [];
+      // Then the version, and a marker or a comment that stay; pip reads "2.0# via app" as a version, so the space before "#" stays too.
+      const end = /^[ \t]*(?:(?:===|==|>=|<=|~=|!=|<|>)[^;#]*?)?(\s*;.*|\s+#.*|\s*)$/s.exec(rest)?.[1];
+      // Its hashes, on the lines that follow, or its address are those of the present version.
+      if (end === undefined || /\\\s*$|--hash=/.test(rest)) throw new Error(`${name} is pinned by hash or address in ${file}: edit it by hand`);
+      lines[at] = `${n}${extras}==${to}${/^\s*;/.test(end) ? end.trimStart() : end}`;
+      out = lines.join("\n");
+    }
   } else if (file === "Cargo.toml") {
     const plain = new RegExp(`^(\\s*${escRe(name)}\\s*=\\s*)"[^"]*"`, "m");
     const table = new RegExp(`^(\\s*${escRe(name)}\\s*=\\s*\\{[^}\\n]*?\\bversion\\s*=\\s*)"[^"]*"`, "m");
