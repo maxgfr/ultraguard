@@ -23136,7 +23136,8 @@ async function watchCommit(dir, run, opts = {}) {
   const byId = new Map(state.campaigns.map((c) => [c.id, c]));
   for (const c of run.iocs()?.campaigns ?? []) byId.set(c.id, { ...c, sourceUrls: Object.fromEntries(c.sources.map((s) => [s, urlOf[s] ?? ""])) });
   const handled = new Map(state.handled.map((h) => [safeCanonical(h.url), h]));
-  if (!incompleteNow) {
+  const settled = !incompleteNow && sent;
+  if (settled) {
     for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
   }
   const next = {
@@ -23144,7 +23145,7 @@ async function watchCommit(dir, run, opts = {}) {
     campaigns: [...byId.values()],
     alerted: [...alerted],
     lastSweep: now.toISOString(),
-    lastFullSweep: !incompleteNow && (plan?.resweep || !state.lastFullSweep) ? now.toISOString() : state.lastFullSweep,
+    lastFullSweep: settled && (plan?.resweep || !state.lastFullSweep) ? now.toISOString() : state.lastFullSweep,
     failed: state.failed
   };
   store.write("state.json", next);

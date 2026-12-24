@@ -80,6 +80,24 @@ describe("watch-2: a failed --notify-issue alerts again on the next run", () => 
     expect(c2.exitCode).toBe(EXIT_ALERT);
     expect((await watchCommit(state, run)).exitCode).toBe(0);
   });
+
+  it("leaves the sources of that run pending: the next plan does not say there is nothing new", async () => {
+    const state = tmp("ug-w2b-");
+    const hits = [{ url: "https://example.org/campaign" }];
+    const run = new Run(tmp());
+    await watchPlan(state, run, hits, { fetcher: okFetch, now: day(0) });
+    run.write("iocs.json", AIKIDO_IOCS);
+    for (const surface of ["github:account", "github:repos", "deps", "cloud"] as const)
+      run.recordSurface({ surface, scanned: true, stats: {}, startedAt: "" }, [], []);
+    run.recordSurface(
+      { surface: "host", scanned: true, stats: {}, startedAt: "" },
+      [{ surface: "host", severity: "compromised", subject: "/x", title: "File /x", evidence: { kind: "file", ref: "/x" }, key: "k" }],
+      [],
+    );
+    const runner: Runner = async () => ({ ok: false, status: 1, stdout: "", stderr: "HTTP 502" });
+    await watchCommit(state, run, { notifyIssue: "me/alerts", runner, now: day(0) });
+    expect(await watchPlan(state, new Run(tmp()), hits, { fetcher: okFetch, now: day(1) })).toMatchObject({ nothingNew: false, resweep: true });
+  });
 });
 
 describe("watch: two routines on the same state folder", () => {

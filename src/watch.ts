@@ -204,15 +204,16 @@ export async function watchCommit(dir: string, run: Run, opts: { now?: Date; not
   const byId = new Map(state.campaigns.map((c) => [c.id, c]));
   for (const c of run.iocs()?.campaigns ?? []) byId.set(c.id, { ...c, sourceUrls: Object.fromEntries(c.sources.map((s) => [s, urlOf[s] ?? ""])) } as Campaign);
   const handled = new Map(state.handled.map((h) => [safeCanonical(h.url), h]));
-  // A run that could not scan every surface leaves its sources pending: tomorrow's run sweeps them again.
-  if (!incompleteNow) for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
+  // A run that could not scan every surface, or send its alert, leaves its sources pending: tomorrow's run sweeps them again.
+  const settled = !incompleteNow && sent;
+  if (settled) for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
 
   const next: WatchState = {
     handled: [...handled.values()],
     campaigns: [...byId.values()],
     alerted: [...alerted],
     lastSweep: now.toISOString(),
-    lastFullSweep: !incompleteNow && (plan?.resweep || !state.lastFullSweep) ? now.toISOString() : state.lastFullSweep,
+    lastFullSweep: settled && (plan?.resweep || !state.lastFullSweep) ? now.toISOString() : state.lastFullSweep,
     failed: state.failed,
   };
   store.write("state.json", next);
