@@ -70,13 +70,18 @@ export async function compareFixes(backlog: CheckerVuln[], checker: Checker, dir
     const smallest = pickFix(v.version, fixedIn(v));
     if (smallest && FEED_ECOSYSTEMS.includes(v.ecosystem)) targets.set(versionKey(v), { of: v, smallest, versions: new Map([[smallest, undefined]]) });
   }
+  const malicious = (v: CheckerVuln | null | undefined) => !!v?.advisories.some((a) => a.id?.startsWith("MAL-"));
+  let error: string | undefined;
   let first = true;
   while (targets.size) {
     const pending = [...targets.values()].flatMap((t) => [...t.versions].filter(([, found]) => found === undefined).map(([version]) => ({ ...t.of, version })));
     if (!pending.length) break;
     // The locked versions go with the first ones: one that is not reported was not understood, and its upgrades neither.
     const found = await vulnerableAmong(first ? [...[...targets.values()].map((t) => t.of), ...pending] : pending, checker, dir);
-    if ("error" in found) return { fixes: new Map(), error: found.error };
+    if ("error" in found) {
+      error = found.error;
+      break;
+    }
     for (const [key, t] of targets) {
       if (first && !found.has(key)) {
         targets.delete(key);
@@ -94,11 +99,13 @@ export async function compareFixes(backlog: CheckerVuln[], checker: Checker, dir
   }
   for (const [key, t] of targets) {
     const versions = [...t.versions].sort(([a], [b]) => compareDependencyVersions(a, b));
-    const best = versions.find(([, v]) => !v) ?? versions.find(([, v]) => !v?.advisories.some((a) => a.id?.startsWith("MAL-")));
+    // Stopped before the end: an upgrade is not compared, but one already known to be malicious stays ruled out.
+    if (versions.some(([, v]) => v === undefined) && !malicious(t.versions.get(t.smallest))) continue;
+    const best = versions.find(([, v]) => v === null) ?? versions.find(([, v]) => v && !malicious(v));
     const ids = (best?.[1]?.advisories ?? []).map((a) => a.cve || a.ghsa || a.id || "?");
     fixes.set(key, { fix: best?.[0], vulnerabilities: [...new Set(ids)] });
   }
-  return { fixes };
+  return { fixes, error };
 }
 
 /** Ranks the backlog. Without `run`, nothing is written: not the ranking, nor the feeds it downloaded. */

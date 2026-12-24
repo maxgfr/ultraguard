@@ -22768,12 +22768,17 @@ async function compareFixes(backlog, checker2, dir) {
     const smallest = pickFix(v.version, fixedIn(v));
     if (smallest && FEED_ECOSYSTEMS.includes(v.ecosystem)) targets.set(versionKey(v), { of: v, smallest, versions: /* @__PURE__ */ new Map([[smallest, void 0]]) });
   }
+  const malicious = (v) => !!v?.advisories.some((a) => a.id?.startsWith("MAL-"));
+  let error;
   let first = true;
   while (targets.size) {
     const pending2 = [...targets.values()].flatMap((t) => [...t.versions].filter(([, found2]) => found2 === void 0).map(([version]) => ({ ...t.of, version })));
     if (!pending2.length) break;
     const found = await vulnerableAmong(first ? [...[...targets.values()].map((t) => t.of), ...pending2] : pending2, checker2, dir);
-    if ("error" in found) return { fixes: /* @__PURE__ */ new Map(), error: found.error };
+    if ("error" in found) {
+      error = found.error;
+      break;
+    }
     for (const [key, t] of targets) {
       if (first && !found.has(key)) {
         targets.delete(key);
@@ -22791,11 +22796,12 @@ async function compareFixes(backlog, checker2, dir) {
   }
   for (const [key, t] of targets) {
     const versions = [...t.versions].sort(([a], [b]) => compareDependencyVersions(a, b));
-    const best = versions.find(([, v]) => !v) ?? versions.find(([, v]) => !v?.advisories.some((a) => a.id?.startsWith("MAL-")));
+    if (versions.some(([, v]) => v === void 0) && !malicious(t.versions.get(t.smallest))) continue;
+    const best = versions.find(([, v]) => v === null) ?? versions.find(([, v]) => v && !malicious(v));
     const ids = (best?.[1]?.advisories ?? []).map((a) => a.cve || a.ghsa || a.id || "?");
     fixes.set(key, { fix: best?.[0], vulnerabilities: [...new Set(ids)] });
   }
-  return { fixes };
+  return { fixes, error };
 }
 async function assessVulnerabilities(backlog, run, deps) {
   const gaps = [];

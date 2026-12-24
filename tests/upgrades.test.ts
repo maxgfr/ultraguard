@@ -16,7 +16,7 @@ afterEach(() => {
 type Advisories = Record<string, CheckerVuln["advisories"]>;
 
 /** A project that locks `demo` (and its scan), with a fake package-checker that knows the advisories of each version. */
-async function scan(advisories: Advisories, opts: { feeds?: boolean; upgradesExit?: number } = {}) {
+async function scan(advisories: Advisories, opts: { feeds?: boolean; upgradesExit?: number; failAfter?: number } = {}) {
   const home = tmp("ug-up-");
   const root = join(home, "app");
   mkdirSync(root, { recursive: true });
@@ -32,6 +32,7 @@ async function scan(advisories: Advisories, opts: { feeds?: boolean; upgradesExi
     writeFileSync(join(state, "package-checker/data/osv.purl"), "# generated: 2026-12-24T00:00:00Z\n");
   }
   const compared: string[] = [];
+  let comparisons = 0;
   const runner: Runner = async (cmd, args, o) => {
     if (cmd === "git") return defaultRunner(cmd, args, o);
     if (cmd === "npm") return { ok: true, status: 0, stdout: "11.0.0", stderr: "" };
@@ -40,6 +41,7 @@ async function scan(advisories: Advisories, opts: { feeds?: boolean; upgradesExi
     const at = args.indexOf("--sbom");
     const file = at < 0 ? lock : (args[at + 1] as string);
     const purls: string[] = at < 0 ? ["pkg:npm/demo@1.0.0"] : JSON.parse(readFileSync(file, "utf8")).components.map((c: { purl: string }) => c.purl);
+    if (at >= 0 && ++comparisons > (opts.failAfter ?? Infinity)) return { ok: false, status: 124, stdout: "", stderr: "timed out" };
     if (at >= 0) compared.push(...purls);
     const vulnerabilities = purls.flatMap((p) => {
       const version = p.split("@").at(-1) as string;
@@ -64,7 +66,7 @@ async function scan(advisories: Advisories, opts: { feeds?: boolean; upgradesExi
     expect(await main([...args, "--out", run.dir, "--project", root, "--state", state])).toBe(0);
     return out.join("");
   };
-  return { fixes: await print("fixes"), fix: await print("fix"), gaps: run.gaps().map((g) => g.what), compared };
+  return { fixes: await print("fixes"), fix: opts.failAfter ? "" : await print("fix"), gaps: run.gaps().map((g) => g.what), compared };
 }
 
 const adv = (cve: string, fix = "") => ({ severity: "high", cve, fix });
@@ -115,5 +117,12 @@ describe("the version to upgrade to", () => {
       expect(r.fix).toContain("Note: demo 1.0.1 was not compared with the advisory feeds");
       expect(r.gaps).toContain("whether the versions to upgrade to have known vulnerabilities themselves");
     }
+  });
+
+  it("is not one already known to be malicious when the rest could not be compared", async () => {
+    const mal = [{ severity: "critical", id: "MAL-2026-1", fix: "1.0.2" }];
+    const r = await scan({ "1.0.0": [adv("CVE-2026-1", "1.0.1")], "1.0.1": mal }, { failAfter: 1 });
+    expect(r.fixes).not.toContain("demo@1.0.1");
+    expect(r.gaps).toContain("whether the versions to upgrade to have known vulnerabilities themselves");
   });
 });
