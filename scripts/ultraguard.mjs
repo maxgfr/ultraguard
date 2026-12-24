@@ -20456,7 +20456,7 @@ async function scanGithub(iocs, runner2, opts = {}) {
 }
 
 // src/scan/host.ts
-import { createHash as createHash8 } from "crypto";
+import { createHash as createHash9 } from "crypto";
 import { closeSync as closeSync9, existsSync as existsSync22, lstatSync as lstatSync9, openSync as openSync9, readdirSync as readdirSync18, readFileSync as readFileSync26, readSync as readSync7, realpathSync as realpathSync8, statSync as statSync17 } from "fs";
 import { homedir as homedir6, platform, tmpdir as tmpdir6 } from "os";
 import { basename as basename14, dirname as dirname8, join as join29 } from "path";
@@ -20646,6 +20646,7 @@ function browserPermissions(extensions) {
 }
 
 // src/scan/agents.ts
+import { createHash as createHash8 } from "crypto";
 import { closeSync as closeSync7, existsSync as existsSync21, openSync as openSync7, readdirSync as readdirSync15, readFileSync as readFileSync25, readSync as readSync5, statSync as statSync16 } from "fs";
 import { basename as basename11, dirname as dirname7, join as join26, resolve as resolve6 } from "path";
 var MAX = 2 * 1024 * 1024;
@@ -20918,7 +20919,11 @@ function scanAgents(home, clones, m, opts = {}) {
   const plugins = pluginConfigPaths(home);
   const pluginRootOf = new Map(plugins.map((x) => [x.path, x.root]));
   const configs = [...agentConfigPaths(home), ...plugins.map((x) => x.path), ...clones.flatMap(projectConfigPaths)];
-  const add3 = (f) => findings.push({ surface: "host", ...f });
+  const add3 = (f) => {
+    const other = findings.some((x) => x.key === f.key && x.evidence.excerpt !== f.evidence.excerpt);
+    const key = other ? `${f.key}|${createHash8("sha256").update(f.evidence.excerpt ?? "").digest("hex").slice(0, 16)}` : f.key;
+    findings.push({ surface: "host", ...f, key });
+  };
   const iocHit2 = (subject, title, ioc, ref = subject) => add3({
     severity: "compromised",
     subject,
@@ -21460,7 +21465,7 @@ function sha256File(p, max = Number.POSITIVE_INFINITY) {
     const st = statSync17(p);
     if (!st.isFile() || st.size > max) return void 0;
     fd = openSync9(p, "r");
-    const h = createHash8("sha256");
+    const h = createHash9("sha256");
     const buf = Buffer.alloc(1024 * 1024);
     for (; ; ) {
       const n = readSync7(fd, buf, 0, buf.length, null);

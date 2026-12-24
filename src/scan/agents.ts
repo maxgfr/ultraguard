@@ -6,6 +6,7 @@
 //
 // Read-only. Config values are read for commands, packages and URLs only;
 // environment values are never copied into a finding except base URLs.
+import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { escapeRegExp } from "../engine.js";
@@ -375,7 +376,17 @@ export function scanAgents(
   const plugins = pluginConfigPaths(home);
   const pluginRootOf = new Map(plugins.map((x) => [x.path, x.root]));
   const configs = [...agentConfigPaths(home), ...plugins.map((x) => x.path), ...clones.flatMap(projectConfigPaths)];
-  const add = (f: Omit<NewFinding, "surface">) => findings.push({ surface: "host", ...f });
+  const add = (f: Omit<NewFinding, "surface">) => {
+    // A run keeps one finding per key: a second hook of the same event, or another project's server of the same name, needs its own.
+    const other = findings.some((x) => x.key === f.key && x.evidence.excerpt !== f.evidence.excerpt);
+    const key = other
+      ? `${f.key}|${createHash("sha256")
+          .update(f.evidence.excerpt ?? "")
+          .digest("hex")
+          .slice(0, 16)}`
+      : f.key;
+    findings.push({ surface: "host", ...f, key });
+  };
   const iocHit = (subject: string, title: string, ioc: Matcher, ref = subject) =>
     add({
       severity: "compromised",
