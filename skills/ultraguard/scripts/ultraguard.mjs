@@ -4358,6 +4358,8 @@ var init_rank = __esm({
 var NEXT;
 var BEFORE;
 var INDEX;
+var PARTS;
+var BEGUN;
 var lstat;
 var codeOf;
 var FRAME_FILE;
@@ -4369,6 +4371,8 @@ var init_generation = __esm({
     NEXT = ".next";
     BEFORE = ".before.json";
     INDEX = "frames.json";
+    PARTS = /* @__PURE__ */ new Set(["TRANSCRIPT.md", "segments.json", "meta.json", "FRAMES.md", INDEX, "frames"]);
+    BEGUN = /^\.next-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/;
     lstat = (path) => lstatSync2(path, { throwIfNoEntry: false });
     codeOf = (e) => e.code ?? "";
     FRAME_FILE = /^frames\/\d{4,}_(?:\d+-)?\d{2}-\d{2}\.jpg$/;
@@ -11028,11 +11032,17 @@ function contentStart(clean3, main2, stats) {
   if (!article || stats(article.start, article.end).len * 2 < stats(main2.start, main2.end).len) return main2.start;
   const before = clean3.slice(main2.start, article.from);
   if (/<h[1-6](?=[\s/>])/i.test(before)) return main2.start;
-  const closed = [...elementsWith(before, new RegExp(CLOSED, "gi"))].flatMap((tag) => balancedRegions(before, tag, (open2) => CLOSED.test(open2)));
-  for (const m of before.matchAll(LOOSE_TAG_RE)) {
-    if (NOTICE.test(m[0]) && !closed.some((r) => r.from <= m.index && m.index < r.end)) return main2.start + m.index;
-  }
-  return article.from;
+  const regions = (attribute, isOne) => [...elementsWith(before, attribute)].flatMap((tag) => balancedRegions(before, tag, isOne));
+  const inside2 = (panels, at2) => panels.some((r) => r.from <= at2 && at2 < r.end);
+  const closed = regions(new RegExp(CLOSED, "gi"), (open2) => CLOSED.test(open2));
+  const notice = [...before.matchAll(LOOSE_TAG_RE)].find((m) => NOTICE.test(m[0]) && !inside2(closed, m.index));
+  const ids = new Set([...clean3.matchAll(OPENS)].map((m) => m[1]));
+  const opened = ids.size ? regions(/\sid\s*=/gi, (open2) => ids.has(htmlAttributes(open2).get("id"))) : [];
+  const sentence = [...before.matchAll(TEXT_BLOCK)].find((m) => {
+    const { len, link } = stats(main2.start + m.index, main2.start + m.index + m[0].length);
+    return link * 2 < len && SENTENCE_END2.test(m[2].replace(LOOSE_TAG_RE, "").trim()) && !inside2(closed, m.index) && !inside2(opened, m.index);
+  });
+  return Math.min(article.from, ...[notice, sentence].flatMap((m) => m ? [main2.start + m.index] : []));
 }
 function mainContent(html) {
   const rendered = dropElements(html, ["script", "style", "template", "svg"]);
@@ -11515,6 +11525,9 @@ var SIDE_TAGS;
 var SIDE_WORDS;
 var NOTICE;
 var CLOSED;
+var OPENS;
+var TEXT_BLOCK;
+var SENTENCE_END2;
 var PDF_URL_RE;
 var PDF_ROUTE_RE;
 var NON_PDF_TAIL_RE;
@@ -11647,6 +11660,9 @@ ${NUL2}${i}${NUL2}
     SIDE_WORDS = /comment|repl(?:y|ies)|respon[ds]|discuss|review|related|sidebar|footer|cookie|consent|banner|promo|newsletter/i;
     NOTICE = /\srole\s*=\s*["']?(?:alert|note)(?=["'\s/>])|\sclass\s*=\s*["'][^"']*\b(?:alert|notice|admonition|callout)\b/i;
     CLOSED = /\saria-hidden\s*=\s*["']?true(?=["'\s/>])/i;
+    OPENS = /\s(?:aria-controls|data-(?:bs-)?target|popovertarget|commandfor)\s*=\s*["']?#?([\w:.-]+)/gi;
+    TEXT_BLOCK = /<(p|div)(?=[\s>])[^<>]*>([^<]*(?:<(?!\/?(?:p|div|ul|ol|table|form|section)(?=[\s/>]))[^<]*)*)<\/\1\s*>/gi;
+    SENTENCE_END2 = /[.!?\u2026\u3002][)"'\u00BB\u201D\u2019]*$/;
     PDF_URL_RE = /\.pdf($|[?#])/i;
     PDF_ROUTE_RE = /\/pdf\/[^/?#]+($|[?#])/i;
     NON_PDF_TAIL_RE = /\.(html?|php|aspx?|jsp|json|xml|txt|md|csv)($|[?#])/i;
@@ -12498,7 +12514,7 @@ var init_read = __esm({
     ASK_GRACE_MS = 15e3;
   }
 });
-var ENGINE_VERSION = "1.43.1";
+var ENGINE_VERSION = "1.43.2";
 init_brand();
 init_pdf();
 init_doc();
