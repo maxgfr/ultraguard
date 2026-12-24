@@ -398,6 +398,19 @@ export function declaredDeps(lockfile: string): Declared {
 /** Ecosystems whose package names compare case- and separator-insensitively. */
 const PY = new Set(["pypi", "pip", "python"]);
 
+/** Whether package.json asks for a newer version than this locked one: then it is the copy another package brings. */
+function olderThanDeclared(lockfile: string, name: string, version: string): boolean {
+  if (!["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"].includes(basename(lockfile))) return false;
+  try {
+    const j = JSON.parse(readText(join(dirname(lockfile), "package.json")) ?? "{}");
+    const range = (j.dependencies?.[name] ?? j.devDependencies?.[name] ?? j.optionalDependencies?.[name]) as unknown;
+    const least = typeof range === "string" ? /^(?:[~^]|>=)?\s*v?(\d[\w.+-]*)$/.exec(range.trim())?.[1] : undefined;
+    return !!least && compareDependencyVersions(version, least.replace(/\.[xX].*$/, "")) < 0;
+  } catch {
+    return false;
+  }
+}
+
 function relationOf(declared: Declared | undefined, ecosystem: string, name: string): Relation {
   if (!declared) return "unknown";
   if (!declared.size) return "unknown";
@@ -480,13 +493,14 @@ export function rankVulnerabilities(vulns: CheckerVuln[], input: RankInput = {})
     ).toLowerCase();
     const info = projectOf(v.file, input.home, cache, input.roots);
     if (!declared.has(v.file)) declared.set(v.file, info.kind === "own" || info.kind === "worktree" ? declaredDeps(v.file) : new Map());
+    const relation = relationOf(declared.get(v.file), v.ecosystem, v.name);
     const base = {
       name: v.name,
       version: v.version,
       ecosystem: v.ecosystem,
       file: v.file,
       severity,
-      relation: relationOf(declared.get(v.file), v.ecosystem, v.name),
+      relation: (relation === "direct" || relation === "dev") && olderThanDeclared(v.file, v.name, v.version) ? "transitive" : relation,
       fix,
       fixVulnerabilities: fix ? compared?.vulnerabilities : undefined,
       majorBump: fix ? isBreaking(v.version, fix) : undefined,

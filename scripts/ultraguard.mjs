@@ -17766,6 +17766,17 @@ function declaredDeps(lockfile) {
   return m;
 }
 var PY = /* @__PURE__ */ new Set(["pypi", "pip", "python"]);
+function olderThanDeclared(lockfile, name, version) {
+  if (!["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"].includes(basename8(lockfile))) return false;
+  try {
+    const j = JSON.parse(readText(join22(dirname4(lockfile), "package.json")) ?? "{}");
+    const range = j.dependencies?.[name] ?? j.devDependencies?.[name] ?? j.optionalDependencies?.[name];
+    const least = typeof range === "string" ? /^(?:[~^]|>=)?\s*v?(\d[\w.+-]*)$/.exec(range.trim())?.[1] : void 0;
+    return !!least && compareDependencyVersions(version, least.replace(/\.[xX].*$/, "")) < 0;
+  } catch {
+    return false;
+  }
+}
 function relationOf(declared, ecosystem, name) {
   if (!declared) return "unknown";
   if (!declared.size) return "unknown";
@@ -17813,13 +17824,14 @@ function rankVulnerabilities(vulns, input = {}) {
     const severity = (v.severity || advisories.map((a) => a.severity ?? "").sort((a, b) => (SEVERITY_RANK[b] ?? 0) - (SEVERITY_RANK[a] ?? 0))[0] || "unknown").toLowerCase();
     const info = projectOf(v.file, input.home, cache, input.roots);
     if (!declared.has(v.file)) declared.set(v.file, info.kind === "own" || info.kind === "worktree" ? declaredDeps(v.file) : /* @__PURE__ */ new Map());
+    const relation = relationOf(declared.get(v.file), v.ecosystem, v.name);
     const base3 = {
       name: v.name,
       version: v.version,
       ecosystem: v.ecosystem,
       file: v.file,
       severity,
-      relation: relationOf(declared.get(v.file), v.ecosystem, v.name),
+      relation: (relation === "direct" || relation === "dev") && olderThanDeclared(v.file, v.name, v.version) ? "transitive" : relation,
       fix,
       fixVulnerabilities: fix ? compared?.vulnerabilities : void 0,
       majorBump: fix ? isBreaking(v.version, fix) : void 0,

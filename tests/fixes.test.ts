@@ -74,6 +74,15 @@ describe("fixes", () => {
     expect(md).toContain("major upgrade from 10.1.1: read the changelog");
   });
 
+  it("does not take an old nested copy for the direct dependency, which would be downgraded", () => {
+    const home = tmp("ug-fx4-");
+    put(home, "app/.git/HEAD");
+    put(home, "app/package.json", JSON.stringify({ dependencies: { demo: "^4.0.0", other: "^2" } }));
+    const lock = put(home, "app/package-lock.json", "{}");
+    const plan = planFixes(rankVulnerabilities([v(lock, "demo", "1.0.0", "1.0.1"), v(lock, "other", "2.0.0", "2.0.1")], { home, kev: new Map() }));
+    expect(plan[0]?.lockfiles[0]?.steps.map((s) => s.command)).toEqual(['add to package.json "overrides": "demo@1.0.0": "1.0.1"', "npm install other@2.0.1"]);
+  });
+
   it("a P1 with no fixed version is listed as unfixed, not dropped", () => {
     const home = tmp("ug-fx3-");
     put(home, "app/.git/HEAD");
