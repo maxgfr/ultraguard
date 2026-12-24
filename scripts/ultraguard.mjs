@@ -20741,20 +20741,7 @@ function projectConfigPaths(repo) {
     ".gemini/settings.json"
   ].map((r) => join26(repo, r)).filter((p) => existsSync21(p));
 }
-var FLAG_WITH_VALUE = /* @__PURE__ */ new Set([
-  "--registry",
-  "-p",
-  "--package",
-  "--python",
-  "--from",
-  "--with",
-  "-c",
-  "--call",
-  "--cache",
-  "--userconfig",
-  "--index-url",
-  "--extra-index-url"
-]);
+var FLAG_WITH_VALUE = /* @__PURE__ */ new Set(["--registry", "-p", "--python", "--with", "-c", "--call", "--cache", "--userconfig", "--index-url", "--extra-index-url"]);
 function launcherPackage(command2, args = [], depth = 0) {
   if (typeof command2 !== "string") return void 0;
   const cmd = basename11(command2);
@@ -20793,6 +20780,12 @@ function launcherPackage(command2, args = [], depth = 0) {
     const a = rest[i];
     if (a === "--") continue;
     if (a.startsWith("-")) {
+      const named3 = (eco === "npm" ? /^(?:-p|--package)(?:=(.+))?$/ : /^(?:--from|--spec)(?:=(.+))?$/).exec(a);
+      if (named3) {
+        spec = named3[1] ?? rest[i + 1];
+        if (eco === "pypi" && spec && /[:/]/.test(spec)) return void 0;
+        break;
+      }
       if (FLAG_WITH_VALUE.has(a)) i++;
       continue;
     }

@@ -155,4 +155,16 @@ describe("instruction files (machine-26, machine-27, cov-10)", () => {
     expect(launcherPackage("npx", ["--registry", "https://r.example", "evil-mcp"])?.name).toBe("evil-mcp");
     expect(launcherPackage(42 as unknown as string, [])).toBeUndefined();
   });
+
+  it("matches the package a launcher is told to install, not the command it runs", () => {
+    expect(launcherPackage("npx", ["-y", "-p", "evil-mcp@1.0.1", "server"])).toEqual({ ecosystem: "npm", name: "evil-mcp", version: "1.0.1" });
+    expect(launcherPackage("npx", ["--package=evil-mcp", "-c", "server --stdio"])?.name).toBe("evil-mcp");
+    expect(launcherPackage("uvx", ["--from", "evil-tools==2.0", "server"])).toEqual({ ecosystem: "pypi", name: "evil-tools", version: "2.0" });
+    expect(launcherPackage("uvx", ["-p", "3.12", "evil-tools"])?.name).toBe("evil-tools");
+    expect(launcherPackage("uvx", ["--from", "git+https://git.example/tools", "server"])).toBeUndefined();
+    const home = tmp("ug-from-");
+    put(home, ".cursor/mcp.json", JSON.stringify({ mcpServers: { s: { command: "npx", args: ["-y", "-p", "evil-mcp@1.0.1", "server"] } } }));
+    const pkg = M.pkg;
+    expect(titles(scanAgents(home, [], { content: [], pkg })).some((x) => x.startsWith('compromised: MCP server "s"'))).toBe(true);
+  });
 });

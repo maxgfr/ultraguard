@@ -147,20 +147,7 @@ export function projectConfigPaths(repo: string): string[] {
 }
 
 /** Launcher flags that take a value: the value is not the package. */
-const FLAG_WITH_VALUE = new Set([
-  "--registry",
-  "-p",
-  "--package",
-  "--python",
-  "--from",
-  "--with",
-  "-c",
-  "--call",
-  "--cache",
-  "--userconfig",
-  "--index-url",
-  "--extra-index-url",
-]);
+const FLAG_WITH_VALUE = new Set(["--registry", "-p", "--python", "--with", "-c", "--call", "--cache", "--userconfig", "--index-url", "--extra-index-url"]);
 
 /** The package an MCP launcher runs: `npx -y pkg@1.2.3`, `uvx pkg==1.0`, `pnpm dlx pkg`, `bunx pkg`, `npm exec pkg`, through `sh -c` or `env` too. */
 export function launcherPackage(command: string | undefined, args: string[] = [], depth = 0): AgentMcpServer["package"] {
@@ -205,6 +192,14 @@ export function launcherPackage(command: string | undefined, args: string[] = []
     const a = rest[i] as string;
     if (a === "--") continue;
     if (a.startsWith("-")) {
+      // `npx -p pkg cmd`, `uvx --from pkg cmd`: what is installed is the flag's value, the command is only a name in it.
+      const named = (eco === "npm" ? /^(?:-p|--package)(?:=(.+))?$/ : /^(?:--from|--spec)(?:=(.+))?$/).exec(a);
+      if (named) {
+        spec = named[1] ?? rest[i + 1];
+        // A git, URL or folder source is no registry package.
+        if (eco === "pypi" && spec && /[:/]/.test(spec)) return undefined;
+        break;
+      }
       if (FLAG_WITH_VALUE.has(a)) i++;
       continue;
     }
