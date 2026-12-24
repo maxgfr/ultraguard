@@ -175,6 +175,28 @@ describe("fix", () => {
     expect(saved.actions.map((a) => a.exitCode)).toEqual([0, 0, 0]);
   });
 
+  it("an advisory with no CVE that the upgrade leaves open remains, and exits 1", async () => {
+    const p = repo();
+    const ghsa = { severity: "high", ghsa: "GHSA-aaaa-bbbb-cccc", fix: "7.5.21" };
+    const tar: CheckerVuln = {
+      name: "tar",
+      version: "7.5.9",
+      file: p.lock,
+      ecosystem: "npm",
+      severity: "critical",
+      advisories: [{ severity: "critical", cve: "CVE-2026-1001", fix: "7.5.21" }, ghsa],
+    };
+    const still: Checker = async (dir) => ({
+      ok: true,
+      vulnerabilities: [{ ...tar, version: "7.5.21", file: join(dir, "pnpm-lock.yaml"), advisories: [ghsa] }],
+    });
+    const ranked = rankVulnerabilities([tar], { home: p.home, kev: new Map() });
+    const opts = { project: p.root, apply: true, tiers: TIERS, test: false };
+    const r = await fixProject(ranked, opts, p.run, { runner: fakes(), state: p.state, now: NOW, checker: still });
+    expect(r.recheck?.remaining.map((x) => x.id)).toEqual(["GHSA-aaaa-bbbb-cccc"]);
+    expect(r.exitCode).toBe(1);
+  });
+
   it("a failing test keeps the worktree, reports the output, exits 1; remaining advisories exit 1 too", async () => {
     const p = repo({ test: "vitest run" });
     const r = await fixProject(p.ranked, { project: p.root, apply: true, tiers: TIERS, test: true }, p.run, {

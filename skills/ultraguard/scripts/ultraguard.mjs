@@ -18536,8 +18536,8 @@ ${r.stderr}`);
   const project = ranked.projects.find((p) => p.root === plan.root);
   const adv = (lockfile, name, version, ids) => ids.map((id) => ({ lockfile, name, version, id }));
   const target = record.steps.flatMap((s) => s.closes.map((id) => ({ lockfile: rel(s.lockfile), name: s.name, version: s.from.join(", "), id })));
-  const unfixed = record.steps.flatMap(
-    (s) => (project?.items ?? []).filter((i) => i.file === s.lockfile && i.name === s.name && s.from.includes(i.version)).flatMap((i) => adv(rel(i.file), i.name, i.version, i.unfixed))
+  const known = record.steps.flatMap(
+    (s) => (project?.items ?? []).filter((i) => i.file === s.lockfile && i.name === s.name && s.from.includes(i.version)).flatMap((i) => adv(rel(i.file), i.name, i.version, [...i.cves, ...i.ghsas, ...i.unfixed]))
   );
   const before = new Set(
     (project?.items ?? []).flatMap((i) => adv(rel(i.file), i.name, i.version, [...i.cves, ...i.ghsas])).map((x) => `${x.lockfile}|${x.name}|${x.id}`)
@@ -18553,7 +18553,7 @@ ${r.stderr}`);
     record.recheck = {
       ok: true,
       closed: target.filter((t) => !afterKeys.has(`${t.lockfile}|${t.name}|${t.id}`)),
-      remaining: after.filter((x) => [...target, ...unfixed].some((t) => t.lockfile === x.lockfile && t.name === x.name && t.id === x.id)),
+      remaining: after.filter((x) => [...target, ...known].some((t) => t.lockfile === x.lockfile && t.name === x.name && t.id === x.id)),
       introduced: after.filter((x) => {
         const k = `${x.lockfile}|${x.name}|${x.id}`;
         if (before.has(k) || seen.has(k)) return false;
