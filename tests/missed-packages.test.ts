@@ -101,6 +101,19 @@ describe("installed packages with no usable hidden lockfile", () => {
       chmodSync(at, 0o755);
     }
   });
+
+  it.skipIf(process.getuid?.() === 0 || process.platform === "win32")("so is a Python environment nobody may enter", async () => {
+    const root = tmp("ug-closed-");
+    put(root, "app/package.json", { name: "app" });
+    const site = join(root, "app/.venv/lib/python3.12/site-packages");
+    mkdirSync(join(site, "example_pkg-1.2.3.dist-info"), { recursive: true });
+    chmodSync(site, 0);
+    try {
+      expect((await scan(root)).gaps.find((g) => g.what.includes(site))?.why).toContain("could not be read");
+    } finally {
+      chmodSync(site, 0o755);
+    }
+  });
 });
 
 describe("the order of the campaigns changes nothing", () => {

@@ -16222,9 +16222,15 @@ var readSmall2 = (p, max = 64 * 1024 * 1024) => {
 function sitePackages2(env2) {
   return ls(join17(env2, "lib")).filter((n) => n.startsWith("python")).map((n) => join17(env2, "lib", n, "site-packages")).filter((d) => existsSync15(d));
 }
-function pythonPackages(site) {
+function pythonPackages(site, unread2) {
   const out2 = [];
-  for (const n of ls(site)) {
+  let names = [];
+  try {
+    names = readdirSync12(site);
+  } catch {
+    unread2.push(site);
+  }
+  for (const n of names) {
     const m = /^(.+)-([^-]+)\.(?:dist|egg)-info$/.exec(n);
     if (m) out2.push({ ecosystem: "pypi", name: m[1], version: m[2], where: join17(site, n) });
   }
@@ -16306,7 +16312,7 @@ function installedPackages(projects, globals = { node: [], python: [] }) {
     for (const venv of [".venv", "venv"])
       for (const site of sitePackages2(join17(d, venv))) {
         read2.push(site);
-        packages.push(...pythonPackages(site));
+        packages.push(...pythonPackages(site, unread2));
       }
   }
   for (const dir of globals.node) {
@@ -16315,7 +16321,7 @@ function installedPackages(projects, globals = { node: [], python: [] }) {
   }
   for (const site of globals.python) {
     read2.push(site);
-    packages.push(...pythonPackages(site));
+    packages.push(...pythonPackages(site, unread2));
   }
   return { packages, read: read2, unread: unread2 };
 }

@@ -39,10 +39,16 @@ function sitePackages(env: string): string[] {
     .filter((d) => existsSync(d));
 }
 
-/** `requests-2.31.0.dist-info` (or `.egg-info`) folders: the packages a Python environment holds. */
-function pythonPackages(site: string): Installed[] {
+/** `requests-2.31.0.dist-info` (or `.egg-info`) folders: the packages a Python environment holds. One that could not be read goes to `unread`. */
+function pythonPackages(site: string, unread: string[]): Installed[] {
   const out: Installed[] = [];
-  for (const n of ls(site)) {
+  let names: string[] = [];
+  try {
+    names = readdirSync(site);
+  } catch {
+    unread.push(site);
+  }
+  for (const n of names) {
     const m = /^(.+)-([^-]+)\.(?:dist|egg)-info$/.exec(n);
     if (m) out.push({ ecosystem: "pypi", name: m[1] as string, version: m[2] as string, where: join(site, n) });
   }
@@ -155,7 +161,7 @@ export function installedPackages(
     for (const venv of [".venv", "venv"])
       for (const site of sitePackages(join(d, venv))) {
         read.push(site);
-        packages.push(...pythonPackages(site));
+        packages.push(...pythonPackages(site, unread));
       }
   }
   for (const dir of globals.node) {
@@ -164,7 +170,7 @@ export function installedPackages(
   }
   for (const site of globals.python) {
     read.push(site);
-    packages.push(...pythonPackages(site));
+    packages.push(...pythonPackages(site, unread));
   }
   return { packages, read, unread };
 }
