@@ -120,6 +120,20 @@ describe("verdicts and report", () => {
     expect(v).toEqual({ "github:account": "CLEAN", "github:repos": "COMPROMISED", host: "REVIEW", deps: "CLEAN", cloud: "UNKNOWN" });
   });
 
+  it("does not read CLEAN when a re-scan stopped between two of its files", () => {
+    const run = new Run(tmp());
+    const r = { surface: "host" as const, scanned: true, stats: {}, startedAt: "" };
+    run.recordSurface(r, [finding({ surface: "host", severity: "suspicious", key: "a" })], []);
+    const write = run.write.bind(run);
+    run.write = (name, value) => {
+      if (name === "meta.json") throw new Error("interrupted");
+      write(name, value);
+    };
+    expect(() => run.recordSurface({ ...r, scanned: false }, [], [])).toThrow("interrupted");
+    const after = new Run(run.dir);
+    expect(verdicts(after.findings(), after.gaps(), after.surfaces()).find((v) => v.surface === "host")?.verdict).toBe("UNKNOWN");
+  });
+
   it("a re-scan replaces the surface's findings instead of piling up duplicates", () => {
     const run = aikidoRun();
     const r = { surface: "host" as const, scanned: true, stats: {}, startedAt: "" };

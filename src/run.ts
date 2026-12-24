@@ -123,11 +123,14 @@ export class Run {
       seen.add(f.key);
       added.push({ id: idOf.get(f.key) ?? `F${++n}`, ...f });
     }
+    // Stopped before the last of these files, a re-scan leaves the surface unscanned, never clean.
+    const others = this.surfaces().filter((s) => s.surface !== result.surface);
+    this.write("surfaces.json", others);
     this.write("findings.json", [...kept, ...added]);
     this.setMeta({ lastFindingId: n });
     this.write("gaps.json", [...this.gaps().filter((g) => g.surface !== result.surface), ...gaps]);
     const iocs = result.iocs ?? iocsSignature(this.iocs());
-    this.write("surfaces.json", [...this.surfaces().filter((s) => s.surface !== result.surface), { ...result, ...(iocs ? { iocs } : {}) }]);
+    this.write("surfaces.json", [...others, { ...result, ...(iocs ? { iocs } : {}) }]);
     return added;
   }
 }
