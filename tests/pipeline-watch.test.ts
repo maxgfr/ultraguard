@@ -6,7 +6,7 @@ import { parseWebResults, readWebResultsFile } from "../src/intel.js";
 import { Run } from "../src/run.js";
 import type { Runner } from "../src/runner.js";
 import { scanCloud } from "../src/scan/cloud.js";
-import { EXIT_ALERT, EXIT_INCOMPLETE, watchCommit, watchPlan } from "../src/watch.js";
+import { EXIT_ALERT, EXIT_INCOMPLETE, type WatchState, watchCommit, watchPlan } from "../src/watch.js";
 import { AIKIDO_IOCS, tmp } from "./helpers.js";
 
 const missing: Runner = async () => ({ ok: false, status: 1, stdout: "", stderr: "", missing: true });
@@ -79,6 +79,50 @@ describe("watch-2: a failed --notify-issue alerts again on the next run", () => 
     const c2 = await watchCommit(state, run, { notifyIssue: "me/alerts", runner: async () => ({ ok: true, status: 0, stdout: "https://x/1", stderr: "" }) });
     expect(c2.exitCode).toBe(EXIT_ALERT);
     expect((await watchCommit(state, run)).exitCode).toBe(0);
+  });
+});
+
+describe("watch: two routines on the same state folder", () => {
+  const campaign = (id: string) => ({ ...(AIKIDO_IOCS.campaigns[0] as (typeof AIKIDO_IOCS.campaigns)[number]), id });
+  const swept = async (state: string, name: string) => {
+    const run = new Run(tmp());
+    await watchPlan(state, run, [{ url: `https://example.org/${name}` }], { fetcher: okFetch });
+    run.write("iocs.json", { campaigns: [campaign(name)] });
+    for (const surface of ["github:account", "github:repos", "deps", "cloud"] as const)
+      run.recordSurface({ surface, scanned: true, stats: {}, startedAt: "" }, [], []);
+    run.recordSurface(
+      { surface: "host", scanned: true, stats: {}, startedAt: "" },
+      [{ surface: "host", severity: "compromised", subject: name, title: name, evidence: { kind: "file", ref: name }, key: name }],
+      [],
+    );
+    return run;
+  };
+  const read = (state: string) => new Run(state).read("state.json", { handled: [], campaigns: [], alerted: [] } as WatchState);
+
+  it("keep what each of them recorded", async () => {
+    const state = tmp("ug-two-");
+    const [a, b] = [await swept(state, "a"), await swept(state, "b")];
+    // b commits while a waits for gh.
+    const slow: Runner = async () => {
+      await watchCommit(state, b);
+      return { ok: true, status: 0, stdout: "https://x/1", stderr: "" };
+    };
+    await watchCommit(state, a, { notifyIssue: "me/alerts", runner: slow });
+    const s = read(state);
+    expect(s.campaigns.map((c) => c.id).sort()).toEqual(["a", "b"]);
+    expect(s.handled.map((h) => h.url).sort()).toEqual(["https://example.org/a", "https://example.org/b"]);
+    expect([...s.alerted].sort()).toEqual(["a", "b"]);
+  });
+
+  it("a plan that waits for pages does not undo a commit", async () => {
+    const state = tmp("ug-two-");
+    const b = await swept(state, "b");
+    const fetcher = async (url: string) => {
+      await watchCommit(state, b);
+      return okFetch(url);
+    };
+    await watchPlan(state, new Run(tmp()), [{ url: "https://example.org/a" }], { fetcher });
+    expect(read(state).campaigns.map((c) => c.id)).toEqual(["b"]);
   });
 });
 

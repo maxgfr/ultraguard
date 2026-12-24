@@ -70,6 +70,7 @@ export async function watchPlan(
   // A page that cannot be fetched is not news the agent can read: count it apart, and stop retrying it after a few runs.
   const tries = new Map((state.failed ?? []).map((f) => [safeCanonical(f.url), f]));
   const failed: PlanResult["failed"] = [];
+  const gone: WatchState["handled"] = [];
   for (const s of fetched) {
     const k = safeCanonical(s.url);
     if (!s.error) {
@@ -81,10 +82,14 @@ export async function watchPlan(
     failed.push({ url: s.url, error: s.error, attempts, givenUp });
     if (givenUp) {
       tries.delete(k);
-      state.handled.push({ url: s.url, at: now.toISOString() });
+      gone.push({ url: s.url, at: now.toISOString() });
     } else tries.set(k, { url: s.url, attempts, last: now.toISOString(), error: s.error });
   }
-  if (fetched.length) store.write("state.json", { ...state, failed: [...tries.values()] } satisfies WatchState);
+  if (fetched.length) {
+    // Read again: another run may have committed while the pages were fetched.
+    const { state: latest } = loadState(dir);
+    store.write("state.json", { ...latest, handled: [...latest.handled, ...gone], failed: [...tries.values()] } satisfies WatchState);
+  }
   const ok = fetched.filter((s) => !s.error).length;
   if (resweep) {
     // Re-arm the campaigns already known: their sources become sources of this run too.
@@ -124,14 +129,10 @@ export interface CommitResult {
 
 export async function watchCommit(dir: string, run: Run, opts: { now?: Date; notifyIssue?: string; runner?: Runner } = {}): Promise<CommitResult> {
   const now = opts.now ?? new Date();
-  const { store, state } = loadState(dir);
   const plan = run.read<PlanResult | undefined>("watch.json", undefined);
   const sources = run.sources();
   const urlOf = Object.fromEntries(sources.map((s) => [s.id, s.url]));
 
-  // Remember each campaign with the URLs of its sources: [S#] ids are per run.
-  const byId = new Map(state.campaigns.map((c) => [c.id, c]));
-  for (const c of run.iocs()?.campaigns ?? []) byId.set(c.id, { ...c, sourceUrls: Object.fromEntries(c.sources.map((s) => [s, urlOf[s] ?? ""])) } as Campaign);
   const results = run.surfaces();
   const requested = run.meta().requested;
   // UNKNOWN blocks the routine only when a scan was due and failed: not for a surface with nothing to scan
@@ -145,14 +146,10 @@ export async function watchCommit(dir: string, run: Run, opts: { now?: Date; not
     return !(requested && !r && !requested.includes(v.surface));
   };
   const incompleteNow = runVerdicts(run).some(blocking);
-  const handled = new Map(state.handled.map((h) => [safeCanonical(h.url), h]));
-  // A run that could not scan every surface leaves its sources pending: tomorrow's run sweeps them again.
-  if (!incompleteNow) for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
-
   const findings = run.findings();
-  const alerted = new Set(state.alerted);
+  const already = new Set(loadState(dir).state.alerted);
   // New suspicious items alert too (a fresh fetch-and-run LaunchAgent has no IOC): each one once, like the rest.
-  const newFindings = findings.filter((f) => f.severity !== "info" && !alerted.has(f.key));
+  const newFindings = findings.filter((f) => f.severity !== "info" && !already.has(f.key));
   const vs = runVerdicts(run);
   const incomplete = vs.some(blocking);
   const alert = newFindings.length > 0;
@@ -198,7 +195,17 @@ export async function watchCommit(dir: string, run: Run, opts: { now?: Date; not
     sent = res.ok;
     result.notified = res.ok ? res.stdout.trim() : `failed: ${(res.stderr || res.stdout).trim()} (the findings will alert again on the next run)`;
   }
+
+  // Read here, not before the issue went out: another run may have committed in between.
+  const { store, state } = loadState(dir);
+  const alerted = new Set(state.alerted);
   if (sent) for (const f of newFindings) alerted.add(f.key);
+  // Remember each campaign with the URLs of its sources: [S#] ids are per run.
+  const byId = new Map(state.campaigns.map((c) => [c.id, c]));
+  for (const c of run.iocs()?.campaigns ?? []) byId.set(c.id, { ...c, sourceUrls: Object.fromEntries(c.sources.map((s) => [s, urlOf[s] ?? ""])) } as Campaign);
+  const handled = new Map(state.handled.map((h) => [safeCanonical(h.url), h]));
+  // A run that could not scan every surface leaves its sources pending: tomorrow's run sweeps them again.
+  if (!incompleteNow) for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
 
   const next: WatchState = {
     handled: [...handled.values()],

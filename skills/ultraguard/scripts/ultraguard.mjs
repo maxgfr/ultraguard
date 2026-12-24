@@ -23029,6 +23029,7 @@ async function watchPlan(dir, run, hits, opts = {}) {
   const fetched = fresh2.length ? await intel(run, fresh2, opts.fetcher, now) : [];
   const tries2 = new Map((state.failed ?? []).map((f) => [safeCanonical(f.url), f]));
   const failed = [];
+  const gone = [];
   for (const s of fetched) {
     const k = safeCanonical(s.url);
     if (!s.error) {
@@ -23040,10 +23041,13 @@ async function watchPlan(dir, run, hits, opts = {}) {
     failed.push({ url: s.url, error: s.error, attempts, givenUp });
     if (givenUp) {
       tries2.delete(k);
-      state.handled.push({ url: s.url, at: now.toISOString() });
+      gone.push({ url: s.url, at: now.toISOString() });
     } else tries2.set(k, { url: s.url, attempts, last: now.toISOString(), error: s.error });
   }
-  if (fetched.length) store.write("state.json", { ...state, failed: [...tries2.values()] });
+  if (fetched.length) {
+    const { state: latest } = loadState(dir);
+    store.write("state.json", { ...latest, handled: [...latest.handled, ...gone], failed: [...tries2.values()] });
+  }
   const ok = fetched.filter((s) => !s.error).length;
   if (resweep) {
     const carried = [];
@@ -23072,12 +23076,9 @@ async function watchPlan(dir, run, hits, opts = {}) {
 }
 async function watchCommit(dir, run, opts = {}) {
   const now = opts.now ?? /* @__PURE__ */ new Date();
-  const { store, state } = loadState(dir);
   const plan = run.read("watch.json", void 0);
   const sources = run.sources();
   const urlOf = Object.fromEntries(sources.map((s) => [s.id, s.url]));
-  const byId = new Map(state.campaigns.map((c) => [c.id, c]));
-  for (const c of run.iocs()?.campaigns ?? []) byId.set(c.id, { ...c, sourceUrls: Object.fromEntries(c.sources.map((s) => [s, urlOf[s] ?? ""])) });
   const results = run.surfaces();
   const requested = run.meta().requested;
   const blocking = (v) => {
@@ -23088,13 +23089,9 @@ async function watchCommit(dir, run, opts = {}) {
     return !(requested && !r && !requested.includes(v.surface));
   };
   const incompleteNow = runVerdicts(run).some(blocking);
-  const handled = new Map(state.handled.map((h) => [safeCanonical(h.url), h]));
-  if (!incompleteNow) {
-    for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
-  }
   const findings = run.findings();
-  const alerted = new Set(state.alerted);
-  const newFindings = findings.filter((f) => f.severity !== "info" && !alerted.has(f.key));
+  const already = new Set(loadState(dir).state.alerted);
+  const newFindings = findings.filter((f) => f.severity !== "info" && !already.has(f.key));
   const vs = runVerdicts(run);
   const incomplete = vs.some(blocking);
   const alert = newFindings.length > 0;
@@ -23133,7 +23130,15 @@ async function watchCommit(dir, run, opts = {}) {
     sent = res.ok;
     result.notified = res.ok ? res.stdout.trim() : `failed: ${(res.stderr || res.stdout).trim()} (the findings will alert again on the next run)`;
   }
+  const { store, state } = loadState(dir);
+  const alerted = new Set(state.alerted);
   if (sent) for (const f of newFindings) alerted.add(f.key);
+  const byId = new Map(state.campaigns.map((c) => [c.id, c]));
+  for (const c of run.iocs()?.campaigns ?? []) byId.set(c.id, { ...c, sourceUrls: Object.fromEntries(c.sources.map((s) => [s, urlOf[s] ?? ""])) });
+  const handled = new Map(state.handled.map((h) => [safeCanonical(h.url), h]));
+  if (!incompleteNow) {
+    for (const s of sources) if (s.origin === "web" && !s.error) handled.set(safeCanonical(s.url), { url: s.url, at: now.toISOString() });
+  }
   const next = {
     handled: [...handled.values()],
     campaigns: [...byId.values()],
