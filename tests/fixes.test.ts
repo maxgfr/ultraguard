@@ -30,6 +30,8 @@ describe("fixes", () => {
     expect(managerOf(put(d, "b/yarn.lock", "__metadata:\n  version: 8\n"))).toBe("yarn-berry");
     expect(managerOf("/x/pnpm-lock.yaml")).toBe("pnpm");
     expect(managerOf("/x/requirements-dev.txt")).toBe("pip");
+    expect(managerOf("/x/dev-requirements.txt")).toBe("pip");
+    expect(managerOf("/x/requirements/dev.txt")).toBe("pip");
     expect(managerOf("/x/go.sum")).toBe("go");
     expect(managerOf("/x/Gemfile.lock")).toBe("bundler");
   });

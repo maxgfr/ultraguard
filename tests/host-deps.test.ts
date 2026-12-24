@@ -126,6 +126,9 @@ describe("lockfiles", () => {
       { ecosystem: "pypi", name: "flask", version: "*" },
       { ecosystem: "pypi", name: "uvicorn", version: "0.30.0" },
     ]);
+    for (const file of ["dev-requirements.txt", "app_requirements.txt", "requirements/dev.txt"])
+      expect(parseLockfile(file, "requests===2.31.0\n"), file).toEqual([{ ecosystem: "pypi", name: "requests", version: "2.31.0" }]);
+    expect(parseLockfile("docs/robots.txt", "requests==2.31.0\n")).toEqual([]);
     expect(parseLockfile("Gemfile.lock", "GEM\n  specs:\n    rails (7.1.0)\n      actionpack (= 7.1.0)\n")).toEqual([
       { ecosystem: "rubygems", name: "rails", version: "7.1.0" },
     ]);

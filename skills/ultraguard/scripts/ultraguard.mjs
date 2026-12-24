@@ -16016,7 +16016,7 @@ import {
   statSync as statSync12
 } from "fs";
 import { tmpdir as tmpdir5 } from "os";
-import { basename as basename6, dirname as dirname2, isAbsolute as isAbsolute3, join as join19, relative, resolve as resolve2, sep as sep3 } from "path";
+import { basename as basename6, dirname as dirname4, isAbsolute as isAbsolute3, join as join19, relative, resolve as resolve2, sep as sep3 } from "path";
 
 // src/runner.ts
 var defaultRunner = (cmd, args, opts) => shAsync(cmd, args, { timeoutMs: opts?.timeoutMs ?? 6e4, cwd: opts?.cwd });
@@ -16041,7 +16041,7 @@ import { existsSync as existsSync15, readdirSync as readdirSync12, readFileSync 
 import { join as join17 } from "path";
 
 // src/scan/lockfiles.ts
-import { basename as basename3 } from "path";
+import { basename as basename3, dirname as dirname2 } from "path";
 var LOCKFILES = {
   "package-lock.json": "npm",
   "npm-shrinkwrap.json": "npm",
@@ -16083,10 +16083,13 @@ var NAMES_OF = {
 function advisoryOnlyKind(path) {
   return ADVISORY_ONLY.has(basename3(path));
 }
+function isRequirements(path) {
+  return /^(.*[-_.])?requirements.*\.txt$/.test(basename3(path)) || basename3(dirname2(path)) === "requirements" && path.endsWith(".txt");
+}
 function lockfileKind(path) {
   const name = basename3(path);
   if (LOCKFILES[name]) return name;
-  if (/^requirements.*\.txt$/.test(name)) return "requirements.txt";
+  if (isRequirements(path)) return "requirements.txt";
   return void 0;
 }
 function ecosystemOf(path) {
@@ -16195,7 +16198,7 @@ function pipfileLock(text) {
 }
 function requirements(text) {
   const out2 = [];
-  for (const m of text.matchAll(/^[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\[[^\]]*\])?[ \t]*(?:==[ \t]*([^\s;#]+)|(?=[<>=!~;#]|[ \t]*$))/gm))
+  for (const m of text.matchAll(/^[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\[[^\]]*\])?[ \t]*(?:===?[ \t]*([^\s;#]+)|(?=[<>=!~;#]|[ \t]*$))/gm))
     out2.push({ ecosystem: "pypi", name: m[1], version: m[2] ?? "*" });
   return uniq(out2);
 }
@@ -16499,7 +16502,7 @@ function localFeeds(dir, now = /* @__PURE__ */ new Date()) {
 function feedSummary(feeds) {
   const loaded = feeds.filter((f) => f.status === "loaded");
   const local2 = loaded.filter((f) => f.origin_type === "local" && f.origin);
-  const dirs = [...new Set(local2.map((f) => dirname2(f.origin)))];
+  const dirs = [...new Set(local2.map((f) => dirname4(f.origin)))];
   const oldest = local2.reduce((o, f) => (f.age_days ?? 0) >= (o?.age_days ?? -1) ? f : o, void 0);
   const parts = [
     `${loaded.length} loaded, ${loaded.reduce((n, f) => n + (f.entries ?? 0), 0)} entries`,
@@ -16601,7 +16604,7 @@ var realOr = (p) => {
 };
 var rootOf = (d, roots) => roots.filter((r) => d === r || d.startsWith(r.endsWith(sep3) ? r : r + sep3)).sort((a, b) => b.length - a.length)[0];
 function rootLevelLockfiles(lockfiles, roots) {
-  return lockfiles.filter((f) => rootOf(dirname2(f), roots) === dirname2(f));
+  return lockfiles.filter((f) => rootOf(dirname4(f), roots) === dirname4(f));
 }
 var CHECKER_IGNORED = [
   "vendor",
@@ -16609,7 +16612,7 @@ var CHECKER_IGNORED = [
 ];
 function ignoredByChecker(lockfiles, roots) {
   return lockfiles.filter((f) => {
-    const d = dirname2(f);
+    const d = dirname4(f);
     const root = rootOf(d, roots);
     const rel = `/${(root ? relative(root, d) : d).split(sep3).filter(Boolean).join("/")}/`;
     return CHECKER_IGNORED.some((p) => rel.includes(`/${p}/`));
@@ -16618,7 +16621,7 @@ function ignoredByChecker(lockfiles, roots) {
 function checkerGroups(lockfiles, roots) {
   const groups = /* @__PURE__ */ new Set();
   for (const f of lockfiles) {
-    const d = dirname2(f);
+    const d = dirname4(f);
     const root = rootOf(d, roots);
     if (!root) {
       groups.add(d);
@@ -16687,20 +16690,20 @@ async function scanDeps(iocs, tree, run, opts = {}) {
   }
   result.stats.lockfiles = lockfiles;
   if (advisoryOnly.size) result.stats.advisoryOnlyLockfiles = advisoryOnly.size;
-  const lockDirs = new Set([...lockfilePaths, ...advisoryOnly].map((p) => dirname2(p)));
+  const lockDirs = new Set([...lockfilePaths, ...advisoryOnly].map((p) => dirname4(p)));
   const under = (dirs, d) => {
-    for (let x = d; ; x = dirname2(x)) {
+    for (let x = d; ; x = dirname4(x)) {
       if (dirs.has(x)) return true;
-      if (dirname2(x) === x) return false;
+      if (dirname4(x) === x) return false;
     }
   };
-  const dirsOf = (files, m) => new Set([...files].filter((p) => ecosystemOf(p) === ecosystemOf(m)).map((p) => dirname2(p)));
-  const orphans = manifests.filter((m) => !under(dirsOf(lockfilePaths, m), dirname2(m)));
+  const dirsOf = (files, m) => new Set([...files].filter((p) => ecosystemOf(p) === ecosystemOf(m)).map((p) => dirname4(p)));
+  const orphans = manifests.filter((m) => !under(dirsOf(lockfilePaths, m), dirname4(m)));
   if (pkgs.length && orphans.length) {
     let unread2 = 0;
     const ranged = [];
     for (const m of orphans) {
-      const advisoryLocked = under(dirsOf(advisoryOnly, m), dirname2(m));
+      const advisoryLocked = under(dirsOf(advisoryOnly, m), dirname4(m));
       if (basename6(m) !== "package.json") {
         if (!advisoryLocked) unread2++;
         continue;
@@ -16743,7 +16746,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
       fix: "check those projects' locked versions by hand (`bun bun.lockb` prints a bun.lockb as a yarn.lock)"
     });
   if (pkgs.length) {
-    const projects = [...lockDirs, ...manifests.map((m) => dirname2(m)), ...tree.gitDirs];
+    const projects = [...lockDirs, ...manifests.map((m) => dirname4(m)), ...tree.gitDirs];
     const globals = opts.globalDirs ?? (opts.home ? globalInstallDirs(opts.home) : void 0);
     const inst = installedPackages(projects, globals);
     result.stats.installedPackages = inst.packages.length;
@@ -16893,7 +16896,7 @@ async function scanDeps(iocs, tree, run, opts = {}) {
         return f.date && !Number.isNaN(Date.parse(f.date)) ? feedStale(f.date, now) : f.age_days > FEED_STALE_DAYS;
       });
       if (feedAge !== void 0 && stale.length) {
-        const dirs = [...new Set(stale.map((f) => dirname2(f.origin)))];
+        const dirs = [...new Set(stale.map((f) => dirname4(f.origin)))];
         gaps.push({
           surface: "deps",
           what: `advisories newer than ${feedAge} days (feeds read from ${dirs.join(", ")})`,
@@ -17560,15 +17563,15 @@ function formatDoctor(lines) {
 
 // src/fix.ts
 import { existsSync as existsSync20, mkdirSync as mkdirSync11, readFileSync as readFileSync22, realpathSync as realpathSync6, writeFileSync as writeFileSync9 } from "fs";
-import { basename as basename10, dirname as dirname6, join as join24, relative as relative4, sep as sep5 } from "path";
+import { basename as basename10, dirname as dirname7, join as join24, relative as relative4, sep as sep5 } from "path";
 
 // src/fixes.ts
 import { existsSync as existsSync19, readFileSync as readFileSync21 } from "fs";
-import { basename as basename9, dirname as dirname5, join as join23, relative as relative3 } from "path";
+import { basename as basename9, dirname as dirname6, join as join23, relative as relative3 } from "path";
 
 // src/vulns.ts
 import { existsSync as existsSync18, readFileSync as readFileSync20, statSync as statSync14 } from "fs";
-import { basename as basename8, dirname as dirname4, join as join22, relative as relative2, resolve as resolve3, sep as sep4 } from "path";
+import { basename as basename8, dirname as dirname5, join as join22, relative as relative2, resolve as resolve3, sep as sep4 } from "path";
 var TIERS = ["P0", "P1", "P2", "P3"];
 var EPSS_P1 = 0.1;
 var FIXTURE_SEGMENTS = /* @__PURE__ */ new Set(["test-fixtures", "test_fixtures", "fixtures", "__fixtures__", "testdata", "test-data", "test_data"]);
@@ -17618,7 +17621,7 @@ function pickFix(current2, fixes) {
 var TOOL_SEGMENTS = /* @__PURE__ */ new Set([".tmp", "Caches", ".cache"]);
 var VENDORED_SEGMENTS = /* @__PURE__ */ new Set(["node_modules", "site-packages", "dist-packages", ".venv", "venv", ".tox", ".pnpm-store", "bower_components", "vendor"]);
 function projectOf(lockfile, home, cache = /* @__PURE__ */ new Map(), roots = []) {
-  const dir = dirname4(resolve3(lockfile));
+  const dir = dirname5(resolve3(lockfile));
   const hit3 = cache.get(dir);
   if (hit3) return hit3;
   const info = classify(dir, home, roots);
@@ -17629,7 +17632,7 @@ function gitRoot(dir, stop) {
   let d = dir;
   for (let i = 0; i < 40; i++) {
     if (existsSync18(join22(d, ".git"))) return d;
-    const up = dirname4(d);
+    const up = dirname5(d);
     if (up === d || d === stop) return void 0;
     d = up;
   }
@@ -17742,7 +17745,7 @@ function fromTomlTables(m, text, tables, norm2 = (n) => n) {
 }
 function declaredDeps(lockfile) {
   const m = /* @__PURE__ */ new Map();
-  const dir = dirname4(lockfile);
+  const dir = dirname5(lockfile);
   const name = basename8(lockfile);
   const json3 = (p) => {
     const t = readText(p);
@@ -17763,7 +17766,7 @@ function declaredDeps(lockfile) {
     fromPyproject(m, readText(join22(dir, "pyproject.toml")) ?? "");
   } else if (name === "Pipfile.lock") {
     fromTomlTables(m, readText(join22(dir, "Pipfile")) ?? "", { packages: "direct", "dev-packages": "dev" }, normPy);
-  } else if (/^requirements.*\.txt$/.test(name)) {
+  } else if (isRequirements(lockfile)) {
     const rel = /dev|test|lint/i.test(name) ? "dev" : "direct";
     for (const x of (readText(lockfile) ?? "").matchAll(/^[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)/gm)) add2(m, normPy(x[1]), rel);
   } else if (name === "Cargo.lock") {
@@ -17795,7 +17798,7 @@ var PY = /* @__PURE__ */ new Set(["pypi", "pip", "python"]);
 function olderThanDeclared(lockfile, name, version) {
   if (!["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock"].includes(basename8(lockfile))) return false;
   try {
-    const j = JSON.parse(readText(join22(dirname4(lockfile), "package.json")) ?? "{}");
+    const j = JSON.parse(readText(join22(dirname5(lockfile), "package.json")) ?? "{}");
     const range = j.dependencies?.[name] ?? j.devDependencies?.[name] ?? j.optionalDependencies?.[name];
     const least = typeof range === "string" ? /^(?:[~^]|>=)?\s*v?(\d[\w.+-]*)$/.exec(range.trim())?.[1] : void 0;
     return !!least && compareDependencyVersions(version, least.replace(/\.[xX].*$/, "")) < 0;
@@ -18007,7 +18010,7 @@ function managerOf(lockfile) {
   if (name === "uv.lock") return "uv";
   if (name === "poetry.lock") return "poetry";
   if (name === "Pipfile.lock") return "pipenv";
-  if (/^requirements.*\.txt$/.test(name)) return "pip";
+  if (isRequirements(lockfile)) return "pip";
   if (name === "Cargo.lock") return "cargo";
   if (name === "go.sum" || name === "go.mod") return "go";
   if (name === "composer.lock") return "composer";
@@ -18025,7 +18028,7 @@ function targetNote(s) {
   return `no known version of ${s.name} is without a known vulnerability: ${s.to} still has ${ids.slice(0, 4).join(", ")}${ids.length > 4 ? ` and ${ids.length - 4} more` : ""}`;
 }
 function commandFor(m, s, lockfile) {
-  const dir = dirname5(lockfile);
+  const dir = dirname6(lockfile);
   const direct = isDirect(s.relation);
   const dev = s.relation === "dev";
   const from2 = s.from[0];
@@ -18137,7 +18140,7 @@ function planFixes(r, opts = {}) {
       steps.sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || a.name.localeCompare(b.name));
       lockfiles.push({
         lockfile: file,
-        dir: dirname5(file),
+        dir: dirname6(file),
         manager,
         steps,
         finally: [...fin],
@@ -18241,7 +18244,7 @@ var MANIFEST = {
   composer: ["composer.json"],
   bundler: ["Gemfile"]
 };
-var COMMITTABLE = /(^|\/)(package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|bun\.lockb?|uv\.lock|pyproject\.toml|poetry\.lock|Pipfile(\.lock)?|requirements[^/]*\.txt|Cargo\.(toml|lock)|go\.(mod|sum)|composer\.(json|lock)|Gemfile(\.lock)?)$/;
+var COMMITTABLE = /(^|\/)(package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|bun\.lockb?|uv\.lock|pyproject\.toml|poetry\.lock|Pipfile(\.lock)?|([^/]*[-_.])?requirements[^/]*\.txt|requirements\/[^/]+\.txt|Cargo\.(toml|lock)|go\.(mod|sum)|composer\.(json|lock)|Gemfile(\.lock)?)$/;
 function splitCommand(command2) {
   return [...command2.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
 }
@@ -18290,7 +18293,7 @@ function editLine(path, name, to) {
   const file = basename10(path);
   const text = readFileSync22(path, "utf8");
   let out2;
-  if (/^requirements.*\.txt$/.test(file)) {
+  if (isRequirements(path)) {
     const pyName = name.split(/[-_.]+/).map(escRe).join("[-_.]+");
     const named3 = new RegExp(`^(\\s*${pyName})(?![\\w.-])(\\[[^\\]]*\\])?(.*)$`, "is");
     const lines = text.split("\n");
@@ -18394,7 +18397,7 @@ async function prepare(ranked, opts, deps) {
   const dirs = await git(["rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"], repo);
   const [gitDir, commonDir] = dirs.stdout.trim().split("\n");
   if (dirs.ok && gitDir && commonDir && real(gitDir) !== real(commonDir))
-    throw new UsageError(`fix refused: ${repo} is a linked git worktree: fix the main checkout (${dirname6(real(commonDir))})`);
+    throw new UsageError(`fix refused: ${repo} is a linked git worktree: fix the main checkout (${dirname7(real(commonDir))})`);
   const bins = /* @__PURE__ */ new Set();
   for (const { plan: l } of lockfiles) {
     const b = BIN[l.manager];
@@ -18532,7 +18535,7 @@ async function fixProject(ranked, opts, run, deps) {
   if (!opts.apply) return record;
   const { runner: runner2 } = deps;
   const git = (args) => runner2("git", ["-C", record.worktree, ...args], { timeoutMs: GIT_TIMEOUT_MS });
-  mkdirSync11(dirname6(record.worktree), { recursive: true });
+  mkdirSync11(dirname7(record.worktree), { recursive: true });
   const add3 = await runner2("git", ["-C", record.repo, "worktree", "add", "-b", record.branch, record.worktree, record.base.commit], {
     timeoutMs: 5 * 6e4
   });
@@ -20499,7 +20502,7 @@ async function scanGithub(iocs, runner2, opts = {}) {
 import { createHash as createHash9 } from "crypto";
 import { closeSync as closeSync9, existsSync as existsSync22, lstatSync as lstatSync9, openSync as openSync9, readdirSync as readdirSync18, readFileSync as readFileSync26, readSync as readSync7, realpathSync as realpathSync8, statSync as statSync17 } from "fs";
 import { homedir as homedir6, platform, tmpdir as tmpdir6 } from "os";
-import { basename as basename14, dirname as dirname8, join as join29 } from "path";
+import { basename as basename14, dirname as dirname9, join as join29 } from "path";
 
 // src/scan/macos-login.ts
 function parseLoginItems(text) {
@@ -20688,7 +20691,7 @@ function browserPermissions(extensions) {
 // src/scan/agents.ts
 import { createHash as createHash8 } from "crypto";
 import { closeSync as closeSync7, existsSync as existsSync21, openSync as openSync7, readdirSync as readdirSync15, readFileSync as readFileSync25, readSync as readSync5, statSync as statSync16 } from "fs";
-import { basename as basename11, dirname as dirname7, join as join26, resolve as resolve6 } from "path";
+import { basename as basename11, dirname as dirname8, join as join26, resolve as resolve6 } from "path";
 var MAX = 2 * 1024 * 1024;
 var MAX_CONFIG = 64 * 1024 * 1024;
 function readJson4(p, max = MAX) {
@@ -21153,7 +21156,7 @@ function scriptSignals(path, home, content = [], depth = 0) {
   if (plain3.split("\n").some((l) => l.length >= 2e4) || BLOB.test(plain3)) out2.add(`its script ${basename11(path)} holds a large encoded blob`);
   if (depth === 0)
     for (const mm of [...text.matchAll(/(?:require\(|import\(|from\s+|import\s+)\s*["'](\.{1,2}\/[^"']+)["']/g)].slice(0, 20)) {
-      const base3 = resolve6(dirname7(path), mm[1]);
+      const base3 = resolve6(dirname8(path), mm[1]);
       const target = [base3, `${base3}.js`, `${base3}.mjs`, `${base3}.cjs`, `${base3}.ts`].find((x) => {
         try {
           return statSync16(x).isFile();
@@ -21642,8 +21645,8 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
   }
   const probe = (p, m) => {
     const name = basename14(p);
-    if (/[*?]/.test(dirname8(p))) return;
-    const hits = /[*?]/.test(name) ? readdirOr3(dirname8(p)).filter((n) => globRegex(name).test(n)).slice(0, 50).map((n) => join29(dirname8(p), n)) : [p];
+    if (/[*?]/.test(dirname9(p))) return;
+    const hits = /[*?]/.test(name) ? readdirOr3(dirname9(p)).filter((n) => globRegex(name).test(n)).slice(0, 50).map((n) => join29(dirname9(p), n)) : [p];
     for (const h of hits) {
       try {
         const st = lstatSync9(h);
@@ -22445,7 +22448,7 @@ async function scanHost(iocs, tree, runner2, opts = {}) {
       listDir: listDir2,
       source: c.sourceId,
       // The rule text (.yar) sits next to the compiled set (.yarc): it holds every string the rules look for.
-      exclude: [...exclude, dirname8(c.source)]
+      exclude: [...exclude, dirname9(c.source)]
     });
     findings.push(...y.findings);
     gaps.push(...y.gaps);

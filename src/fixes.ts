@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { shellPath } from "./runner.js";
+import { isRequirements } from "./scan/lockfiles.js";
 import { compareDependencyVersions, isBreaking, type ProjectKind, type RankedItem, type RankedVulns, type Relation, type Tier, TIERS } from "./vulns.js";
 
 export type Manager = "npm" | "pnpm" | "yarn" | "yarn-berry" | "bun" | "uv" | "poetry" | "pipenv" | "pip" | "cargo" | "go" | "composer" | "bundler" | "other";
@@ -25,7 +26,7 @@ export function managerOf(lockfile: string): Manager {
   if (name === "uv.lock") return "uv";
   if (name === "poetry.lock") return "poetry";
   if (name === "Pipfile.lock") return "pipenv";
-  if (/^requirements.*\.txt$/.test(name)) return "pip";
+  if (isRequirements(lockfile)) return "pip";
   if (name === "Cargo.lock") return "cargo";
   if (name === "go.sum" || name === "go.mod") return "go";
   if (name === "composer.lock") return "composer";

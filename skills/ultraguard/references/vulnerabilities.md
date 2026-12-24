@@ -8,7 +8,7 @@ show the few that matter and offer to fix them.
 ## What `scan deps` compares
 
 - The campaign's packages, matched by ultraguard itself in lockfiles, unpinned
-  `requirements*.txt` lines, `package.json` files with no lockfile,
+  pip requirements lines, `package.json` files with no lockfile,
   `node_modules`, virtualenvs, and the global npm, nvm, bun, uv and pipx
   installs.
 - Every locked package against the OSV and GHSA feeds, through the vendored
@@ -114,7 +114,7 @@ project that is not the user's own) is listed as such: tell the user.
 | `uv.lock` | `uv add [--dev] "pkg>=ver"` | `uv lock --upgrade-package "pkg==ver"` |
 | `poetry.lock` | `poetry add [--group dev] "pkg>=ver"` | `poetry update pkg` (check the lock) |
 | `Pipfile.lock` | `pipenv install "pkg>=ver"` | `pipenv update pkg` |
-| `requirements*.txt` | `pkg==ver` in the file | same |
+| `requirements*.txt`, `*-requirements.txt`, `requirements/*.txt` | `pkg==ver` in the file | same |
 | `Cargo.lock` | `cargo update -p pkg@cur --precise ver` (major: edit Cargo.toml) | same |
 | `go.sum` | `go get mod@vver`, then `go mod tidy` | same |
 | `composer.lock` | `composer require pkg:^ver` | `composer update pkg --with-dependencies` |
@@ -158,7 +158,7 @@ that writes, for one project the user named, after they said yes:
   then the edits ultraguard makes itself (`pnpm.overrides`, `overrides`,
   `resolutions` in package.json with its own indentation and line endings;
   `overrides:` in pnpm-workspace.yaml when it already has that map; a pinned
-  line in `requirements*.txt`, `Cargo.toml` or the `Gemfile`), then the
+  line in the requirements file, `Cargo.toml` or the `Gemfile`), then the
   install that refreshes the lockfile. npm, pnpm, yarn and bun run with
   `--ignore-scripts` (yarn berry: `--mode=skip-build`): a fix never runs the
   install scripts of a tree that may be hostile. `pip install` is not run.

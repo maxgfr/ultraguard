@@ -404,6 +404,10 @@ describe("fix edits", () => {
     editLine(join(d, "requirements.txt"), "requests", "2.32.4");
     editLine(join(d, "requirements.txt"), "certifi", "2026.10.18");
     expect(readFileSync(join(d, "requirements.txt"), "utf8")).toBe("flask==2.0\nRequests[socks]==2.32.4; python_version > '3.8'\ncertifi==2026.10.18\n");
+    mkdirSync(join(d, "requirements"));
+    writeFileSync(join(d, "requirements/dev.txt"), "requests===2.31.0\n");
+    editLine(join(d, "requirements/dev.txt"), "requests", "2.32.4");
+    expect(readFileSync(join(d, "requirements/dev.txt"), "utf8")).toBe("requests==2.32.4\n");
     writeFileSync(join(d, "Cargo.toml"), '[dependencies]\nring = "0.16"\nserde = { version = "1.0", features = ["derive"] }\n');
     editLine(join(d, "Cargo.toml"), "ring", "0.17.12");
     editLine(join(d, "Cargo.toml"), "serde", "1.0.200");

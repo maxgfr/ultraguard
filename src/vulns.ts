@@ -14,6 +14,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import type { Epss, KevEntry } from "./feeds.js";
 import type { CheckerVuln } from "./scan/deps.js";
+import { isRequirements } from "./scan/lockfiles.js";
 import type { Finding } from "./types.js";
 
 type NewFinding = Omit<Finding, "id">;
@@ -366,7 +367,7 @@ export function declaredDeps(lockfile: string): Declared {
     fromPyproject(m, readText(join(dir, "pyproject.toml")) ?? "");
   } else if (name === "Pipfile.lock") {
     fromTomlTables(m, readText(join(dir, "Pipfile")) ?? "", { packages: "direct", "dev-packages": "dev" }, normPy);
-  } else if (/^requirements.*\.txt$/.test(name)) {
+  } else if (isRequirements(lockfile)) {
     const rel = /dev|test|lint/i.test(name) ? "dev" : "direct";
     for (const x of (readText(lockfile) ?? "").matchAll(/^[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)/gm)) add(m, normPy(x[1] as string), rel);
   } else if (name === "Cargo.lock") {

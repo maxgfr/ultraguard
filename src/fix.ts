@@ -13,6 +13,7 @@ import { type FixStep, type LockfilePlan, type Manager, type ProjectPlan, planFi
 import type { Run } from "./run.js";
 import { type Runner, shellPath as sh } from "./runner.js";
 import { type Checker, defaultChecker, feedDir } from "./scan/deps.js";
+import { isRequirements } from "./scan/lockfiles.js";
 import type { RankedVulns, Tier } from "./vulns.js";
 
 export const FIX_TEST_TIMEOUT_MS = 15 * 60_000;
@@ -126,7 +127,7 @@ const MANIFEST: Partial<Record<Manager, string[]>> = {
 
 /** Files a fix may commit: manifests and lockfiles, nothing a test or a build leaves behind. */
 const COMMITTABLE =
-  /(^|\/)(package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|bun\.lockb?|uv\.lock|pyproject\.toml|poetry\.lock|Pipfile(\.lock)?|requirements[^/]*\.txt|Cargo\.(toml|lock)|go\.(mod|sum)|composer\.(json|lock)|Gemfile(\.lock)?)$/;
+  /(^|\/)(package\.json|pnpm-workspace\.yaml|pnpm-lock\.yaml|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|bun\.lockb?|uv\.lock|pyproject\.toml|poetry\.lock|Pipfile(\.lock)?|([^/]*[-_.])?requirements[^/]*\.txt|requirements\/[^/]+\.txt|Cargo\.(toml|lock)|go\.(mod|sum)|composer\.(json|lock)|Gemfile(\.lock)?)$/;
 
 /** Splits a plan command into argv: words, and "double-quoted" words. */
 export function splitCommand(command: string): string[] {
@@ -189,7 +190,7 @@ export function editLine(path: string, name: string, to: string): void {
   const file = basename(path);
   const text = readFileSync(path, "utf8");
   let out: string | undefined;
-  if (/^requirements.*\.txt$/.test(file)) {
+  if (isRequirements(path)) {
     const pyName = name
       .split(/[-_.]+/)
       .map(escRe)

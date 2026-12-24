@@ -2,7 +2,7 @@
 // Deliberately small and regex-based: a lockfile is machine-written, and a
 // reader that throws on a format quirk would turn one odd file into a silent
 // gap in the whole scan. A file that cannot be read is reported, not fatal.
-import { basename } from "node:path";
+import { basename, dirname } from "node:path";
 
 export interface Locked {
   ecosystem: string;
@@ -61,10 +61,15 @@ export function advisoryOnlyKind(path: string): boolean {
   return ADVISORY_ONLY.has(basename(path));
 }
 
+/** A pip requirements file: `requirements*.txt`, `dev-requirements.txt`, or any `.txt` in a `requirements` folder. */
+export function isRequirements(path: string): boolean {
+  return /^(.*[-_.])?requirements.*\.txt$/.test(basename(path)) || (basename(dirname(path)) === "requirements" && path.endsWith(".txt"));
+}
+
 export function lockfileKind(path: string): string | undefined {
   const name = basename(path);
   if (LOCKFILES[name]) return name;
-  if (/^requirements.*\.txt$/.test(name)) return "requirements.txt";
+  if (isRequirements(path)) return "requirements.txt";
   return undefined;
 }
 
@@ -189,9 +194,9 @@ function pipfileLock(text: string): Locked[] {
 
 function requirements(text: string): Locked[] {
   const out: Locked[] = [];
-  // "name==1.2.3" is pinned. "name", "name>=0.4" or "name ; marker" is not: version "*", which only an
+  // "name==1.2.3" is pinned, and so is "name===1.2.3" (compared as text). "name", "name>=0.4" or "name ; marker" is not: version "*", which only an
   // every-version indicator (a typosquat) matches. Options (-r, -e), URLs and VCS lines are skipped.
-  for (const m of text.matchAll(/^[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\[[^\]]*\])?[ \t]*(?:==[ \t]*([^\s;#]+)|(?=[<>=!~;#]|[ \t]*$))/gm))
+  for (const m of text.matchAll(/^[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\[[^\]]*\])?[ \t]*(?:===?[ \t]*([^\s;#]+)|(?=[<>=!~;#]|[ \t]*$))/gm))
     out.push({ ecosystem: "pypi", name: m[1] as string, version: (m[2] as string | undefined) ?? "*" });
   return uniq(out);
 }
