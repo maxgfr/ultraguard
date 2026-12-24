@@ -317,13 +317,19 @@ export function reviewStart(iocs: IocFile, now = new Date(), days = 30): string 
   return new Date(Math.max(Date.parse(windowStart(iocs)), now.getTime() - days * 86_400_000)).toISOString();
 }
 
+/** When a campaign window closes: at the time of day `until` gives, or at the end of its day when it gives none (or midnight). */
+export function windowEnd(until: string): number {
+  const t = Date.parse(until);
+  return t % 86_400_000 ? t : t + 86_400_000;
+}
+
 /** Whether an event at `at` falls in the matcher's own campaign window. No date: yes. */
 export function inWindow(m: Matcher, at: string | undefined | null): boolean {
   if (!at) return true;
   const t = Date.parse(at);
   if (Number.isNaN(t)) return true;
   if (t < Date.parse(m.campaign.since)) return false;
-  return !m.campaign.until || t <= Date.parse(m.campaign.until) + 86_400_000;
+  return !m.campaign.until || t <= windowEnd(m.campaign.until);
 }
 
 /** A package indicator matches a locked (name, version) when the name matches and the version is listed (or none are). */

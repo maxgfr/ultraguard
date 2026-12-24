@@ -4,7 +4,7 @@
 // campaign window is the one place that shows up. Read-only: the public
 // registry API, plus `npm whoami` to learn the login when none is given.
 import { httpJson } from "../engine.js";
-import { packageHit } from "../ioc.js";
+import { packageHit, windowEnd } from "../ioc.js";
 import { mapPool } from "../pool.js";
 import type { Runner } from "../runner.js";
 import type { Finding, Gap, IocFile } from "../types.js";
@@ -96,7 +96,7 @@ export async function scanNpmPublishes(
       if (version === "created" || version === "modified") continue;
       const t = Date.parse(at);
       if (Number.isNaN(t)) continue;
-      const during = campaigns.filter((c) => t >= Date.parse(c.since) && (!c.until || t <= Date.parse(c.until) + 86_400_000));
+      const during = campaigns.filter((c) => t >= Date.parse(c.since) && (!c.until || t <= windowEnd(c.until)));
       if (!during.length) continue;
       // Windows overlap: the campaign that names this version counts, wherever it is in the file.
       const naming = (c: (typeof campaigns)[number]) => c.indicators.find((i) => packageHit(i, "npm", name, version));

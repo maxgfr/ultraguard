@@ -24,6 +24,11 @@ const OLD: IocFile["campaigns"][0] = {
 describe("campaign windows", () => {
   it("an old campaign does not match activity outside its own window", () => {
     const [m] = matchers({ campaigns: [OLD] }, "commit_message");
+    // A day covers all of it; a time of day is where the window ends.
+    expect(inWindow(m!, "2025-09-30T20:00:00Z")).toBe(true);
+    const at = { ...m!, campaign: { ...m!.campaign, until: "2025-09-30T10:00:00Z" } };
+    expect(inWindow(at, "2025-09-30T09:59:00Z")).toBe(true);
+    expect(inWindow(at, "2025-10-01T09:00:00Z")).toBe(false);
     expect(inWindow(m!, "2025-09-20T00:00:00Z")).toBe(true);
     expect(inWindow(m!, "2026-11-11T00:00:00Z")).toBe(false);
   });

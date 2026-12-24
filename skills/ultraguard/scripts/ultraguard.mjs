@@ -13464,12 +13464,16 @@ function windowStart(iocs) {
 function reviewStart(iocs, now = /* @__PURE__ */ new Date(), days = 30) {
   return new Date(Math.max(Date.parse(windowStart(iocs)), now.getTime() - days * 864e5)).toISOString();
 }
+function windowEnd(until) {
+  const t = Date.parse(until);
+  return t % 864e5 ? t : t + 864e5;
+}
 function inWindow(m, at) {
   if (!at) return true;
   const t = Date.parse(at);
   if (Number.isNaN(t)) return true;
   if (t < Date.parse(m.campaign.since)) return false;
-  return !m.campaign.until || t <= Date.parse(m.campaign.until) + 864e5;
+  return !m.campaign.until || t <= windowEnd(m.campaign.until);
 }
 function packageHit(ind, ecosystem, name, version) {
   if (ind.type !== "package") return false;
@@ -22966,7 +22970,7 @@ async function scanNpmPublishes(iocs, opts) {
       if (version === "created" || version === "modified") continue;
       const t = Date.parse(at);
       if (Number.isNaN(t)) continue;
-      const during = campaigns.filter((c) => t >= Date.parse(c.since) && (!c.until || t <= Date.parse(c.until) + 864e5));
+      const during = campaigns.filter((c) => t >= Date.parse(c.since) && (!c.until || t <= windowEnd(c.until)));
       if (!during.length) continue;
       const naming = (c) => c.indicators.find((i) => packageHit(i, "npm", name, version));
       const camp = during.find(naming) ?? during[0];
