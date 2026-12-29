@@ -213,10 +213,11 @@ describe("scan deps", () => {
   });
 
   // Network: package-checker downloads the OSV/GHSA feeds. Skipped, and reported so, when ULTRAGUARD_OFFLINE is set
-  // (outages.test.ts runs the same script on a local copy).
+  // or when the OSV feed, the only one with MAL- advisories, could not be downloaded: an outage is a gap of the scan,
+  // not a missed detection (outages.test.ts runs the same script on a local copy, whatever the network does).
   it.skipIf(process.env.ULTRAGUARD_OFFLINE)(
     "runs the real vendored package-checker on a malicious lockfile",
-    async () => {
+    async (ctx) => {
       const root = tmp("ug-pc-");
       put(
         root,
@@ -227,6 +228,8 @@ describe("scan deps", () => {
       const { defaultRunner } = await import("../src/runner.js");
       const r = await scanDeps(AIKIDO_IOCS, walk([root]), run, { runner: defaultRunner, roots: [root] });
       expect(r.gaps.filter((g) => g.why.startsWith("package-checker failed"))).toEqual([]);
+      const outage = r.gaps.find((g) => g.why.includes("(MAL-) advisories were not loaded"));
+      if (outage) ctx.skip(outage.why);
       expect(r.findings.some((f) => f.severity === "compromised" && f.title.includes("flatmap-stream@0.1.1, a malicious package (MAL-"))).toBe(true);
     },
     120_000,
